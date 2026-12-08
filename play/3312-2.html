@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동신중 영단어 마스터</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            user-select: none;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+        .combo-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-indigo-50 via-slate-50 to-blue-50">
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-md shadow-indigo-200">
+                    DS
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">동신중 영단어 마스터</h1>
+                    <p id="header-user-info" class="text-xs text-slate-500 font-medium">학생 인증 대기중...</p>
+                </div>
+            </div>
+
+            <!-- 보유 재화 및 힌트 현황 -->
+            <div id="user-assets" class="hidden flex items-center gap-2 sm:gap-3">
+                <button onclick="openShopModal()" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm">
+                    <i class="fa-solid fa-coins text-amber-500"></i>
+                    <span id="display-coins">0</span>
+                    <span class="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-md ml-1">상점</span>
+                </button>
+                <div class="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                    <i class="fa-solid fa-lightbulb text-indigo-500"></i>
+                    <span id="display-hints">0</span>개
+                </div>
+                <button onclick="logoutUser()" title="학번/이름 변경" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- 1. 초기 학번/이름 등록 화면 -->
+        <section id="screen-login" class="max-w-md w-full mx-auto glass-card rounded-3xl p-6 sm:p-8 text-center transition-all">
+            <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-800 mb-2">동신중 학생 인증</h2>
+            <p class="text-sm text-slate-500 mb-6 leading-relaxed">
+                랭킹 등록과 누적 점수 저장을 위해<br>
+                <strong class="text-indigo-600">학번과 이름</strong>을 정확히 입력해주세요!
+            </p>
+
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1 ml-1">학번 (예: 20315)</label>
+                    <input type="text" id="input-student-id" maxlength="10" placeholder="학년 반 번호를 입력하세요" 
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-slate-800 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1 ml-1">이름 (예: 김동신)</label>
+                    <input type="text" id="input-student-name" maxlength="10" placeholder="본인 이름을 입력하세요" 
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-slate-800 transition">
+                </div>
+                <button id="btn-start-app" onclick="registerAndLogin()" disabled
+                    class="w-full py-3.5 mt-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-200 transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span id="login-btn-text">서버 연결 중...</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-5">
+                * 허위 학번/이름 사용 시 랭킹에서 제외될 수 있습니다.<br>
+                * 점수는 누적 합산되며 1등 달성 시 보너스 코인이 지급됩니다!
+            </p>
+        </section>
+
+        <!-- 2. 메인 로비 화면 (난이도/모드 선택 + 누적 랭킹) -->
+        <section id="screen-lobby" class="hidden space-y-6">
+            
+            <!-- 상단 내 누적 성적 요약 카드 -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-none shadow-xl shadow-indigo-200/50">
+                <div class="text-center sm:text-left">
+                    <span class="inline-block px-2.5 py-0.5 bg-white/20 rounded-full text-xs font-bold mb-1">동신중 공식 누적 기록</span>
+                    <h2 class="text-xl sm:text-2xl font-black"><span id="lobby-user-title">20315 김동신</span> 님, 환영합니다!</h2>
+                    <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">문제를 풀 때마다 점수가 계속 누적되어 랭킹이 올라갑니다!</p>
+                </div>
+                <div class="flex items-center gap-4 bg-white/15 backdrop-blur-sm px-5 py-3 rounded-2xl border border-white/20">
+                    <div class="text-center">
+                        <div class="text-xs text-indigo-100 font-medium">내 누적 점수</div>
+                        <div id="lobby-total-score" class="text-2xl font-black text-amber-300">0 점</div>
+                    </div>
+                    <div class="w-px h-8 bg-white/20"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-indigo-100 font-medium">현재 순위</div>
+                        <div id="lobby-my-rank" class="text-2xl font-black text-white">- 위</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 왼쪽: 게임 설정 영역 (7칸) -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-6">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">1</span>
+                            학습 모드 선택
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="mode-selector">
+                            <button onclick="selectMode('choice4')" data-mode="choice4" class="mode-btn active p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition">
+                                <div class="text-indigo-600 text-lg mb-1"><i class="fa-solid fa-list-check"></i></div>
+                                <div class="font-extrabold text-sm text-slate-800">4지선다 맞추기</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">단어 4개 중 정답 고르기</div>
+                            </button>
+                            <button onclick="selectMode('meaning')" data-mode="meaning" class="mode-btn p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-left transition">
+                                <div class="text-emerald-600 text-lg mb-1"><i class="fa-solid fa-language"></i></div>
+                                <div class="font-extrabold text-sm text-slate-800">한글 뜻 적기</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">영단어 보고 뜻 입력</div>
+                            </button>
+                            <button onclick="selectMode('spelling')" data-mode="spelling" class="mode-btn p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-left transition">
+                                <div class="text-rose-600 text-lg mb-1"><i class="fa-solid fa-keyboard"></i></div>
+                                <div class="font-extrabold text-sm text-slate-800">영어 스펠링 적기</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">한글 뜻 보고 철자 입력</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">2</span>
+                                난이도 선택 <span class="text-xs font-normal text-slate-400">(부담 없이 풀 수 있게 완화됨!)</span>
+                            </h3>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2" id="difficulty-selector">
+                            <button onclick="selectDifficulty(1)" data-diff="1" class="diff-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-black text-xs">Lv.1</span>
+                                    <span class="font-extrabold text-sm text-slate-800">겁나 쉬움</span>
+                                    <span class="text-xs text-slate-400 hidden sm:inline">초등 필수 기초 단어</span>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-600">기본 +10점</span>
+                            </button>
+                            <button onclick="selectDifficulty(2)" data-diff="2" class="diff-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-700 font-black text-xs">Lv.2</span>
+                                    <span class="font-extrabold text-sm text-slate-800">쉬움</span>
+                                    <span class="text-xs text-slate-400 hidden sm:inline">중1 기초 교과서 단어</span>
+                                </div>
+                                <span class="text-xs font-bold text-teal-600">기본 +15점</span>
+                            </button>
+                            <button onclick="selectDifficulty(3)" data-diff="3" class="diff-btn active flex items-center justify-between p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-black text-xs">Lv.3</span>
+                                    <span class="font-extrabold text-sm text-slate-800">보통</span>
+                                    <span class="text-xs text-slate-400 hidden sm:inline">중1~중2 핵심 필수 단어</span>
+                                </div>
+                                <span class="text-xs font-bold text-indigo-600">기본 +25점</span>
+                            </button>
+                            <button onclick="selectDifficulty(4)" data-diff="4" class="diff-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 font-black text-xs">Lv.4</span>
+                                    <span class="font-extrabold text-sm text-slate-800">어려움</span>
+                                    <span class="text-xs text-slate-400 hidden sm:inline">중2~중3 심화 내신 단어</span>
+                                </div>
+                                <span class="text-xs font-bold text-amber-600">기본 +40점</span>
+                            </button>
+                            <button onclick="selectDifficulty(5)" data-diff="5" class="diff-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-400 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-black text-xs">Lv.5</span>
+                                    <span class="font-extrabold text-sm text-slate-800">겁~~나 어려움</span>
+                                    <span class="text-xs text-slate-400 hidden sm:inline">중3 상위권·고1 예비 단어</span>
+                                </div>
+                                <span class="text-xs font-bold text-rose-600">기본 +60점</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base rounded-2xl shadow-lg shadow-indigo-200 transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>도전 시작하기 (10문제 라운드)</span>
+                    </button>
+                </div>
+
+                <!-- 오른쪽: 동신중 명예의 전당 누적 랭킹 (5칸) -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-500"></i>
+                                동신중 누적 랭킹 TOP 20
+                            </h3>
+                            <span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">1등 보상 +50코인</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4 bg-slate-100 p-2.5 rounded-xl">
+                            가짜 AI 없이 <strong>실제 동신중 학생들</strong>의 누적 점수로만 집계됩니다. 1등을 달성하면 상점에서 쓸 수 있는 코인을 드립니다!
+                        </p>
+
+                        <!-- 랭킹 리스트 영역 -->
+                        <div id="ranking-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                            <div class="text-center py-10 text-slate-400 text-sm">
+                                <i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i><br>
+                                랭킹 데이터를 불러오는 중...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+                        <button onclick="openShopModal()" class="w-full py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-sm rounded-xl border border-amber-200 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-store"></i>
+                            <span>코인 상점 열기 (힌트권 구매)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 게임 플레이 화면 -->
+        <section id="screen-game" class="hidden max-w-2xl w-full mx-auto glass-card rounded-3xl p-5 sm:p-8 space-y-6">
+            <!-- 상단 진행 상태 바 -->
+            <div class="flex items-center justify-between gap-2">
+                <button onclick="quitGameConfirm()" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-2.5 py-1.5 rounded-lg bg-slate-100 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>나가기
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="game-badge-diff" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs">보통</span>
+                    <span id="game-badge-mode" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs">4지선다</span>
+                </div>
+                <div class="text-sm font-black text-slate-700">
+                    <span id="game-progress" class="text-indigo-600">1</span> / 10
+                </div>
+            </div>
+
+            <!-- 프로그레스 바 -->
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="game-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <!-- 점수 & 콤보 & 힌트 버튼 -->
+            <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <div>
+                    <div class="text-[11px] font-bold text-slate-400">이번 라운드 획득 점수</div>
+                    <div id="game-round-score" class="text-xl font-black text-indigo-600">0 점</div>
+                </div>
+
+                <!-- 콤보 배지 -->
+                <div id="combo-container" class="hidden text-center">
+                    <span id="combo-badge" class="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-sm shadow-md">
+                        🔥 2 COMBO!
+                    </span>
+                </div>
+
+                <!-- 힌트 사용 버튼 -->
+                <button id="btn-use-hint" onclick="useHint()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>힌트 쓰기 (<span id="game-hint-count">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- 문제 제시 카드 -->
+            <div id="question-box" class="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm relative overflow-hidden">
+                <div class="text-xs font-bold text-slate-400 mb-2" id="question-instruction">다음 영어 단어의 알맞은 뜻을 고르세요</div>
+                <div id="question-word" class="text-3xl sm:text-4xl font-black text-slate-800 tracking-tight my-2 break-keep">
+                    apple
+                </div>
+                <!-- 힌트 표시 영역 -->
+                <div id="hint-display" class="hidden mt-4 inline-block px-4 py-1.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm font-bold">
+                    💡 힌트: <span id="hint-text"></span>
+                </div>
+            </div>
+
+            <!-- 피드백 알림 메시지 -->
+            <div id="answer-feedback" class="hidden text-center py-2.5 px-4 rounded-xl font-extrabold text-sm"></div>
+
+            <!-- 입력 영역 A: 4지선다 버튼 -->
+            <div id="area-choice4" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- JS로 4개 버튼 생성 -->
+            </div>
+
+            <!-- 입력 영역 B: 주관식 입력 (뜻 적기 / 스펠링 적기) -->
+            <div id="area-typing" class="hidden space-y-3">
+                <form onsubmit="submitTypingAnswer(event)" class="flex gap-2">
+                    <input type="text" id="input-typing-answer" autocomplete="off" placeholder="정답을 입력하세요..." 
+                        class="flex-grow px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 outline-none font-bold text-base text-slate-800">
+                    <button type="submit" id="btn-submit-typing" class="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl shadow-md transition">
+                        제출
+                    </button>
+                </form>
+                <p id="typing-helper-text" class="text-xs text-slate-400 text-center">엔터(Enter) 키를 누르면 바로 제출됩니다.</p>
+            </div>
+        </section>
+
+        <!-- 4. 라운드 결과 및 누적 반영 화면 -->
+        <section id="screen-result" class="hidden max-w-md w-full mx-auto glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6">
+            <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-slate-800">라운드 완료!</h2>
+                <p class="text-sm text-slate-500 mt-1">획득한 점수가 내 누적 랭킹에 합산되었습니다.</p>
+            </div>
+
+            <!-- 1등 달성 축하 배너 (1등일 때만 표시) -->
+            <div id="first-place-banner" class="hidden bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 p-4 rounded-2xl font-black shadow-lg">
+                <div class="text-lg">👑 축하합니다! 동신중 랭킹 1등 달성!</div>
+                <div class="text-xs font-bold mt-1">1등 달성 보상으로 <span class="underline">+50 코인</span>이 지급되었습니다!</div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">정답 개수</span>
+                    <span id="res-correct-count" class="font-extrabold text-slate-800">8 / 10 개</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">최대 콤보</span>
+                    <span id="res-max-combo" class="font-extrabold text-orange-600">5 COMBO</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">이번 획득 점수</span>
+                    <span id="res-round-score" class="font-extrabold text-indigo-600">+240 점</span>
+                </div>
+                <div class="pt-2 border-t border-slate-200 flex justify-between text-base">
+                    <span class="font-extrabold text-slate-800">내 총 누적 점수</span>
+                    <span id="res-total-score" class="font-black text-indigo-700">1,240 점</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="backToLobby()" class="py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-xl transition">
+                    로비 & 랭킹 보기
+                </button>
+                <button onclick="startGame()" class="py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-md shadow-indigo-200 transition">
+                    한 판 더 하기
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 코인 상점 모달 -->
+    <div id="modal-shop" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-store text-amber-500"></i>
+                    동신중 코인 상점
+                </h3>
+                <button onclick="closeShopModal()" class="text-slate-400 hover:text-slate-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                <span class="text-xs font-bold text-amber-800">내 보유 코인</span>
+                <span class="text-lg font-black text-amber-600"><i class="fa-solid fa-coins mr-1"></i><span id="shop-coin-balance">0</span> 코인</span>
+            </div>
+
+            <p class="text-xs text-slate-500 leading-relaxed">
+                💡 <strong>코인 획득 방법:</strong> 누적 점수를 쌓아 동신중 전체 랭킹 <strong>1등</strong>을 달성할 때마다 보너스 <strong>50 코인</strong>이 자동 지급됩니다!
+            </p>
+
+            <div class="space-y-3">
+                <!-- 상품 1 -->
+                <div class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-800">힌트권 1개</div>
+                            <div class="text-xs text-slate-500">초성 또는 첫 글자 힌트 제공</div>
+                        </div>
+                    </div>
+                    <button onclick="buyHint(1, 20)" class="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-xs rounded-xl shadow-sm transition active:scale-95">
+                        20 코인
+                    </button>
+                </div>
+
+                <!-- 상품 2 -->
+                <div class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-800">힌트권 3개 묶음</div>
+                            <div class="text-xs text-purple-600 font-bold">10코인 할인 패키지!</div>
+                        </div>
+                    </div>
+                    <button onclick="buyHint(3, 50)" class="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-xs rounded-xl shadow-sm transition active:scale-95">
+                        50 코인
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeShopModal()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition">
+                닫기
+            </button>
+        </div>
+    </div>
+
+    <!-- 커스텀 알림/확인 모달 (alert/confirm 대체) -->
+    <div id="modal-alert" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div id="alert-icon" class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <h4 id="alert-title" class="text-lg font-black text-slate-800">알림</h4>
+            <p id="alert-message" class="text-sm text-slate-600 break-keep"></p>
+            <div id="alert-buttons" class="flex gap-2 pt-2">
+                <button onclick="closeCustomAlert()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="text-center py-4 text-xs text-slate-400">
+        동신중학교 영단어 학습 웹앱 · 실시간 클라우드 누적 랭킹 시스템 적용
+    </footer>
+
+    <!-- Firebase SDK & 애플리케이션 로직 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. Firebase 초기화 및 인증 설정
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dongsin-vocab-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let currentUserAuth = null; // Firebase Auth 유저
+        let currentStudent = null;  // { docId, studentId, name, totalScore, coins, hints }
+        let allRankings = [];       // 전체 학생 랭킹 배열 (가짜 AI 없음)
+        let unsubscribeRankings = null;
+
+        // ==========================================
+        // 2. 난이도별 영단어 데이터베이스 (기존보다 살짝씩 완화된 중학생 맞춤 단어장)
+        // ==========================================
+        const WORD_BANK = {
+            // Lv.1 겁나 쉬움 (기초 생활 단어)
+            1: [
+                { en: "apple", ko: "사과" }, { en: "book", ko: "책" }, { en: "desk", ko: "책상" },
+                { en: "water", ko: "물" }, { en: "happy", ko: "행복한" }, { en: "friend", ko: "친구" },
+                { en: "school", ko: "학교" }, { en: "teacher", ko: "선생님" }, { en: "music", ko: "음악" },
+                { en: "family", ko: "가족" }, { en: "summer", ko: "여름" }, { en: "winter", ko: "겨울" },
+                { en: "morning", ko: "아침" }, { en: "night", ko: "밤" }, { en: "smile", ko: "미소" },
+                { en: "tiger", ko: "호랑이" }, { en: "rabbit", ko: "토끼" }, { en: "flower", ko: "꽃" },
+                { en: "cloud", ko: "구름" }, { en: "star", ko: "별" }
+            ],
+            // Lv.2 쉬움 (중1 기초 필수 단어)
+            2: [
+                { en: "future", ko: "미래" }, { en: "dream", ko: "꿈" }, { en: "hobby", ko: "취미" },
+                { en: "health", ko: "건강" }, { en: "famous", ko: "유명한" }, { en: "special", ko: "특별한" },
+                { en: "weather", ko: "날씨" }, { en: "season", ko: "계절" }, { en: "travel", ko: "여행하다" },
+                { en: "library", ko: "도서관" }, { en: "science", ko: "과학" }, { en: "history", ko: "역사" },
+                { en: "present", ko: "선물" }, { en: "practice", ko: "연습하다" }, { en: "together", ko: "함께" },
+                { en: "important", ko: "중요한" }, { en: "different", ko: "다른" }, { en: "popular", ko: "인기있는" },
+                { en: "delicious", ko: "맛있는" }, { en: "excited", ko: "신난" }
+            ],
+            // Lv.3 보통 (중1~중2 핵심 단어)
+            3: [
+                { en: "culture", ko: "문화" }, { en: "nature", ko: "자연" }, { en: "protect", ko: "보호하다" },
+                { en: "recycle", ko: "재활용하다" }, { en: "believe", ko: "믿다" }, { en: "explain", ko: "설명하다" },
+                { en: "improve", ko: "향상시키다" }, { en: "prepare", ko: "준비하다" }, { en: "suggest", ko: "제안하다" },
+                { en: "promise", ko: "약속하다" }, { en: "opinion", ko: "의견" }, { en: "effort", ko: "노력" },
+                { en: "success", ko: "성공" }, { en: "respect", ko: "존경하다" }, { en: "create", ko: "창조하다" },
+                { en: "discover", ko: "발견하다" }, { en: "experience", ko: "경험" }, { en: "customer", ko: "손님" },
+                { en: "message", ko: "메시지" }, { en: "solution", ko: "해결책" }
+            ],
+            // Lv.4 어려움 (중2~중3 내신 빈출 단어 - 과하지 않게 조정)
+            4: [
+                { en: "environment", ko: "환경" }, { en: "volunteer", ko: "자원봉사자" }, { en: "tradition", ko: "전통" },
+                { en: "knowledge", ko: "지식" }, { en: "challenge", ko: "도전" }, { en: "confident", ko: "자신감있는" },
+                { en: "encourage", ko: "격려하다" }, { en: "communicate", ko: "의사소통하다" }, { en: "relationship", ko: "관계" },
+                { en: "technology", ko: "기술" }, { en: "advantage", ko: "장점" }, { en: "disappear", ko: "사라지다" },
+                { en: "pollution", ko: "오염" }, { en: "necessary", ko: "필요한" }, { en: "creative", ko: "창의적인" },
+                { en: "patience", ko: "인내심" }, { en: "attitude", ko: "태도" }, { en: "positive", ko: "긍정적인" },
+                { en: "behavior", ko: "행동" }, { en: "treasure", ko: "보물" }
+            ],
+            // Lv.5 겁~~나 어려움 (중3 심화~예비고1 수준으로 살짝 완화)
+            5: [
+                { en: "opportunity", ko: "기회" }, { en: "responsibility", ko: "책임" }, { en: "achievement", ko: "성취" },
+                { en: "independent", ko: "독립적인" }, { en: "concentrate", ko: "집중하다" }, { en: "appreciate", ko: "감사하다" },
+                { en: "generous", ko: "관대한" }, { en: "curiosity", ko: "호기심" }, { en: "influence", ko: "영향" },
+                { en: "consequence", ko: "결과" }, { en: "determine", ko: "결정하다" }, { en: "participate", ko: "참여하다" },
+                { en: "significant", ko: "중요한" }, { en: "enthusiasm", ko: "열정" }, { en: "persuade", ko: "설득하다" },
+                { en: "overcome", ko: "극복하다" }, { en: "essential", ko: "필수적인" }, { en: "phenomenon", ko: "현상" },
+                { en: "contribute", ko: "기여하다" }, { en: "diligent", ko: "성실한" }
+            ]
+        };
+
+        const DIFF_CONFIG = {
+            1: { name: "겁나 쉬움", baseScore: 10, color: "emerald" },
+            2: { name: "쉬움", baseScore: 15, color: "teal" },
+            3: { name: "보통", baseScore: 25, color: "indigo" },
+            4: { name: "어려움", baseScore: 40, color: "amber" },
+            5: { name: "겁~~나 어려움", baseScore: 60, color: "rose" }
+        };
+
+        const MODE_CONFIG = {
+            choice4: { name: "4지선다 맞추기" },
+            meaning: { name: "한글 뜻 적기" },
+            spelling: { name: "영어 스펠링 적기" }
+        };
+
+        // ==========================================
+        // 3. 게임 상태 변수
+        // ==========================================
+        let selectedMode = 'choice4';
+        let selectedDifficulty = 3;
+
+        let gameState = {
+            questions: [],
+            currentIndex: 0,
+            roundScore: 0,
+            combo: 0,
+            maxCombo: 0,
+            correctCount: 0,
+            isAnswering: false,
+            hintUsedThisQuestion: false
+        };
+
+        // ==========================================
+        // 4. 초기화 실행
+        // ==========================================
+        async function initFirebase() {
+            const btn = document.getElementById('btn-start-app');
+            const btnText = document.getElementById('login-btn-text');
+
+            if (!firebaseConfig) {
+                btnText.innerText = "오프라인 모드로 시작하기";
+                btn.disabled = false;
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // 규칙 3: 쿼리 전 인증 완료 필수
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUserAuth = auth.currentUser;
+                btnText.innerText = "접속 및 랭킹 입장하기";
+                btn.disabled = false;
+
+                // 실시간 랭킹 구독 시작 (초기 데이터에 AI는 절대 넣지 않음)
+                listenToRankings();
+
+            } catch (error) {
+                console.error("Firebase 연결 오류:", error);
+                btnText.innerText = "연결 재시도";
+                btn.disabled = false;
+            }
+        }
+
+        // Firestore에서 실제 학생들의 누적 랭킹 데이터 구독
+        function listenToRankings() {
+            if (!db || !currentUserAuth) return;
+
+            // 규칙 1 & 규칙 2: 지정된 public 경로 사용, 단순 collection 쿼리 후 JS 정렬
+            const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'dongsin_rankings');
+
+            unsubscribeRankings = onSnapshot(rankingsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    // 실제 학생 데이터만 필터링 (학번과 이름이 있는 경우만)
+                    if (data && data.studentId && data.name) {
+                        list.push({
+                            docId: docSnap.id,
+                            studentId: data.studentId,
+                            name: data.name,
+                            totalScore: Number(data.totalScore) || 0,
+                            coins: Number(data.coins) || 0,
+                            hints: Number(data.hints) || 0
+                        });
+                    }
+                });
+
+                // 누적 점수 내림차순 정렬
+                list.sort((a, b) => b.totalScore - a.totalScore);
+                allRankings = list;
+
+                // 현재 로그인한 학생 정보 최신화
+                if (currentStudent) {
+                    const updatedMe = allRankings.find(u => u.docId === currentStudent.docId);
+                    if (updatedMe) {
+                        currentStudent = updatedMe;
+                        updateUserUI();
+                    }
+                }
+
+                renderRankingList();
+            }, (error) => {
+                console.error("랭킹 불러오기 오류:", error);
+            });
+        }
+
+        // ==========================================
+        // 5. 학생 학번/이름 인증 및 누적 계정 생성/불러오기
+        // ==========================================
+        window.registerAndLogin = async function() {
+            const rawId = document.getElementById('input-student-id').value.trim();
+            const rawName = document.getElementById('input-student-name').value.trim();
+
+            if (!rawId || rawId.length < 3) {
+                showCustomAlert("입력 확인", "학번(학년·반·번호, 예: 20315)을 정확히 입력해주세요!");
+                return;
+            }
+            if (!rawName || rawName.length < 2) {
+                showCustomAlert("입력 확인", "본인의 이름을 2글자 이상 입력해주세요!");
+                return;
+            }
+
+            const btn = document.getElementById('btn-start-app');
+            btn.disabled = true;
+            document.getElementById('login-btn-text').innerText = "학생 정보 확인 중...";
+
+            // 학번_이름 조합으로 고유 문서 ID 생성 (같은 학번+이름으로 접속 시 기존 누적 점수 이어받기!)
+            const safeDocId = `${rawId}_${rawName}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
+
+            try {
+                if (db && currentUserAuth) {
+                    const studentRef = doc(db, 'artifacts', appId, 'public', 'data', 'dongsin_rankings', safeDocId);
+                    const snap = await getDoc(studentRef);
+
+                    if (snap.exists()) {
+                        // 기존에 플레이한 기록이 있으면 누적 데이터 불러오기
+                        const data = snap.data();
+                        currentStudent = {
+                            docId: safeDocId,
+                            studentId: data.studentId,
+                            name: data.name,
+                            totalScore: Number(data.totalScore) || 0,
+                            coins: Number(data.coins) || 0,
+                            hints: Number(data.hints) || 0
+                        };
+                    } else {
+                        // 처음 접속한 학생: 0점, 기본 힌트 1개 지급하여 등록
+                        currentStudent = {
+                            docId: safeDocId,
+                            studentId: rawId,
+                            name: rawName,
+                            totalScore: 0,
+                            coins: 0,
+                            hints: 1
+                        };
+                        await setDoc(studentRef, {
+                            studentId: rawId,
+                            name: rawName,
+                            totalScore: 0,
+                            coins: 0,
+                            hints: 1,
+                            updatedAt: Date.now()
+                        });
+                    }
+                } else {
+                    // 오프라인 폴백
+                    currentStudent = {
+                        docId: safeDocId,
+                        studentId: rawId,
+                        name: rawName,
+                        totalScore: 0,
+                        coins: 0,
+                        hints: 1
+                    };
+                }
+
+                updateUserUI();
+                renderRankingList();
+
+                document.getElementById('screen-login').classList.add('hidden');
+                document.getElementById('screen-lobby').classList.remove('hidden');
+                document.getElementById('user-assets').classList.remove('hidden');
+
+            } catch (err) {
+                console.error("로그인 처리 실패:", err);
+                showCustomAlert("오류", "학생 정보를 불러오는 중 문제가 발생했습니다. 다시 시도해주세요.");
+            } finally {
+                btn.disabled = false;
+                document.getElementById('login-btn-text').innerText = "접속 및 랭킹 입장하기";
+            }
+        };
+
+        window.logoutUser = function() {
+            currentStudent = null;
+            document.getElementById('screen-lobby').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('user-assets').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
+            document.getElementById('header-user-info').innerText = "학생 인증 대기중...";
+        };
+
+        // UI 상단 및 로비 내 정보 갱신
+        function updateUserUI() {
+            if (!currentStudent) return;
+            document.getElementById('header-user-info').innerText = `${currentStudent.studentId} ${currentStudent.name}`;
+            document.getElementById('lobby-user-title').innerText = `${currentStudent.studentId} ${currentStudent.name}`;
+            document.getElementById('display-coins').innerText = currentStudent.coins.toLocaleString();
+            document.getElementById('display-hints').innerText = currentStudent.hints;
+            document.getElementById('lobby-total-score').innerText = `${currentStudent.totalScore.toLocaleString()} 점`;
+            document.getElementById('shop-coin-balance').innerText = currentStudent.coins.toLocaleString();
+            document.getElementById('game-hint-count').innerText = currentStudent.hints;
+
+            // 내 순위 계산
+            const myIndex = allRankings.findIndex(u => u.docId === currentStudent.docId);
+            const rankText = myIndex !== -1 ? `${myIndex + 1} 위` : "집계중";
+            document.getElementById('lobby-my-rank').innerText = rankText;
+        }
+
+        // 랭킹 리스트 렌더링 (AI 데이터 0%, 오직 실제 참여한 학생만 표시)
+        function renderRankingList() {
+            const container = document.getElementById('ranking-list');
+            if (!container) return;
+
+            if (allRankings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <div class="text-2xl mb-2">🌱</div>
+                        <div class="font-bold text-slate-700 text-sm">아직 등록된 학생 기록이 없습니다!</div>
+                        <div class="text-xs text-slate-400 mt-1">지금 첫 번째로 문제를 풀고<br>동신중 영단어 1등 주인공이 되어보세요!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const top20 = allRankings.slice(0, 20);
+            container.innerHTML = top20.map((student, idx) => {
+                const rank = idx + 1;
+                const isMe = currentStudent && student.docId === currentStudent.docId;
+
+                let rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-extrabold text-xs flex items-center justify-center">${rank}</span>`;
+                if (rank === 1) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-400 text-white font-black text-xs flex items-center justify-center shadow-sm">👑</span>`;
+                else if (rank === 2) rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-300 text-slate-800 font-black text-xs flex items-center justify-center">2</span>`;
+                else if (rank === 3) rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-700/80 text-white font-black text-xs flex items-center justify-center">3</span>`;
+
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border ${isMe ? 'border-indigo-500 bg-indigo-50/80' : 'border-slate-100 bg-white'} transition">
+                        <div class="flex items-center gap-2.5 overflow-hidden">
+                            ${rankBadge}
+                            <div class="truncate">
+                                <span class="font-extrabold text-xs sm:text-sm text-slate-800">${escapeHtml(student.studentId)} ${escapeHtml(student.name)}</span>
+                                ${isMe ? '<span class="ml-1 text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold">나</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="font-black text-xs sm:text-sm ${rank === 1 ? 'text-amber-600' : 'text-indigo-600'} shrink-0">
+                            ${student.totalScore.toLocaleString()} 점
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. 모드 및 난이도 선택
+        // ==========================================
+        window.selectMode = function(mode) {
+            selectedMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('border-indigo-600', 'bg-indigo-50/70');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-indigo-600', 'bg-indigo-50/70');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        };
+
+        window.selectDifficulty = function(diff) {
+            selectedDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                if (Number(btn.dataset.diff) === diff) {
+                    btn.classList.add('border-indigo-600', 'bg-indigo-50/70');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-indigo-600', 'bg-indigo-50/70');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        };
+
+        // ==========================================
+        // 7. 게임 플레이 로직 (10문제 라운드 & 누적 저장)
+        // ==========================================
+        window.startGame = function() {
+            const pool = [...WORD_BANK[selectedDifficulty]];
+            // 셔플 후 10문제 추출
+            shuffleArray(pool);
+            const selectedWords = pool.slice(0, 10);
+
+            gameState = {
+                questions: selectedWords,
+                currentIndex: 0,
+                roundScore: 0,
+                combo: 0,
+                maxCombo: 0,
+                correctCount: 0,
+                isAnswering: false,
+                hintUsedThisQuestion: false
+            };
+
+            document.getElementById('game-badge-diff').innerText = DIFF_CONFIG[selectedDifficulty].name;
+            document.getElementById('game-badge-mode').innerText = MODE_CONFIG[selectedMode].name;
+            document.getElementById('game-round-score').innerText = "0 점";
+            document.getElementById('game-hint-count').innerText = currentStudent.hints;
+            document.getElementById('combo-container').classList.add('hidden');
+
+            document.getElementById('screen-lobby').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            renderQuestion();
+        };
+
+        function renderQuestion() {
+            gameState.isAnswering = false;
+            gameState.hintUsedThisQuestion = false;
+
+            const idx = gameState.currentIndex;
+            const total = gameState.questions.length;
+            const currentWord = gameState.questions[idx];
+
+            document.getElementById('game-progress').innerText = idx + 1;
+            document.getElementById('game-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
+            document.getElementById('hint-display').classList.add('hidden');
+            document.getElementById('answer-feedback').classList.add('hidden');
+            document.getElementById('question-box').classList.remove('shake', 'border-emerald-400', 'border-rose-400');
+
+            const areaChoice = document.getElementById('area-choice4');
+            const areaTyping = document.getElementById('area-typing');
+            const instruction = document.getElementById('question-instruction');
+            const qWord = document.getElementById('question-word');
+
+            if (selectedMode === 'choice4') {
+                // 영어 단어 4개(또는 뜻 4개) 주고 맞추기 -> 영어 단어를 보고 4개의 뜻 중 고르기
+                instruction.innerText = "다음 영어 단어의 알맞은 뜻을 고르세요";
+                qWord.innerText = currentWord.en;
+                areaChoice.classList.remove('hidden');
+                areaTyping.classList.add('hidden');
+
+                // 오답 보기 3개 추출
+                const allWordsInDiff = WORD_BANK[selectedDifficulty].filter(w => w.en !== currentWord.en);
+                shuffleArray(allWordsInDiff);
+                const choices = [currentWord, ...allWordsInDiff.slice(0, 3)];
+                shuffleArray(choices);
+
+                areaChoice.innerHTML = choices.map((item) => `
+                    <button onclick="handleChoiceAnswer('${escapeAttr(item.ko)}', this)" 
+                        class="choice-btn p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 bg-white font-extrabold text-slate-700 text-base transition text-center shadow-sm active:scale-95">
+                        ${escapeHtml(item.ko)}
+                    </button>
+                `).join('');
+
+            } else if (selectedMode === 'meaning') {
+                // 한글 뜻 적기
+                instruction.innerText = "다음 영어 단어의 한글 뜻을 적어주세요";
+                qWord.innerText = currentWord.en;
+                areaChoice.classList.add('hidden');
+                areaTyping.classList.remove('hidden');
+                const input = document.getElementById('input-typing-answer');
+                input.value = "";
+                input.placeholder = "한글 뜻을 입력하세요 (예: 사과)";
+                setTimeout(() => input.focus(), 50);
+
+            } else if (selectedMode === 'spelling') {
+                // 영어 스펠링 적기
+                instruction.innerText = "다음 한글 뜻에 해당하는 영어 스펠링을 적어주세요";
+                qWord.innerText = currentWord.ko;
+                areaChoice.classList.add('hidden');
+                areaTyping.classList.remove('hidden');
+                const input = document.getElementById('input-typing-answer');
+                input.value = "";
+                input.placeholder = "영어 스펠링을 입력하세요 (예: apple)";
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        // 4지선다 정답 처리
+        window.handleChoiceAnswer = function(selectedKo, btnElement) {
+            if (gameState.isAnswering) return;
+            const currentWord = gameState.questions[gameState.currentIndex];
+            const isCorrect = (selectedKo === currentWord.ko);
+            processAnswerResult(isCorrect, currentWord, btnElement);
+        };
+
+        // 주관식(뜻 적기 / 스펠링 적기) 정답 처리
+        window.submitTypingAnswer = function(e) {
+            e.preventDefault();
+            if (gameState.isAnswering) return;
+
+            const userInput = document.getElementById('input-typing-answer').value.trim();
+            if (!userInput) return;
+
+            const currentWord = gameState.questions[gameState.currentIndex];
+            let isCorrect = false;
+
+            if (selectedMode === 'meaning') {
+                // 공백 제거 후 비교 (예: "인기 있는" vs "인기있는")
+                const cleanUser = userInput.replace(/\s+/g, '');
+                const cleanAns = currentWord.ko.replace(/\s+/g, '');
+                isCorrect = (cleanUser === cleanAns);
+            } else if (selectedMode === 'spelling') {
+                isCorrect = (userInput.toLowerCase() === currentWord.en.toLowerCase());
+            }
+
+            processAnswerResult(isCorrect, currentWord, null);
+        };
+
+        // 정답/오답 공통 처리 및 콤보·점수 계산
+        function processAnswerResult(isCorrect, currentWord, clickedBtn) {
+            gameState.isAnswering = true;
+            const feedback = document.getElementById('answer-feedback');
+            const qBox = document.getElementById('question-box');
+
+            if (isCorrect) {
+                gameState.correctCount++;
+                gameState.combo++;
+                if (gameState.combo > gameState.maxCombo) {
+                    gameState.maxCombo = gameState.combo;
+                }
+
+                // 기본 점수 + 콤보 보너스
+                const base = DIFF_CONFIG[selectedDifficulty].baseScore;
+                const comboBonus = (gameState.combo - 1) * 5;
+                const earned = base + comboBonus;
+                gameState.roundScore += earned;
+
+                document.getElementById('game-round-score').innerText = `${gameState.roundScore} 점`;
+
+                // 콤보 UI 갱신
+                if (gameState.combo >= 2) {
+                    const comboContainer = document.getElementById('combo-container');
+                    const comboBadge = document.getElementById('combo-badge');
+                    comboContainer.classList.remove('hidden');
+                    comboBadge.innerText = `🔥 ${gameState.combo} COMBO! (+${comboBonus}점)`;
+                    comboBadge.classList.remove('combo-pop');
+                    void comboBadge.offsetWidth; // 리플로우 트리거
+                    comboBadge.classList.add('combo-pop');
+                }
+
+                if (clickedBtn) {
+                    clickedBtn.classList.remove('border-slate-200', 'bg-white');
+                    clickedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                }
+                qBox.classList.add('border-emerald-400');
+
+                feedback.className = "text-center py-2.5 px-4 rounded-xl font-extrabold text-sm bg-emerald-100 text-emerald-800";
+                feedback.innerText = `정답입니다! (+${earned}점 획득)`;
+                feedback.classList.remove('hidden');
+
+            } else {
+                // 오답 시 콤보 초기화
+                gameState.combo = 0;
+                document.getElementById('combo-container').classList.add('hidden');
+
+                if (clickedBtn) {
+                    clickedBtn.classList.remove('border-slate-200', 'bg-white');
+                    clickedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
+                }
+                qBox.classList.add('shake', 'border-rose-400');
+
+                feedback.className = "text-center py-2.5 px-4 rounded-xl font-extrabold text-sm bg-rose-100 text-rose-800";
+                feedback.innerText = `아쉬워요! 정답은 [ ${currentWord.en} : ${currentWord.ko} ] 입니다.`;
+                feedback.classList.remove('hidden');
+            }
+
+            // 1.1초 후 다음 문제 또는 라운드 종료
+            setTimeout(() => {
+                gameState.currentIndex++;
+                if (gameState.currentIndex < gameState.questions.length) {
+                    renderQuestion();
+                } else {
+                    finishRoundAndSaveScore();
+                }
+            }, 1150);
+        }
+
+        // ==========================================
+        // 8. 힌트권 사용 기능
+        // ==========================================
+        window.useHint = async function() {
+            if (gameState.isAnswering) return;
+            if (gameState.hintUsedThisQuestion) {
+                showCustomAlert("힌트 알림", "이미 이번 문제에서 힌트를 사용했습니다!");
+                return;
+            }
+            if (!currentStudent || currentStudent.hints <= 0) {
+                showCustomAlert("힌트 부족", "보유한 힌트권이 없습니다! 랭킹 1등을 달성해 얻은 코인으로 상점에서 힌트권을 구매해보세요.");
+                return;
+            }
+
+            // 힌트 차감
+            currentStudent.hints -= 1;
+            gameState.hintUsedThisQuestion = true;
+            updateUserUI();
+
+            // 클라우드 저장
+            if (db && currentUserAuth) {
+                try {
+                    const studentRef = doc(db, 'artifacts', appId, 'public', 'data', 'dongsin_rankings', currentStudent.docId);
+                    await updateDoc(studentRef, { hints: currentStudent.hints });
+                } catch (e) {
+                    console.error("힌트 차감 저장 오류:", e);
+                }
+            }
+
+            // 문제 유형에 맞는 힌트 생성
+            const currentWord = gameState.questions[gameState.currentIndex];
+            let hintStr = "";
+            if (selectedMode === 'spelling') {
+                // 첫 글자와 글자 수 힌트
+                const firstChar = currentWord.en[0];
+                const lastChar = currentWord.en[currentWord.en.length - 1];
+                hintStr = `총 ${currentWord.en.length}글자 / '${firstChar} ~ ${lastChar}' 로 시작하고 끝납니다!`;
+            } else {
+                // 한글 뜻 첫 글자 힌트
+                hintStr = `'${currentWord.ko[0]}' (으)로 시작하는 ${currentWord.ko.length}글자 뜻입니다!`;
+            }
+
+            document.getElementById('hint-text').innerText = hintStr;
+            document.getElementById('hint-display').classList.remove('hidden');
+        };
+
+        // ==========================================
+        // 9. 라운드 종료 -> 누적 점수 합산 및 1등 코인 보상 지급
+        // ==========================================
+        async function finishRoundAndSaveScore() {
+            const earnedScore = gameState.roundScore;
+            const prevTotal = currentStudent.totalScore;
+            const newTotal = prevTotal + earnedScore;
+            currentStudent.totalScore = newTotal;
+
+            // 현재 전체 랭킹에서 1등 점수 확인 (본인 제외 최고점)
+            const otherTopScore = allRankings
+                .filter(u => u.docId !== currentStudent.docId)
+                .reduce((max, u) => Math.max(max, u.totalScore), 0);
+
+            // 이번 판 점수를 더해 1등이 되었는지 확인 (점수를 1점 이상 획득했고, 다른 모든 학생보다 높을 때)
+            let gotFirstPlaceReward = false;
+            if (earnedScore > 0 && newTotal > otherTopScore) {
+                gotFirstPlaceReward = true;
+                currentStudent.coins += 50;
+            }
+
+            // 클라우드에 누적 점수 및 코인 업데이트
+            if (db && currentUserAuth) {
+                try {
+                    const studentRef = doc(db, 'artifacts', appId, 'public', 'data', 'dongsin_rankings', currentStudent.docId);
+                    await updateDoc(studentRef, {
+                        totalScore: currentStudent.totalScore,
+                        coins: currentStudent.coins,
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    console.error("누적 점수 저장 오류:", err);
+                }
+            }
+
+            updateUserUI();
+
+            // 결과 화면 표시
+            document.getElementById('res-correct-count').innerText = `${gameState.correctCount} / 10 개`;
+            document.getElementById('res-max-combo').innerText = `${gameState.maxCombo} COMBO`;
+            document.getElementById('res-round-score').innerText = `+${earnedScore.toLocaleString()} 점`;
+            document.getElementById('res-total-score').innerText = `${currentStudent.totalScore.toLocaleString()} 점`;
+
+            const firstBanner = document.getElementById('first-place-banner');
+            if (gotFirstPlaceReward) {
+                firstBanner.classList.remove('hidden');
+            } else {
+                firstBanner.classList.add('hidden');
+            }
+
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+        }
+
+        window.backToLobby = function() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-lobby').classList.remove('hidden');
+            updateUserUI();
+        };
+
+        window.quitGameConfirm = function() {
+            showCustomConfirm("게임 중단", "지금 나가면 이번 라운드에서 얻은 점수는 저장되지 않습니다. 정말 나가시겠습니까?", () => {
+                backToLobby();
+            });
+        };
+
+        // ==========================================
+        // 10. 상점 모달 및 힌트권 구매 로직
+        // ==========================================
+        window.openShopModal = function() {
+            if (!currentStudent) return;
+            document.getElementById('shop-coin-balance').innerText = currentStudent.coins.toLocaleString();
+            document.getElementById('modal-shop').classList.remove('hidden');
+        };
+
+        window.closeShopModal = function() {
+            document.getElementById('modal-shop').classList.add('hidden');
+        };
+
+        window.buyHint = async function(amount, cost) {
+            if (!currentStudent) return;
+            if (currentStudent.coins < cost) {
+                showCustomAlert("코인 부족", `코인이 부족합니다! (필요: ${cost}코인 / 보유: ${currentStudent.coins}코인)\n누적 점수를 올려 랭킹 1등을 달성하면 50코인을 받을 수 있습니다!`);
+                return;
+            }
+
+            currentStudent.coins -= cost;
+            currentStudent.hints += amount;
+            updateUserUI();
+
+            if (db && currentUserAuth) {
+                try {
+                    const studentRef = doc(db, 'artifacts', appId, 'public', 'data', 'dongsin_rankings', currentStudent.docId);
+                    await updateDoc(studentRef, {
+                        coins: currentStudent.coins,
+                        hints: currentStudent.hints
+                    });
+                } catch (e) {
+                    console.error("상점 구매 저장 오류:", e);
+                }
+            }
+
+            showCustomAlert("구매 완료!", `힌트권 ${amount}개를 구매했습니다! (현재 보유 힌트: ${currentStudent.hints}개)`);
+        };
+
+        // ==========================================
+        // 11. 유틸리티 및 커스텀 모달 함수
+        // ==========================================
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, "\\'");
+        }
+
+        window.showCustomAlert = function(title, message) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('alert-buttons').innerHTML = `
+                <button onclick="closeCustomAlert()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition">확인</button>
+            `;
+            document.getElementById('modal-alert').classList.remove('hidden');
+        };
+
+        window.showCustomConfirm = function(title, message, onConfirm) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            const btnContainer = document.getElementById('alert-buttons');
+            btnContainer.innerHTML = '';
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = "w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition";
+            cancelBtn.innerText = "취소";
+            cancelBtn.onclick = closeCustomAlert;
+
+            const okBtn = document.createElement('button');
+            okBtn.className = "w-1/2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-sm transition";
+            okBtn.innerText = "나가기";
+            okBtn.onclick = () => {
+                closeCustomAlert();
+                onConfirm();
+            };
+
+            btnContainer.appendChild(cancelBtn);
+            btnContainer.appendChild(okBtn);
+            document.getElementById('modal-alert').classList.remove('hidden');
+        };
+
+        window.closeCustomAlert = function() {
+            document.getElementById('modal-alert').classList.add('hidden');
+        };
+
+        // 앱 시작 시 Firebase 연결
+        window.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>

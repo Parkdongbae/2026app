@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T01:50:55.289Z",
+  "updatedAt": "2026-12-08T01:54:00.077Z",
   "games": [
     {
       "id": "2203",
@@ -291,6 +291,21 @@
       "size": 78620,
       "addedAt": "2026-12-08T00:54:25.718Z",
       "updatedAt": "2026-12-08T00:54:25.718Z"
+    },
+    {
+      "id": "3312-2",
+      "studentNo": "3312",
+      "name": "전다온",
+      "title": "동신중 영단어 마스터",
+      "desc": "학생 인증 대기중...",
+      "category": "study",
+      "file": "3312-2.html",
+      "driveId": "1t7rJjyJDRiqrZQkILAiQh5SyvNTz2wyE",
+      "sourceName": "dongsin_vocab_master - 3312전다온.html",
+      "hash": "10c35e6d071e891e",
+      "size": 71184,
+      "addedAt": "2026-12-08T01:54:00.077Z",
+      "updatedAt": "2026-12-08T01:54:00.077Z"
     },
     {
       "id": "3313",
