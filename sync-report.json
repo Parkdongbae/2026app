@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-08T00:57:38.886Z",
+  "updatedAt": "2026-12-08T01:24:39.974Z",
   "skipped": [
+    {
+      "sourceName": "allowance_manager (1) - 3308윤시현.html",
+      "driveId": "1SzY2XxpD5nWylFSn-kBPLe-7FnZZN-48",
+      "reason": "새 버전으로 교체됨 (옛 파일)",
+      "studentNo": "3308",
+      "name": "윤시현"
+    },
     {
       "sourceName": "python (2) - 이이든.html",
       "driveId": "19iWTmsgedq7bxdey0f2zj1ba_bLyAJ29",

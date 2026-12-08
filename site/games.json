@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T01:19:21.511Z",
+  "updatedAt": "2026-12-08T01:24:39.974Z",
   "games": [
     {
       "id": "2203",
@@ -234,12 +234,15 @@
       "desc": "잔고 경고 알림 · 실시간 통계 · 파일 백업",
       "category": "life",
       "file": "3308.html",
-      "driveId": "1SzY2XxpD5nWylFSn-kBPLe-7FnZZN-48",
-      "sourceName": "allowance_manager (1) - 3308윤시현.html",
-      "hash": "5789eeeb2ab0f045",
-      "size": 146224,
+      "driveId": "12DnGh_dqBqqP_9hw8buv28FU3nqUwYOz",
+      "sourceName": "allowance_manager (2) - 3308윤시현.html",
+      "hash": "23bd09dc1c351fd0",
+      "size": 146604,
       "addedAt": "2026-12-08T00:25:04.764Z",
-      "updatedAt": "2026-12-08T00:25:04.764Z"
+      "updatedAt": "2026-12-08T01:24:39.974Z",
+      "replaced": [
+        "1SzY2XxpD5nWylFSn-kBPLe-7FnZZN-48"
+      ]
     },
     {
       "id": "3311",
