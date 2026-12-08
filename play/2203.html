@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTk1MjYyOTU4NDc1MTgxOTg1MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzAwZGEyMTFlOTU0YTlmMTRfbWlkZGxlX3NjaG9vbF9lbmdsaXNoX2dyYW1tYXIuaHRtbC05MjkifSwiZXhwIjoxNzk2NjkyOTQyLCJpYXQiOjE3OTY2ODkzNDIsImFsZyI6IlJTMjU2In0.kJNUftac8KsrTmW-H-iODcS2Hy39fbtZuPqpr92wCcJhdEQghEB_ZhB334ipnDCZbq0haWGWuwTrOHCgZLWU6wzgqgJ3kT2co8ZmGwBsb6ghPEIEFcb-iCfLI3jYo53gqxBfWlWk9iXjzBz8hMpdprF2DKa4MGezzy5bO9jUTwfwbrinygnh1V3aF8r7e5OmtJijFeJ7cj6TfHrI5yHFNTX6EbG-ErS45di3Jao2Zn9Tt_mvmmUp10QmLZM4zlhr23q836a2L1KGM9fVPthH9H8M4EX6QU0-Jf0DYo3d3rFlDUCwrgXV3TznbhZMlSizM512ZYY-C07qqRNZneGalw","c_00da211e954a9f14_middle_school_english_grammar.html-929")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중학 영문법 마스터 - 핵심 개념 &amp; 실전 퀴즈</title>
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 로드 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Noto Sans KR, Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-0{left:0px}.right-5{right:1.25rem}.top-0{top:0px}.top-16{top:4rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.m-3{margin:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-1\.5{margin-left:0.375rem}.mr-1{margin-right:0.25rem}.mr-1\.5{margin-right:0.375rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-8{margin-top:2rem}.mb-0\.5{margin-bottom:0.125rem}.mb-3{margin-bottom:0.75rem}.mt-4{margin-top:1rem}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-9{height:2.25rem}.h-\[calc\(100vh-4rem\)\]{height:calc(100vh - 4rem)}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-32{width:8rem}.w-72{width:18rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-full{min-width:100%}.max-w-7xl{max-width:80rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-full{--tw-translate-x:-100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-brand-100{--tw-border-opacity:1;border-color:rgb(224 231 255 / var(--tw-border-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-brand-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-brand-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-brand-50\/60{background-color:rgb(238 242 255 / 0.6)}.bg-brand-700{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.bg-slate-50\/50{background-color:rgb(248 250 252 / 0.5)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-brand-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-800{--tw-gradient-from:#1e293b var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 41 59 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-indigo-500{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-3\.5{padding:0.875rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-brand-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-brand-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-brand-100{--tw-text-opacity:1;color:rgb(224 231 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.selection\:bg-brand-100 *::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-brand-900 *::selection{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.selection\:bg-brand-100::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-brand-900::selection{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.hover\:bg-brand-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-brand-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-brand-50\/30:hover{background-color:rgb(238 242 255 / 0.3)}.hover\:text-rose-500:hover{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:w-auto{width:auto}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-center{align-self:center}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:self-center{align-self:center}}@media (min-width: 1024px){.lg\:sticky{position:sticky}.lg\:hidden{display:none}.lg\:translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.lg\:p-8{padding:2rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900 flex flex-col min-h-screen">
+
+    <!-- 상단 내비게이션 바 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- 좌측 로고 및 모바일 메뉴 버튼 -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="메뉴 열기">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="selectChapter(0)">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white font-bold shadow-md">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none">중학 영문법 마스터</h1>
+                        <p class="text-[11px] text-slate-500 font-medium hidden sm:block mt-0.5">Middle School English Grammar Lab</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 중앙 전체 진도율 요약 (태블릿/데스크탑) -->
+            <div class="hidden md:flex items-center gap-4 bg-slate-100 px-4 py-1.5 rounded-full border border-slate-200">
+                <span class="text-xs font-semibold text-slate-600">전체 학습 진도율</span>
+                <div class="w-32 bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="global-progress-bar" class="bg-brand-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <span id="global-progress-text" class="text-xs font-bold text-brand-600">0%</span>
+            </div>
+
+            <!-- 우측 액션 버튼들: 오답 노트 복습 & HTML 다운로드 -->
+            <div class="flex items-center gap-2">
+                <button onclick="openWrongNoteMode()" id="header-wrong-btn" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition shadow-sm">
+                    <i class="fa-solid fa-book-medical"></i>
+                    <span class="hidden sm:inline">오답 노트</span>
+                    <span id="wrong-count-badge" class="bg-rose-600 text-white text-[11px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+                </button>
+
+                <button onclick="downloadHtmlFile()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 active:scale-95 transition shadow-sm">
+                    <i class="fa-solid fa-download"></i>
+                    <span>HTML 파일 다운로드</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 컨테이너 -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+        
+        <!-- 모바일 사이드바 오버레이 배경 -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs" onclick="toggleMobileSidebar()"></div>
+
+        <!-- 좌측 단원 선택 사이드바 -->
+        <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-72 h-[calc(100vh-4rem)] bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">핵심 문법 커리큘럼 (8단원)</span>
+                <button onclick="resetAllProgress()" class="text-xs text-slate-400 hover:text-rose-500 transition" title="학습 기록 초기화">
+                    <i class="fa-solid fa-rotate-right"></i> 초기화
+                </button>
+            </div>
+
+            <!-- 단원 목록 리스트 (JS로 동적 렌더링) -->
+            <nav id="chapter-list" class="flex-1 overflow-y-auto p-3 space-y-1.5"><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 01</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">1. be동사와 일반동사</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/5
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group bg-brand-600 text-white shadow-sm">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-100">UNIT 02</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">2. 시제 (현재·과거·미래·진행형)</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg bg-brand-700 text-white">
+                        0/4
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 03</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">3. 조동사 (can, may, must, should)</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/4
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 04</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">4. to부정사와 동명사</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/4
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 05</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">5. 비교급과 최상급</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/4
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 06</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">6. 수동태 (be동사 + 과거분사)</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/4
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 07</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">7. 관계대명사 (who, which, that)</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/4
+                    </div>
+                </button><button class="w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group hover:bg-slate-100 text-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">UNIT 08</span>
+                            
+                        </div>
+                        <div class="text-sm font-bold truncate">8. 현재완료 (have/has + p.p.)</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg text-slate-400">
+                        0/5
+                    </div>
+                </button></nav>
+
+            <!-- 사이드바 하단 학습 요약 카드 -->
+            <div class="p-4 m-3 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl text-white shadow-md">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-slate-300 font-medium">누적 정답률</span>
+                    <span id="sidebar-accuracy" class="text-sm font-extrabold text-emerald-400">0%</span>
+                </div>
+                <div class="text-[11px] text-slate-400 flex justify-between">
+                    <span>푼 문제: <strong id="sidebar-solved" class="text-white">0</strong> / 36</span>
+                    <span>오답: <strong id="sidebar-wrong" class="text-rose-400">0</strong>개</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 우측 메인 학습 콘텐츠 영역 -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+            <!-- 알림 토스트 메시지 영역 (alert 대체) -->
+            <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+            <!-- 상단 단원 헤더 & 탭 전환 바 -->
+            <div id="chapter-header-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-6 shadow-xs">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span id="chapter-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">UNIT 02</span>
+                            <span id="chapter-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">학습 전</span>
+                        </div>
+                        <h2 id="chapter-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">2. 시제 (현재·과거·미래·진행형)</h2>
+                        <p id="chapter-subtitle" class="text-sm text-slate-500 mt-1">시간의 흐름에 따른 동사의 형태 변화와 진행 시제 표현법</p>
+                    </div>
+
+                    <!-- 개념 학습 / 실전 퀴즈 탭 버튼 -->
+                    <div id="mode-tabs" class="flex bg-slate-100 p-1 rounded-xl self-start md:self-center border border-slate-200">
+                        <button onclick="switchTab('concept')" id="tab-concept" class="px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-white text-brand-600 shadow-xs">
+                            <i class="fa-solid fa-book-open"></i> 핵심 개념 정리
+                        </button>
+                        <button onclick="switchTab('quiz')" id="tab-quiz" class="px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-pen-to-square"></i> 실전 퀴즈 (<span id="tab-quiz-count">4</span>문제)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 콘텐츠 뷰 1: 핵심 개념 정리 영역 -->
+            <section id="view-concept" class="space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2">1) 기본 시제 (현재·과거·미래)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">사건이 일어나는 시점에 따라 동사의 모양을 바꿉니다. 미래 시제는 'will + 동사원형' 또는 'be going to + 동사원형'을 사용합니다.</p>
+                        
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 my-4">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead><tr><th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">시제</th><th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">형태</th><th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">주요 쓰임 및 함께 쓰이는 부사구</th></tr></thead>
+                                <tbody class="bg-white divide-y divide-slate-100"><tr class="hover:bg-brand-50/30 transition"><td class="px-4 py-3 text-sm font-bold text-slate-900 bg-slate-50/50 border-b border-slate-100">현재 시제</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">동사원형 / -(e)s</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">현재 상태, 반복적 습관, 불변의 진리 (every day, usually)</td></tr><tr class="hover:bg-brand-50/30 transition"><td class="px-4 py-3 text-sm font-bold text-slate-900 bg-slate-50/50 border-b border-slate-100">과거 시제</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">동사원형 + -(e)d / 불규칙</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">과거의 완료된 동작 (yesterday, ago, last ~, in 2020)</td></tr><tr class="hover:bg-brand-50/30 transition"><td class="px-4 py-3 text-sm font-bold text-slate-900 bg-slate-50/50 border-b border-slate-100">미래 시제</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">will + 동사원형 / be going to + 동사원형</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">미래의 예측, 의지, 예정된 계획 (tomorrow, next ~)</td></tr></tbody>
+                            </table>
+                        </div>
+                    
+                        <div class="space-y-2.5 mt-4">
+                    <div class="flex items-start gap-2.5 bg-brand-50/60 border border-brand-100 rounded-xl p-3.5">
+                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0 mt-0.5">예문</span>
+                        <div>
+                            <p class="text-sm sm:text-base font-bold text-slate-900">The Earth goes around the Sun.</p>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">지구는 태양 주위를 돈다. (불변의 진리는 항상 현재 시제)</p>
+                        </div>
+                    </div>
+                
+                    <div class="flex items-start gap-2.5 bg-brand-50/60 border border-brand-100 rounded-xl p-3.5">
+                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0 mt-0.5">예문</span>
+                        <div>
+                            <p class="text-sm sm:text-base font-bold text-slate-900">I am going to visit my grandparents tomorrow.</p>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">나는 내일 조부모님을 방문할 예정이다.</p>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2">2) 진행형 (현재진행형 &amp; 과거진행형)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">'be동사 + 동사원형-ing' 형태로 '~하는 중이다(현재진행)', '~하는 중이었다(과거진행)'를 나타냅니다.</p>
+                        
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 my-4">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead><tr><th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">시제</th><th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">형태</th><th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">예문</th></tr></thead>
+                                <tbody class="bg-white divide-y divide-slate-100"><tr class="hover:bg-brand-50/30 transition"><td class="px-4 py-3 text-sm font-bold text-slate-900 bg-slate-50/50 border-b border-slate-100">현재진행형</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">am / are / is + V-ing</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">She is reading a book now.</td></tr><tr class="hover:bg-brand-50/30 transition"><td class="px-4 py-3 text-sm font-bold text-slate-900 bg-slate-50/50 border-b border-slate-100">과거진행형</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">was / were + V-ing</td><td class="px-4 py-3 text-sm text-slate-700 border-b border-slate-100">They were playing games at 8 p.m.</td></tr></tbody>
+                            </table>
+                        </div>
+                    
+                        <div class="space-y-2.5 mt-4">
+                    <div class="flex items-start gap-2.5 bg-brand-50/60 border border-brand-100 rounded-xl p-3.5">
+                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0 mt-0.5">예문</span>
+                        <div>
+                            <p class="text-sm sm:text-base font-bold text-slate-900">Look! It is snowing outside.</p>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">봐! 밖에 눈이 내리고 있어.</p>
+                        </div>
+                    </div>
+                
+                    <div class="flex items-start gap-2.5 bg-brand-50/60 border border-brand-100 rounded-xl p-3.5">
+                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0 mt-0.5">예문</span>
+                        <div>
+                            <p class="text-sm sm:text-base font-bold text-slate-900">I was taking a shower when you called.</p>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">네가 전화했을 때 나는 샤워를 하고 있었다.</p>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                        <div class="flex items-center gap-2 text-amber-800 font-extrabold text-base sm:text-lg mb-3">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                            <span>시험에 꼭 나오는 함정 &amp; 주의할 점!</span>
+                        </div>
+                        <ul class="space-y-2.5">
+                    <li class="flex items-start gap-2.5 text-sm text-amber-950">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 mt-1 shrink-0"></i>
+                        <span class="leading-relaxed">시간이나 조건을 나타내는 부사절(when, if 등)에서는 미래의 일이라도 '현재 시제'가 미래 시제를 대신합니다. (X) If it will rain tomorrow → (O) If it rains tomorrow</span>
+                    </li>
+                
+                    <li class="flex items-start gap-2.5 text-sm text-amber-950">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 mt-1 shrink-0"></i>
+                        <span class="leading-relaxed">소유(have), 감정(like, love), 인식(know)을 나타내는 상태동사는 진행형으로 쓰지 않습니다. (X) I am knowing him. → (O) I know him.</span>
+                    </li>
+                </ul>
+                    </div>
+                
+                <div class="bg-gradient-to-r from-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                    <div>
+                        <h4 class="text-lg font-extrabold">개념 정리를 마쳤나요?</h4>
+                        <p class="text-sm text-brand-100 mt-0.5">실전 퀴즈 4문제를 풀며 배운 내용을 완벽히 내 것으로 만들어 보세요!</p>
+                    </div>
+                    <button onclick="switchTab('quiz')" class="px-5 py-3 rounded-xl bg-white text-brand-700 font-extrabold text-sm hover:bg-brand-50 transition shadow-sm shrink-0 w-full sm:w-auto text-center">
+                        실전 퀴즈 풀러 가기 <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 콘텐츠 뷰 2: 실전 퀴즈 영역 -->
+            <section id="view-quiz" class="hidden space-y-6">
+                <!-- 퀴즈 상단 점수 및 진행 상태 바 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold border border-amber-200">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium">현재 단원 퀴즈 점수</div>
+                            <div class="text-lg font-extrabold text-slate-900">
+                                <span id="quiz-score-display" class="text-brand-600">0</span> / <span id="quiz-total-display">5</span> 문제 정답
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetChapterQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-arrow-rotate-left mr-1"></i> 이 단원 다시 풀기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 문제 카드 컨테이너 -->
+                <div id="quiz-questions-container" class="space-y-5"></div>
+            </section>
+
+            <!-- 콘텐츠 뷰 3: 오답 노트 복습 모드 -->
+            <section id="view-wrong-note" class="hidden space-y-6">
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                            <i class="fa-solid fa-clipboard-check text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-rose-950">오답 노트 집중 복습 모드</h3>
+                            <p class="text-sm text-rose-700 mt-0.5">틀렸던 문제를 다시 풀고 정답을 맞히면 오답 노트에서 자동으로 졸업합니다!</p>
+                        </div>
+                    </div>
+                    <button onclick="exitWrongNoteMode()" class="px-4 py-2 rounded-xl bg-white text-rose-700 border border-rose-200 text-sm font-bold hover:bg-rose-100 transition self-start sm:self-center shrink-0">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> 단원 학습으로 복귀
+                    </button>
+                </div>
+
+                <div id="wrong-questions-container" class="space-y-5"></div>
+            </section>
+
+            <!-- 하단 이전/다음 단원 이동 네비게이션 -->
+            <div id="bottom-nav-buttons" class="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between">
+                <button id="prev-chapter-btn" onclick="navigateChapter(-1)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition shadow-xs">
+                    <i class="fa-solid fa-chevron-left mr-1.5"></i> 이전 단원
+                </button>
+                <button id="next-chapter-btn" onclick="navigateChapter(1)" class="px-4 py-2.5 rounded-xl bg-slate-900 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition shadow-xs">
+                    다음 단원 <i class="fa-solid fa-chevron-right ml-1.5"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- 확인 모달 (confirm() 대신 사용하는 커스텀 UI 모달) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900 mb-1" id="confirm-modal-title">학습 기록을 초기화할까요?</h4>
+            <p class="text-sm text-slate-500 mb-6" id="confirm-modal-desc">저장된 모든 퀴즈 정답 기록과 오답 노트가 삭제되며 처음 상태로 돌아갑니다.</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">취소</button>
+                <button id="confirm-modal-action" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">초기화 실행</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 애플리케이션 데이터 및 핵심 로직 스크립트 -->
+    <script>
+        /**
+         * 중학교 핵심 영어 문법 8단원 커리큘럼 데이터베이스
+         * 각 단원에는 핵심 개념(표, 예문, 주의할 점)과 4~5문항(총 36문항)의 객관식/단답형 퀴즈가 수록되어 있습니다.
+         */
+        const CURRICULUM_DATA = [
+            {
+                id: 1,
+                badge: "UNIT 01",
+                title: "1. be동사와 일반동사",
+                subtitle: "영어 문장의 뼈대를 이루는 두 가지 핵심 동사의 쓰임과 부정문·의문문 규칙",
+                concepts: [
+                    {
+                        heading: "1) be동사의 현재형과 과거형 (주어에 따른 변화)",
+                        description: "be동사는 '~이다(상태)', '~에 있다(위치)'의 뜻을 가지며, 주어의 인칭과 수, 시제에 따라 형태가 바뀝니다.",
+                        table: {
+                            headers: ["주어", "현재형", "과거형", "부정문 (현재)", "의문문 (현재)"],
+                            rows: [
+                                ["I (1인칭 단수)", "am", "was", "I am not ~", "Am I ~?"],
+                                ["You / We / They (복수)", "are", "were", "You aren't ~", "Are you ~?"],
+                                ["He / She / It (3인칭 단수)", "is", "was", "She isn't ~", "Is she ~?"]
+                            ]
+                        },
+                        examples: [
+                            { en: "She is a middle school student.", ko: "그녀는 중학생이다. (신분/상태)" },
+                            { en: "They were in Busan yesterday.", ko: "그들은 어제 부산에 있었다. (과거 위치)" }
+                        ]
+                    },
+                    {
+                        heading: "2) 일반동사의 3인칭 단수 현재형 & 부정문·의문문",
+                        description: "be동사와 조동사를 제외한 모든 동작이나 상태를 나타내는 동사를 일반동사라고 합니다. 현재 시제에서 주어가 3인칭 단수(He, She, It, Tom 등)일 때 동사원형에 -s/-es를 붙입니다.",
+                        table: {
+                            headers: ["구분", "1·2인칭 및 복수 주어", "3인칭 단수 주어 (He/She/It)"],
+                            rows: [
+                                ["긍정문", "동사원형 (like, go, study)", "동사원형 + -(e)s (likes, goes, studies)"],
+                                ["부정문", "don't + 동사원형", "doesn't + 동사원형"],
+                                ["의문문", "Do + 주어 + 동사원형 ~?", "Does + 주어 + 동사원형 ~?"]
+                            ]
+                        },
+                        examples: [
+                            { en: "He studies English every morning.", ko: "그는 매일 아침 영어를 공부한다. (자음+y → ies)" },
+                            { en: "Does she play the piano? - Yes, she does.", ko: "그녀는 피아노를 치니? - 응, 그래." }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "한 문장에 be동사와 일반동사 원형을 나란히 쓸 수 없습니다! (X) I am go to school. → (O) I go to school.",
+                    "3인칭 단수 부정문(doesn't)과 의문문(Does) 뒤에는 반드시 '동사원형'이 와야 합니다. (X) Does he likes ~? → (O) Does he like ~?"
+                ],
+                quizzes: [
+                    {
+                        id: "u1_q1",
+                        type: "choice",
+                        question: "다음 빈칸에 들어갈 말이 바르게 짝지어진 것은?\n• My brother (   ) very tall.\n• (   ) your parents at home last night?",
+                        options: ["is - Was", "are - Were", "is - Were", "am - Was"],
+                        answer: 2,
+                        explanation: "'My brother'는 3인칭 단수이므로 현재형 be동사 'is'가 알맞습니다. 두 번째 문장은 주어가 'your parents(복수)'이고 'last night(과거)'이므로 'Were'가 정답입니다."
+                    },
+                    {
+                        id: "u1_q2",
+                        type: "choice",
+                        question: "다음 중 어법상 옳은 문장은?",
+                        options: [
+                            "She doesn't has a smartphone.",
+                            "Does Tom plays soccer after school?",
+                            "My sister watchs TV every evening.",
+                            "Does Mina study math hard?"
+                        ],
+                        answer: 3,
+                        explanation: "① doesn't 뒤에는 동사원형 have가 와야 합니다. ② Does 뒤에는 동사원형 play가 와야 합니다. ③ watch는 -ch로 끝나므로 watches로 써야 합니다. ④ Does + 3인칭 단수 주어(Mina) + 동사원형(study)으로 올바른 문장입니다."
+                    },
+                    {
+                        id: "u1_q3",
+                        type: "input",
+                        question: "괄호 안의 동사를 어법에 맞게 고쳐 쓰시오.\nJiho always (go) to the library on Saturdays.",
+                        answer: "goes",
+                        explanation: "주어 'Jiho'가 3인칭 단수이고 'always(항상)'와 함께 반복적인 습관을 나타내는 현재 시제이므로 go에 -es를 붙여 'goes'로 씁니다."
+                    },
+                    {
+                        id: "u1_q4",
+                        type: "choice",
+                        question: "다음 질문에 대한 대답으로 알맞은 것은?\nA: Are you ready for the test?\nB: No, ________.",
+                        options: ["I don't", "I'm not", "you aren't", "I wasn't"],
+                        answer: 1,
+                        explanation: "be동사(Are you ~)로 물었으므로 대답도 be동사를 사용해야 합니다. 주어가 I로 바뀌므로 'No, I'm not.'이 알맞습니다."
+                    },
+                    {
+                        id: "u1_q5",
+                        type: "input",
+                        question: "다음 문장을 부정문으로 바꿀 때 빈칸에 알맞은 한 단어를 쓰시오.\nThey liked the movie. → They (        ) like the movie.",
+                        answer: "didn't",
+                        explanation: "일반동사 과거형(liked)의 부정문은 'didn't(did not) + 동사원형'으로 만듭니다."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                badge: "UNIT 02",
+                title: "2. 시제 (현재·과거·미래·진행형)",
+                subtitle: "시간의 흐름에 따른 동사의 형태 변화와 진행 시제 표현법",
+                concepts: [
+                    {
+                        heading: "1) 기본 시제 (현재·과거·미래)",
+                        description: "사건이 일어나는 시점에 따라 동사의 모양을 바꿉니다. 미래 시제는 'will + 동사원형' 또는 'be going to + 동사원형'을 사용합니다.",
+                        table: {
+                            headers: ["시제", "형태", "주요 쓰임 및 함께 쓰이는 부사구"],
+                            rows: [
+                                ["현재 시제", "동사원형 / -(e)s", "현재 상태, 반복적 습관, 불변의 진리 (every day, usually)"],
+                                ["과거 시제", "동사원형 + -(e)d / 불규칙", "과거의 완료된 동작 (yesterday, ago, last ~, in 2020)"],
+                                ["미래 시제", "will + 동사원형 / be going to + 동사원형", "미래의 예측, 의지, 예정된 계획 (tomorrow, next ~)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "The Earth goes around the Sun.", ko: "지구는 태양 주위를 돈다. (불변의 진리는 항상 현재 시제)" },
+                            { en: "I am going to visit my grandparents tomorrow.", ko: "나는 내일 조부모님을 방문할 예정이다." }
+                        ]
+                    },
+                    {
+                        heading: "2) 진행형 (현재진행형 & 과거진행형)",
+                        description: "'be동사 + 동사원형-ing' 형태로 '~하는 중이다(현재진행)', '~하는 중이었다(과거진행)'를 나타냅니다.",
+                        table: {
+                            headers: ["시제", "형태", "예문"],
+                            rows: [
+                                ["현재진행형", "am / are / is + V-ing", "She is reading a book now."],
+                                ["과거진행형", "was / were + V-ing", "They were playing games at 8 p.m."]
+                            ]
+                        },
+                        examples: [
+                            { en: "Look! It is snowing outside.", ko: "봐! 밖에 눈이 내리고 있어." },
+                            { en: "I was taking a shower when you called.", ko: "네가 전화했을 때 나는 샤워를 하고 있었다." }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "시간이나 조건을 나타내는 부사절(when, if 등)에서는 미래의 일이라도 '현재 시제'가 미래 시제를 대신합니다. (X) If it will rain tomorrow → (O) If it rains tomorrow",
+                    "소유(have), 감정(like, love), 인식(know)을 나타내는 상태동사는 진행형으로 쓰지 않습니다. (X) I am knowing him. → (O) I know him."
+                ],
+                quizzes: [
+                    {
+                        id: "u2_q1",
+                        type: "choice",
+                        question: "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nMy dad (        ) to Jeju Island three days ago.",
+                        options: ["flies", "flew", "will fly", "is flying"],
+                        answer: 1,
+                        explanation: "'three days ago(3일 전에)'는 명백한 과거 시점을 나타내는 부사구이므로 fly의 과거형인 'flew'가 정답입니다."
+                    },
+                    {
+                        id: "u2_q2",
+                        type: "choice",
+                        question: "다음 중 어법상 어색한 문장은?",
+                        options: [
+                            "Water boils at 100 degrees Celsius.",
+                            "She is having lunch with her friends now.",
+                            "I am knowing the answer to the question.",
+                            "We will have a picnic next Sunday."
+                        ],
+                        answer: 2,
+                        explanation: "'know(알다)'는 상태를 나타내는 인식동사이므로 진행형(am knowing)으로 쓸 수 없습니다. 'I know'로 고쳐야 합니다. (②의 having은 '먹다'라는 동작의 의미이므로 진행형 가능)"
+                    },
+                    {
+                        id: "u2_q3",
+                        type: "input",
+                        question: "괄호 안의 단어를 알맞은 형태로 바꾸어 빈칸을 완성하시오.\nIf it (be) sunny tomorrow, we will go hiking.",
+                        answer: "is",
+                        explanation: "조건을 나타내는 부사절(If ~)에서는 미래의 일이라도 현재 시제를 사용해야 하므로 'is'가 정답입니다."
+                    },
+                    {
+                        id: "u2_q4",
+                        type: "choice",
+                        question: "우리말을 영어로 바르게 옮긴 것은?\n'그녀는 어젯밤 9시에 숙제를 하고 있었다.'",
+                        options: [
+                            "She did her homework at 9 last night.",
+                            "She is doing her homework at 9 last night.",
+                            "She was doing her homework at 9 last night.",
+                            "She will be doing her homework at 9 last night."
+                        ],
+                        answer: 2,
+                        explanation: "과거의 특정 시점(어젯밤 9시)에 진행 중이던 동작이므로 과거진행형(was/were + V-ing)인 'was doing'이 알맞습니다."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                badge: "UNIT 03",
+                title: "3. 조동사 (can, may, must, should)",
+                subtitle: "동사원형 앞에서 능력·허가·의무·추측의 의미를 더해주는 조동사",
+                concepts: [
+                    {
+                        heading: "1) 핵심 조동사의 의미와 대용 표현",
+                        description: "조동사는 주어의 인칭에 따라 변하지 않으며, 뒤에는 반드시 '동사원형'이 옵니다.",
+                        table: {
+                            headers: ["조동사", "주요 의미", "대용 표현 / 유의사항"],
+                            rows: [
+                                ["can", "① ~할 수 있다 (능력) ② ~해도 된다 (허가)", "능력의 경우 'be able to + 동사원형'으로 바꿔 쓸 수 있음"],
+                                ["may", "① ~해도 된다 (허가) ② ~일지도 모른다 (약한 추측)", "부정형: may not (~하지 않을지도 모른다)"],
+                                ["must", "① ~해야 한다 (강한 의무) ② ~임에 틀림없다 (강한 추측)", "의무일 때 'have to + 동사원형'과 같은 뜻"],
+                                ["should", "~해야 한다 (충고·권유)", "must보다 부드러운 의무/조언"]
+                            ]
+                        },
+                        examples: [
+                            { en: "You must wear a seatbelt in the car.", ko: "차 안에서는 안전벨트를 매야 한다. (의무)" },
+                            { en: "He must be tired after the long trip.", ko: "그는 긴 여행 후에 피곤함에 틀림없다. (강한 추측)" }
+                        ]
+                    },
+                    {
+                        heading: "2) 시험에 꼭 나오는 부정문 의미 차이!",
+                        description: "must와 have to는 긍정문에서는 뜻이 같지만, 부정문이 되면 의미가 완전히 달라집니다.",
+                        table: {
+                            headers: ["표현", "의미", "예문"],
+                            rows: [
+                                ["must not + 동사원형", "~해서는 안 된다 (강한 금지)", "You must not swim here. (여기서 수영하면 안 된다.)"],
+                                ["don't have to + 동사원형", "~할 필요가 없다 (불필요 = don't need to)", "You don't have to hurry. (서두를 필요가 없다.)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "You don't have to bring an umbrella.", ko: "너는 우산을 가져올 필요가 없다." }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "조동사 두 개를 연달아 쓸 수 없습니다! (X) You will can do it. → (O) You will be able to do it.",
+                    "must의 과거형은 없으므로 '~해야 했다'는 반드시 'had to + 동사원형'을 사용합니다."
+                ],
+                quizzes: [
+                    {
+                        id: "u3_q1",
+                        type: "choice",
+                        question: "다음 두 문장이 같은 뜻이 되도록 빈칸에 알맞은 말을 고르시오.\nYou don't need to finish the work today.\n= You (        ) finish the work today.",
+                        options: ["must not", "cannot", "don't have to", "should not"],
+                        answer: 2,
+                        explanation: "'don't need to(~할 필요가 없다)'와 같은 뜻은 'don't have to'입니다. must not은 '~해서는 안 된다(금지)'라는 뜻이므로 주의해야 합니다."
+                    },
+                    {
+                        id: "u3_q2",
+                        type: "choice",
+                        question: "다음 밑줄 친 must의 쓰임이 나머지 넷과 다른 하나는?",
+                        options: [
+                            "You must obey the traffic rules.",
+                            "Students must be quiet in the library.",
+                            "The light is on. She must be at home.",
+                            "We must hand in the report by Friday."
+                        ],
+                        answer: 2,
+                        explanation: "①, ②, ④는 모두 '~해야 한다(의무)'의 뜻이지만, ③은 불이 켜져 있는 것을 근거로 한 '~임에 틀림없다(강한 추측)'의 의미입니다."
+                    },
+                    {
+                        id: "u3_q3",
+                        type: "choice",
+                        question: "다음 중 어법상 옳은 문장은?",
+                        options: [
+                            "He will can speak French soon.",
+                            "She has to studies for the exam.",
+                            "You must not to tell a lie.",
+                            "I had to get up early yesterday."
+                        ],
+                        answer: 3,
+                        explanation: "① 조동사 will과 can을 나란히 쓸 수 없습니다(will be able to). ② has to 뒤에는 동사원형(study)이 와야 합니다. ③ must not 뒤에는 to 없는 동사원형(tell)이 옵니다. ④ must의 과거형으로 'had to + 동사원형'을 쓴 옳은 문장입니다."
+                    },
+                    {
+                        id: "u3_q4",
+                        type: "input",
+                        question: "다음 문장을 'be able to'를 이용하여 바꿔 쓸 때 빈칸에 알맞은 단어를 쓰시오.\nShe can solve the puzzle. → She (        ) able to solve the puzzle.",
+                        answer: "is",
+                        explanation: "주어가 3인칭 단수(She)이고 현재 시제이므로 can을 'is able to'로 바꿀 수 있습니다."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                badge: "UNIT 04",
+                title: "4. to부정사와 동명사",
+                subtitle: "동사의 변신! 명사·형용사·부사 역할을 하는 to부정사와 동명사 목적어 구분",
+                concepts: [
+                    {
+                        heading: "1) to부정사 (to + 동사원형)의 세 가지 용법",
+                        description: "to부정사는 문장 안에서 명사, 형용사, 부사의 역할을 합니다.",
+                        table: {
+                            headers: ["용법", "문장 내 역할 및 해석", "대표 예문"],
+                            rows: [
+                                ["명사적 용법", "주어, 목적어, 보어 역할 (~하는 것, ~하기)", "To learn English is fun. / I want to be a doctor."],
+                                ["형용사적 용법", "명사/대명사 뒤에서 수식 (~할, ~하는)", "I need something cold to drink."],
+                                ["부사적 용법", "목적(~하기 위해), 감정의 원인(~해서) 등", "He went to London to study art. (목적)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "It is important to keep your promise.", ko: "약속을 지키는 것은 중요하다. (가주어 It - 진주어 to부정사)" },
+                            { en: "I was glad to hear the good news.", ko: "그 좋은 소식을 들어서 기뻤다. (감정의 원인)" }
+                        ]
+                    },
+                    {
+                        heading: "2) 동명사(V-ing) vs to부정사를 목적어로 취하는 동사",
+                        description: "동명사는 '~하는 것'이라는 명사 역할만 하며, 특정 동사들은 목적어로 to부정사만 혹은 동명사만 취합니다.",
+                        table: {
+                            headers: ["구분", "대표 동사 암기 팁", "예문"],
+                            rows: [
+                                ["to부정사만 목적어", "want, hope, wish, plan, decide, promise (미래 지향)", "She decided to buy a new bike."],
+                                ["동명사만 목적어", "enjoy, finish, mind, give up, avoid, keep (과거·진행)", "He finished cleaning his room."],
+                                ["둘 다 가능 (뜻 같음)", "like, love, hate, start, begin, continue", "I like swimming / to swim."]
+                            ]
+                        },
+                        examples: [
+                            { en: "Would you mind opening the window?", ko: "창문을 좀 열어 주시겠어요? (mind + V-ing)" }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "remember / forget 뒤에 to부정사가 오면 '미래에 ~할 것을 기억하다/잊다', 동명사가 오면 '과거에 ~했던 것을 기억하다/잊다'로 뜻이 달라집니다!",
+                    "stop + V-ing는 '~하는 것을 멈추다', stop + to부정사는 '~하기 위해(가던 길을) 멈추다'입니다."
+                ],
+                quizzes: [
+                    {
+                        id: "u4_q1",
+                        type: "choice",
+                        question: "다음 밑줄 친 to부정사의 용법이 보기와 같은 것은?\n[보기] She went to the store to buy some milk.",
+                        options: [
+                            "My hobby is to collect stamps.",
+                            "I have a lot of homework to do today.",
+                            "He got up early to catch the first train.",
+                            "To read many books is good for you."
+                        ],
+                        answer: 2,
+                        explanation: "보기의 'to buy'는 '~하기 위해서(목적)'를 나타내는 부사적 용법입니다. ③의 'to catch(첫차를 타기 위해서)' 역시 부사적 용법(목적)입니다. (①, ④ 명사적 용법 / ② 형용사적 용법)"
+                    },
+                    {
+                        id: "u4_q2",
+                        type: "choice",
+                        question: "다음 빈칸에 들어갈 말이 바르게 짝지어진 것은?\n• Do you enjoy (   ) to music?\n• They promised (   ) each other again.",
+                        options: [
+                            "listening - meeting",
+                            "to listen - to meet",
+                            "listening - to meet",
+                            "to listen - meeting"
+                        ],
+                        answer: 2,
+                        explanation: "enjoy는 동명사(-ing)만을 목적어로 취하므로 'listening'이, promise는 to부정사만을 목적어로 취하므로 'to meet'이 알맞습니다."
+                    },
+                    {
+                        id: "u4_q3",
+                        type: "input",
+                        question: "괄호 안의 동사를 문맥에 맞게 변형하여 쓰시오.\nIt started to rain, so we stopped (play) soccer.",
+                        answer: "playing",
+                        explanation: "비가 오기 시작해서 축구를 '하던 것을 멈췄다'는 의미이므로 stop 뒤에 동명사 'playing'을 써야 합니다. (to play를 쓰면 축구를 하기 위해 멈췄다는 뜻이 됨)"
+                    },
+                    {
+                        id: "u4_q4",
+                        type: "choice",
+                        question: "다음 중 어법상 어색한 문장은?",
+                        options: [
+                            "He gave up smoking last year.",
+                            "I want something hot to eat.",
+                            "She finished to write the letter.",
+                            "It is hard to solve this math problem."
+                        ],
+                        answer: 2,
+                        explanation: "finish는 동명사(-ing)만을 목적어로 취하는 동사입니다. 'to write'를 'writing'으로 고쳐야 합니다."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                badge: "UNIT 05",
+                title: "5. 비교급과 최상급",
+                subtitle: "원급 비교(as ~ as), 비교급(-er / more), 최상급(-est / most) 표현 마스터",
+                concepts: [
+                    {
+                        heading: "1) 형용사·부사의 원급, 비교급, 최상급 형태",
+                        description: "두 대상을 비교할 때는 비교급을, 셋 이상 중 가장 뛰어난 것을 나타낼 때는 최상급을 사용합니다.",
+                        table: {
+                            headers: ["구분", "원급", "비교급 (~보다 더 ...한)", "최상급 (가장 ...한)"],
+                            rows: [
+                                ["대부분의 짧은 단어", "tall / fast", "taller / faster", "tallest / fastest"],
+                                ["단모음+단자음 / 자음+y", "big / happy", "bigger / happier", "biggest / happiest"],
+                                ["2음절 이상 긴 단어 (-ful, -ous 등)", "beautiful / famous", "more beautiful / more famous", "most beautiful / most famous"],
+                                ["불규칙 변화 (필수 암기)", "good(well) / bad / many(much)", "better / worse / more", "best / worst / most"]
+                            ]
+                        },
+                        examples: [
+                            { en: "This smartphone is thinner than that one.", ko: "이 스마트폰은 저것보다 더 얇다." },
+                            { en: "Mount Everest is the highest mountain in the world.", ko: "에베레스트 산은 세계에서 가장 높은 산이다." }
+                        ]
+                    },
+                    {
+                        heading: "2) 핵심 비교 구문 패턴",
+                        description: "시험에 자주 출제되는 주요 비교 구문 공식입니다.",
+                        table: {
+                            headers: ["구문", "의미", "예문"],
+                            rows: [
+                                ["as + 원급 + as", "~만큼 ...한", "He is as tall as his father."],
+                                ["비교급 + than", "~보다 더 ...한", "Math is more difficult than English."],
+                                ["the + 최상급 + in(장소) / of(복수)", "~에서 가장 ...한", "She is the fastest runner in her class."],
+                                ["one of the + 최상급 + 복수명사", "가장 ...한 것들 중 하나", "Seoul is one of the largest cities in Korea."]
+                            ]
+                        },
+                        examples: [
+                            { en: "This movie is much more exciting than the book.", ko: "이 영화는 책보다 훨씬 더 흥미진진하다." }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "비교급을 강조하여 '훨씬'이라는 뜻을 더할 때는 much, even, still, far, a lot을 씁니다. 'very'는 절대 비교급 앞에 쓸 수 없습니다! (X) very taller → (O) much taller",
+                    "'one of the + 최상급' 뒤에는 반드시 '복수명사'가 와야 합니다! (X) one of the best player → (O) one of the best players"
+                ],
+                quizzes: [
+                    {
+                        id: "u5_q1",
+                        type: "choice",
+                        question: "다음 빈칸에 들어갈 수 없는 단어는?\nToday is (        ) colder than yesterday.",
+                        options: ["much", "even", "very", "far"],
+                        answer: 2,
+                        explanation: "비교급(colder)을 강조할 때는 much, even, still, far, a lot을 사용하며, 'very'는 원급만 수식할 수 있으므로 비교급 앞에는 쓸 수 없습니다."
+                    },
+                    {
+                        id: "u5_q2",
+                        type: "choice",
+                        question: "다음 중 어법상 옳은 문장은?",
+                        options: [
+                            "She is the most prettiest girl in our school.",
+                            "This bag is as heavier as mine.",
+                            "BTS is one of the most popular singer in the world.",
+                            "Health is more important than money."
+                        ],
+                        answer: 3,
+                        explanation: "① most와 -est를 중복으로 쓸 수 없습니다(the prettiest). ② as ~ as 사이에는 원급(heavy)이 와야 합니다. ③ one of the + 최상급 뒤에는 복수명사(singers)가 와야 합니다. ④ 3음절 이상 단어 important의 비교급(more important)을 바르게 쓴 문장입니다."
+                    },
+                    {
+                        id: "u5_q3",
+                        type: "input",
+                        question: "괄호 안의 단어를 알맞은 형태로 고쳐 쓰시오.\nYour handwriting is much (good) than mine.",
+                        answer: "better",
+                        explanation: "than이 있으므로 good의 비교급이 필요합니다. good은 불규칙 변화하므로 'better'가 정답입니다."
+                    },
+                    {
+                        id: "u5_q4",
+                        type: "choice",
+                        question: "우리말과 일치하도록 빈칸에 알맞은 말을 고르시오.\n'그는 우리 팀에서 가장 빠른 선수이다.'\n→ He is (        ) player in our team.",
+                        options: ["fastest", "the faster", "the fastest", "most fast"],
+                        answer: 2,
+                        explanation: "형용사의 최상급 앞에는 정관사 'the'를 붙이는 것이 원칙입니다. 따라서 'the fastest'가 알맞습니다."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                badge: "UNIT 06",
+                title: "6. 수동태 (be동사 + 과거분사)",
+                subtitle: "주어가 동작을 '당하거나 받는' 수동태 문장 전환과 주의해야 할 수동태",
+                concepts: [
+                    {
+                        heading: "1) 능동태와 수동태의 전환 원리",
+                        description: "능동태의 '목적어'를 주어로 내세우고, 동사를 'be동사 + 과거분사(p.p.)'로 바꾸며, 행위자는 'by + 목적격'으로 나타냅니다.",
+                        table: {
+                            headers: ["구분", "구조", "예문"],
+                            rows: [
+                                ["능동태", "주어 + 동사 + 목적어", "Bell invented the telephone in 1876."],
+                                ["수동태 (현재)", "주어 + am/are/is + p.p. (+ by 행위자)", "English is spoken all over the world."],
+                                ["수동태 (과거)", "주어 + was/were + p.p. (+ by 행위자)", "The telephone was invented by Bell in 1876."],
+                                ["조동사 수동태", "주어 + 조동사 + be + p.p.", "The rules must be kept by everyone."]
+                            ]
+                        },
+                        examples: [
+                            { en: "This letter was written in French.", ko: "이 편지는 프랑스어로 쓰였다. (행위자가 불분명하거나 일반인일 때 by ~ 생략)" }
+                        ]
+                    },
+                    {
+                        heading: "2) by 이외의 전치사를 쓰는 관용적 수동태",
+                        description: "특정 감정이나 상태를 나타내는 수동태 표현은 by 대신 고유한 전치사를 사용합니다.",
+                        table: {
+                            headers: ["표현", "의미", "표현", "의미"],
+                            rows: [
+                                ["be interested in", "~에 흥미가 있다", "be filled with", "~로 가득 차다 (= be full of)"],
+                                ["be surprised at", "~에 놀라다", "be covered with", "~로 덮여 있다"],
+                                ["be pleased with", "~에 기뻐하다/만족하다", "be made of / from", "~로 만들어지다 (물리적/화학적 변화)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "The mountain top was covered with snow.", ko: "산 정상은 눈으로 덮여 있었다." }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "목적어가 없는 자동사(happen, occur, appear, arrive, die 등)는 수동태로 쓸 수 없습니다! (X) An accident was happened. → (O) An accident happened.",
+                    "수동태 문장의 시제는 반드시 'be동사'의 시제로 맞춥니다. 능동태가 과거형이면 was/were + p.p.를 써야 합니다."
+                ],
+                quizzes: [
+                    {
+                        id: "u6_q1",
+                        type: "choice",
+                        question: "다음 능동태 문장을 수동태로 바르게 전환한 것은?\nShakespeare wrote Hamlet.",
+                        options: [
+                            "Hamlet is written by Shakespeare.",
+                            "Hamlet was wrote by Shakespeare.",
+                            "Hamlet was written by Shakespeare.",
+                            "Hamlet were written by Shakespeare."
+                        ],
+                        answer: 2,
+                        explanation: "능동태 동사 'wrote'가 과거 시제이고 새 주어 'Hamlet'이 단수이므로 'was + 과거분사(written)'를 써야 합니다."
+                    },
+                    {
+                        id: "u6_q2",
+                        type: "choice",
+                        question: "다음 빈칸에 들어갈 전치사가 나머지 셋과 다른 하나는?",
+                        options: [
+                            "The box was filled (   ) old books.",
+                            "The ground is covered (   ) fallen leaves.",
+                            "I was very pleased (   ) my test results.",
+                            "She is very interested (   ) Korean history."
+                        ],
+                        answer: 3,
+                        explanation: "① be filled with(~로 가득 차다), ② be covered with(~로 덮여 있다), ③ be pleased with(~에 만족하다)는 모두 with를 쓰지만, ④ 'be interested in(~에 관심이 있다)'은 전치사 in을 씁니다."
+                    },
+                    {
+                        id: "u6_q3",
+                        type: "input",
+                        question: "괄호 안의 동사를 어법에 맞게 변형하여 빈칸을 완성하시오.\nThis bridge will (build) next year.",
+                        answer: "be built",
+                        explanation: "조동사 will이 있는 수동태는 'will + be + 과거분사(p.p.)' 형태가 되므로 'be built'가 정답입니다."
+                    },
+                    {
+                        id: "u6_q4",
+                        type: "choice",
+                        question: "다음 중 어법상 어색한 문장은?",
+                        options: [
+                            "The window was broken by Tom.",
+                            "A strange thing was happened yesterday.",
+                            "Many trees are planted in spring.",
+                            "Cheese is made from milk."
+                        ],
+                        answer: 1,
+                        explanation: "'happen(일어나다, 발생하다)'은 목적어를 취하지 않는 자동사이므로 수동태(was happened)로 쓸 수 없습니다. 'A strange thing happened'로 고쳐야 합니다."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                badge: "UNIT 07",
+                title: "7. 관계대명사 (who, which, that)",
+                subtitle: "두 문장을 하나로 연결하여 선행사(명사)를 꾸며주는 형용사절 만들기",
+                concepts: [
+                    {
+                        heading: "1) 선행사와 격에 따른 관계대명사 선택",
+                        description: "관계대명사는 '접속사 + 대명사' 역할을 하며, 앞에 오는 명사(선행사)의 종류와 관계대명사절 안에서의 역할(격)에 따라 결정됩니다.",
+                        table: {
+                            headers: ["선행사", "주격 (뒤에 동사 바로 옴)", "소유격 (뒤에 명사 옴)", "목적격 (뒤에 주어+동사 옴)"],
+                            rows: [
+                                ["사람", "who / that", "whose", "who(m) / that (생략 가능)"],
+                                ["사물 · 동물", "which / that", "whose", "which / that (생략 가능)"],
+                                ["사람 + 사물/동물", "that", "-", "that (생략 가능)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "I have a friend who lives in Canada.", ko: "나는 캐나다에 사는 친구가 한 명 있다. (주격)" },
+                            { en: "This is the book (which/that) I bought yesterday.", ko: "이것은 내가 어제 산 책이다. (목적격 - 생략 가능)" }
+                        ]
+                    },
+                    {
+                        heading: "2) 선행사를 포함한 관계대명사 what",
+                        description: "what은 'the thing(s) which/that'을 한 단어로 줄인 말로, 앞에 선행사가 없으며 '~하는 것'으로 해석됩니다.",
+                        table: {
+                            headers: ["구분", "선행사 유무", "해석 및 예문"],
+                            rows: [
+                                ["which / that", "선행사 있음 (명사 수식)", "Show me the picture which you drew."],
+                                ["what", "선행사 없음 (명사절 역할)", "Show me what you drew. (네가 그린 것을 보여줘.)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "What I want now is a cup of cold water.", ko: "내가 지금 원하는 것은 시원한 물 한 잔이다." }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "주격 관계대명사 바로 뒤에 나오는 동사의 수는 반드시 '선행사'에 일치시켜야 합니다! (X) I know a girl who like dogs. → (O) I know a girl who likes dogs.",
+                    "관계대명사 that 앞에는 전치사나 콤마(,)를 쓸 수 없습니다."
+                ],
+                quizzes: [
+                    {
+                        id: "u7_q1",
+                        type: "choice",
+                        question: "다음 두 문장을 관계대명사를 이용해 한 문장으로 바르게 연결한 것은?\nLook at the boy and his dog. They are running in the park.",
+                        options: [
+                            "Look at the boy and his dog who are running in the park.",
+                            "Look at the boy and his dog which are running in the park.",
+                            "Look at the boy and his dog that are running in the park.",
+                            "Look at the boy and his dog whose are running in the park."
+                        ],
+                        answer: 2,
+                        explanation: "선행사가 'the boy and his dog(사람 + 동물)'로 함께 올 때는 관계대명사 'that'을 주로 사용합니다."
+                    },
+                    {
+                        id: "u7_q2",
+                        type: "choice",
+                        question: "다음 밑줄 친 부분 중 생략할 수 있는 것은?",
+                        options: [
+                            "She is the singer who won the prize.",
+                            "The movie which we watched was very touching.",
+                            "I met a boy whose father is a pilot.",
+                            "He likes the bike that is parked outside."
+                        ],
+                        answer: 1,
+                        explanation: "목적격 관계대명사는 단독으로 생략할 수 있습니다. ②의 'which'는 뒤에 'we watched(주어+동사)'가 이어지는 목적격 관계대명사이므로 생략 가능합니다. (①, ④ 주격 / ③ 소유격)"
+                    },
+                    {
+                        id: "u7_q3",
+                        type: "input",
+                        question: "다음 두 문장이 같은 뜻이 되도록 빈칸에 알맞은 한 단어를 쓰시오.\nTell me the thing that you saw. = Tell me (        ) you saw.",
+                        answer: "what",
+                        explanation: "'the thing that(which)'은 선행사를 포함한 관계대명사 'what(~하는 것)'으로 바꿔 쓸 수 있습니다."
+                    },
+                    {
+                        id: "u7_q4",
+                        type: "choice",
+                        question: "다음 중 어법상 어색한 문장은?",
+                        options: [
+                            "I like people who are honest.",
+                            "This is the house in which he lives.",
+                            "She has a cat which have blue eyes.",
+                            "Is that the smartphone that you lost?"
+                        ],
+                        answer: 2,
+                        explanation: "주격 관계대명사(which) 뒤의 동사는 선행사에 수 일치를 시켜야 합니다. 선행사 'a cat'이 단수이므로 'have'를 'has'로 고쳐야 합니다."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                badge: "UNIT 08",
+                title: "8. 현재완료 (have/has + p.p.)",
+                subtitle: "과거의 일이 현재까지 영향을 미칠 때 쓰는 현재완료의 4가지 용법",
+                concepts: [
+                    {
+                        heading: "1) 현재완료의 형태와 4가지 핵심 용법",
+                        description: "현재완료(have/has + 과거분사)는 과거에 시작된 동작이나 상태가 현재까지 연결될 때 사용합니다.",
+                        table: {
+                            headers: ["용법", "의미", "함께 쓰이는 핵심 부사(구)", "예문"],
+                            rows: [
+                                ["계속", "(과거부터 지금까지) 계속 ~해 왔다", "for + 기간, since + 시작 시점, How long", "I have lived in Busan for 10 years."],
+                                ["경험", "~한 적이 있다 / 없다", "ever, never, before, once, twice, ~ times", "Have you ever visited Paris?"],
+                                ["완료", "(막) ~했다 / 이미 ~했다 / 아직 ~못했다", "just, already, yet", "She has just finished her homework."],
+                                ["결과", "~해서 (그 결과 지금) ~하다", "lose, go, leave, buy 등의 동사", "He has lost his key. (그래서 지금 열쇠가 없다)"]
+                            ]
+                        },
+                        examples: [
+                            { en: "We have known each other since 2021.", ko: "우리는 2021년부터 서로 알고 지냈다. (계속)" },
+                            { en: "She has gone to America.", ko: "그녀는 미국에 가버렸다. (결과 - 지금 여기에 없음)" }
+                        ]
+                    }
+                ],
+                warnings: [
+                    "현재완료는 명백한 과거 시점 부사(yesterday, ago, last ~, in 2019, when 등)와 절대 함께 쓸 수 없습니다! (X) I have met him yesterday. → (O) I met him yesterday.",
+                    "'have been to ~(~에 가본 적이 있다 - 경험)'와 'have gone to ~(~에 가버렸다 - 결과)'를 구분하세요! 1·2인칭(I, You)은 have gone to를 쓸 수 없습니다."
+                ],
+                quizzes: [
+                    {
+                        id: "u8_q1",
+                        type: "choice",
+                        question: "다음 밑줄 친 현재완료의 용법이 보기와 같은 것은?\n[보기] I have never seen a real tiger before.",
+                        options: [
+                            "She has already eaten lunch.",
+                            "They have been married for twenty years.",
+                            "Have you ever tried Mexican food?",
+                            "Tom has gone to London to study."
+                        ],
+                        answer: 2,
+                        explanation: "보기는 'never, before'와 함께 쓰여 '~한 적이 없다'는 '경험'을 나타냅니다. ③ 역시 'ever'와 함께 쓰인 '경험' 용법입니다. (① 완료, ② 계속, ④ 결과)"
+                    },
+                    {
+                        id: "u8_q2",
+                        type: "choice",
+                        question: "다음 중 어법상 어색한 문장은?",
+                        options: [
+                            "He has lived here since he was ten.",
+                            "When have you arrived in Seoul?",
+                            "I have already read this novel twice.",
+                            "My sister has just cleaned her desk."
+                        ],
+                        answer: 1,
+                        explanation: "의문사 'When'은 특정 과거 시점을 묻는 말이므로 현재완료 시제와 함께 쓸 수 없습니다. 'When did you arrive in Seoul?'로 고쳐야 합니다."
+                    },
+                    {
+                        id: "u8_q3",
+                        type: "input",
+                        question: "다음 빈칸에 'for' 또는 'since' 중 알맞은 단어를 쓰시오.\nIt has rained continuously (        ) last Sunday.",
+                        answer: "since",
+                        explanation: "'last Sunday(지난 일요일)'는 비가 내리기 시작한 '과거의 특정 시점'이므로 'since(~이래로)'가 알맞습니다. (기간의 길이가 올 때는 for 사용)"
+                    },
+                    {
+                        id: "u8_q4",
+                        type: "choice",
+                        question: "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nA: Where is Minho?\nB: He (        ) to the library. He isn't here now.",
+                        options: ["has been", "has gone", "have gone", "was going"],
+                        answer: 1,
+                        explanation: "지금 여기에 없고 도서관에 '가버렸다(결과)'는 뜻이므로 3인칭 단수 주어 He에 맞춰 'has gone'을 써야 합니다."
+                    },
+                    {
+                        id: "u8_q5",
+                        type: "input",
+                        question: "괄호 안의 동사를 현재완료형으로 고쳐 빈칸을 완성하시오.\nI (lose) my wallet, so I don't have any money now.",
+                        answer: "have lost",
+                        explanation: "과거에 지갑을 잃어버려서 현재 돈이 없다는 결과의 의미를 나타내므로 'have lost'가 정답입니다."
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * 애플리케이션 상태 관리 (localStorage 연동)
+         */
+        const STORAGE_KEY = 'middle_school_grammar_progress_v1';
+        let appState = {
+            currentChapterIdx: 0,
+            currentTab: 'concept', // 'concept' | 'quiz'
+            isWrongNoteMode: false,
+            // answers: { [questionId]: { userAnswer: any, isCorrect: boolean } }
+            answers: {},
+            // wrongIds: 틀린 문제 ID 목록 (오답 노트 복습 대상)
+            wrongIds: []
+        };
+
+        // 초기화 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            renderSidebar();
+            renderMainView();
+            updateGlobalStats();
+
+            // 모바일 메뉴 토글 이벤트
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileSidebar);
+        });
+
+        // 로컬 스토리지에서 학습 데이터 불러오기
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error("학습 기록 로드 중 오류:", e);
+            }
+        }
+
+        // 로컬 스토리지에 학습 데이터 저장
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentChapterIdx: appState.currentChapterIdx,
+                    answers: appState.answers,
+                    wrongIds: appState.wrongIds
+                }));
+            } catch (e) {
+                console.error("학습 기록 저장 중 오류:", e);
+            }
+        }
+
+        // 모바일 사이드바 열기/닫기
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // 단원 선택 핸들러
+        function selectChapter(index) {
+            if (index < 0 || index >= CURRICULUM_DATA.length) return;
+            appState.currentChapterIdx = index;
+            appState.isWrongNoteMode = false;
+            saveStateToStorage();
+
+            // 모바일 환경이면 사이드바 자동 닫기
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+
+            renderSidebar();
+            renderMainView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 이전/다음 단원 이동
+        function navigateChapter(delta) {
+            selectChapter(appState.currentChapterIdx + delta);
+        }
+
+        // 탭 전환 (핵심 개념 vs 실전 퀴즈)
+        function switchTab(tabName) {
+            appState.currentTab = tabName;
+            appState.isWrongNoteMode = false;
+            renderMainView();
+        }
+
+        // 좌측 단원 목록 렌더링
+        function renderSidebar() {
+            const listEl = document.getElementById('chapter-list');
+            listEl.innerHTML = '';
+
+            CURRICULUM_DATA.forEach((chapter, idx) => {
+                const isActive = !appState.isWrongNoteMode && appState.currentChapterIdx === idx;
+                const totalQ = chapter.quizzes.length;
+                const solvedQ = chapter.quizzes.filter(q => appState.answers[q.id] !== undefined).length;
+                const correctQ = chapter.quizzes.filter(q => appState.answers[q.id]?.isCorrect).length;
+                const isCompleted = solvedQ === totalQ && totalQ > 0;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => selectChapter(idx);
+                btn.className = `w-full text-left px-3.5 py-3 rounded-xl transition flex items-center justify-between gap-2 group ${
+                    isActive 
+                    ? 'bg-brand-600 text-white shadow-sm' 
+                    : 'hover:bg-slate-100 text-slate-700'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider ${isActive ? 'text-brand-100' : 'text-slate-400'}">${chapter.badge}</span>
+                            ${isCompleted ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'}">완료</span>` : ''}
+                        </div>
+                        <div class="text-sm font-bold truncate">${chapter.title}</div>
+                    </div>
+                    <div class="text-xs font-bold shrink-0 px-2 py-1 rounded-lg ${
+                        isActive 
+                        ? 'bg-brand-700 text-white' 
+                        : solvedQ > 0 ? 'bg-slate-200/70 text-slate-700' : 'text-slate-400'
+                    }">
+                        ${correctQ}/${totalQ}
+                    </div>
+                `;
+                listEl.appendChild(btn);
+            });
+        }
+
+        // 메인 콘텐츠 뷰 렌더링
+        function renderMainView() {
+            const headerCard = document.getElementById('chapter-header-card');
+            const viewConcept = document.getElementById('view-concept');
+            const viewQuiz = document.getElementById('view-quiz');
+            const viewWrongNote = document.getElementById('view-wrong-note');
+            const bottomNav = document.getElementById('bottom-nav-buttons');
+
+            // 오답 노트 복습 모드인 경우
+            if (appState.isWrongNoteMode) {
+                headerCard.classList.add('hidden');
+                viewConcept.classList.add('hidden');
+                viewQuiz.classList.add('hidden');
+                bottomNav.classList.add('hidden');
+                viewWrongNote.classList.remove('hidden');
+                renderWrongNoteView();
+                return;
+            }
+
+            // 일반 단원 학습 모드
+            headerCard.classList.remove('hidden');
+            viewWrongNote.classList.add('hidden');
+            bottomNav.classList.remove('hidden');
+
+            const chapter = CURRICULUM_DATA[appState.currentChapterIdx];
+            document.getElementById('chapter-badge').textContent = chapter.badge;
+            document.getElementById('chapter-title').textContent = chapter.title;
+            document.getElementById('chapter-subtitle').textContent = chapter.subtitle;
+            document.getElementById('tab-quiz-count').textContent = chapter.quizzes.length;
+
+            // 단원 진행 상태 배지 업데이트
+            const solvedCount = chapter.quizzes.filter(q => appState.answers[q.id] !== undefined).length;
+            const correctCount = chapter.quizzes.filter(q => appState.answers[q.id]?.isCorrect).length;
+            const statusPill = document.getElementById('chapter-status-pill');
+
+            if (solvedCount === 0) {
+                statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+                statusPill.textContent = "학습 전";
+            } else if (solvedCount < chapter.quizzes.length) {
+                statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700";
+                statusPill.textContent = `진행 중 (${solvedCount}/${chapter.quizzes.length})`;
+            } else {
+                statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700";
+                statusPill.textContent = `학습 완료 (${correctCount}/${chapter.quizzes.length} 정답)`;
+            }
+
+            // 탭 버튼 스타일 활성화
+            const tabConceptBtn = document.getElementById('tab-concept');
+            const tabQuizBtn = document.getElementById('tab-quiz');
+
+            if (appState.currentTab === 'concept') {
+                tabConceptBtn.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-white text-brand-600 shadow-xs";
+                tabQuizBtn.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-slate-900";
+                viewConcept.classList.remove('hidden');
+                viewQuiz.classList.add('hidden');
+                renderConceptView(chapter);
+            } else {
+                tabQuizBtn.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-white text-brand-600 shadow-xs";
+                tabConceptBtn.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-slate-900";
+                viewConcept.classList.add('hidden');
+                viewQuiz.classList.remove('hidden');
+                renderQuizView(chapter);
+            }
+
+            // 하단 이전/다음 버튼 상태
+            document.getElementById('prev-chapter-btn').disabled = appState.currentChapterIdx === 0;
+            document.getElementById('next-chapter-btn').disabled = appState.currentChapterIdx === CURRICULUM_DATA.length - 1;
+        }
+
+        // 핵심 개념 정리 뷰 렌더링
+        function renderConceptView(chapter) {
+            const container = document.getElementById('view-concept');
+            let html = '';
+
+            chapter.concepts.forEach(concept => {
+                // 표 생성
+                let tableHtml = '';
+                if (concept.table) {
+                    const ths = concept.table.headers.map(h => `<th class="px-4 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200">${h}</th>`).join('');
+                    const trs = concept.table.rows.map(row => {
+                        const tds = row.map((cell, cIdx) => `<td class="px-4 py-3 text-sm ${cIdx === 0 ? 'font-bold text-slate-900 bg-slate-50/50' : 'text-slate-700'} border-b border-slate-100">${cell}</td>`).join('');
+                        return `<tr class="hover:bg-brand-50/30 transition">${tds}</tr>`;
+                    }).join('');
+
+                    tableHtml = `
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 my-4">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead><tr>${ths}</tr></thead>
+                                <tbody class="bg-white divide-y divide-slate-100">${trs}</tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                // 예문 생성
+                const examplesHtml = concept.examples.map(ex => `
+                    <div class="flex items-start gap-2.5 bg-brand-50/60 border border-brand-100 rounded-xl p-3.5">
+                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0 mt-0.5">예문</span>
+                        <div>
+                            <p class="text-sm sm:text-base font-bold text-slate-900">${ex.en}</p>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${ex.ko}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2">${concept.heading}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">${concept.description}</p>
+                        ${tableHtml}
+                        <div class="space-y-2.5 mt-4">${examplesHtml}</div>
+                    </div>
+                `;
+            });
+
+            // 시험 빈출 오답 노트 / 주의할 점 카드
+            if (chapter.warnings && chapter.warnings.length > 0) {
+                const warningItems = chapter.warnings.map(w => `
+                    <li class="flex items-start gap-2.5 text-sm text-amber-950">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 mt-1 shrink-0"></i>
+                        <span class="leading-relaxed">${w}</span>
+                    </li>
+                `).join('');
+
+                html += `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                        <div class="flex items-center gap-2 text-amber-800 font-extrabold text-base sm:text-lg mb-3">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                            <span>시험에 꼭 나오는 함정 & 주의할 점!</span>
+                        </div>
+                        <ul class="space-y-2.5">${warningItems}</ul>
+                    </div>
+                `;
+            }
+
+            // 하단 퀴즈 바로 풀기 유도 버튼
+            html += `
+                <div class="bg-gradient-to-r from-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                    <div>
+                        <h4 class="text-lg font-extrabold">개념 정리를 마쳤나요?</h4>
+                        <p class="text-sm text-brand-100 mt-0.5">실전 퀴즈 ${chapter.quizzes.length}문제를 풀며 배운 내용을 완벽히 내 것으로 만들어 보세요!</p>
+                    </div>
+                    <button onclick="switchTab('quiz')" class="px-5 py-3 rounded-xl bg-white text-brand-700 font-extrabold text-sm hover:bg-brand-50 transition shadow-sm shrink-0 w-full sm:w-auto text-center">
+                        실전 퀴즈 풀러 가기 <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // 실전 퀴즈 뷰 렌더링
+        function renderQuizView(chapter) {
+            const container = document.getElementById('quiz-questions-container');
+            const correctCount = chapter.quizzes.filter(q => appState.answers[q.id]?.isCorrect).length;
+
+            document.getElementById('quiz-score-display').textContent = correctCount;
+            document.getElementById('quiz-total-display').textContent = chapter.quizzes.length;
+
+            container.innerHTML = chapter.quizzes.map((q, idx) => createQuestionCardHtml(q, idx + 1, false)).join('');
+        }
+
+        // 오답 노트 복습 뷰 렌더링
+        function renderWrongNoteView() {
+            const container = document.getElementById('wrong-questions-container');
+            
+            // 전체 커리큘럼에서 현재 wrongIds에 포함된 문제들 수집
+            const wrongQuestions = [];
+            CURRICULUM_DATA.forEach(chap => {
+                chap.quizzes.forEach(q => {
+                    if (appState.wrongIds.includes(q.id)) {
+                        wrongQuestions.push({ ...q, chapterTitle: chap.title });
+                    }
+                });
+            });
+
+            if (wrongQuestions.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-xs">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                        <h4 class="text-xl font-extrabold text-slate-900 mb-2">오답 노트가 깨끗하게 비어 있습니다!</h4>
+                        <p class="text-sm text-slate-500 mb-6">틀린 문제가 없거나 모든 오답 복습을 완료했습니다. 훌륭해요!</p>
+                        <button onclick="exitWrongNoteMode()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-700 transition">
+                            단원 학습으로 돌아가기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = wrongQuestions.map((q, idx) => createQuestionCardHtml(q, idx + 1, true)).join('');
+        }
+
+        // 개별 문제 카드 HTML 생성 함수 (일반 퀴즈 & 오답 노트 공용)
+        function createQuestionCardHtml(q, num, isWrongNoteCard) {
+            const record = isWrongNoteCard ? null : appState.answers[q.id];
+            const isAnswered = record !== undefined && record !== null;
+            const isCorrect = isAnswered ? record.isCorrect : false;
+
+            let borderClass = 'border-slate-200';
+            if (isAnswered) {
+                borderClass = isCorrect ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-rose-300 ring-1 ring-rose-200';
+            }
+
+            let interactionHtml = '';
+
+            if (q.type === 'choice') {
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    let btnStyle = 'border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 text-slate-700';
+                    let badgeStyle = 'bg-slate-100 text-slate-600';
+                    let statusIcon = '';
+
+                    if (isAnswered) {
+                        if (optIdx === q.answer) {
+                            btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+                            badgeStyle = 'bg-emerald-600 text-white';
+                            statusIcon = '<i class="fa-solid fa-circle-check text-emerald-600 ml-auto"></i>';
+                        } else if (optIdx === record.userAnswer && !isCorrect) {
+                            btnStyle = 'border-rose-500 bg-rose-50 text-rose-950 font-bold';
+                            badgeStyle = 'bg-rose-600 text-white';
+                            statusIcon = '<i class="fa-solid fa-circle-xmark text-rose-600 ml-auto"></i>';
+                        } else {
+                            btnStyle = 'border-slate-100 bg-slate-50/50 text-slate-400 opacity-70';
+                        }
+                    }
+
+                    return `
+                        <button onclick="submitChoiceAnswer('${q.id}', ${optIdx}, ${isWrongNoteCard})" 
+                                ${isAnswered ? 'disabled' : ''}
+                                class="w-full text-left p-3.5 rounded-xl border transition flex items-center gap-3 ${btnStyle}">
+                            <span class="w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 ${badgeStyle}">${optIdx + 1}</span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+
+                interactionHtml = `<div class="space-y-2.5 mt-4">${optionsHtml}</div>`;
+            } else if (q.type === 'input') {
+                const prevVal = isAnswered ? record.userAnswer : '';
+                interactionHtml = `
+                    <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="input-${q.id}" value="${prevVal}" 
+                               ${isAnswered ? 'disabled' : ''}
+                               onkeydown="if(event.key==='Enter') submitInputAnswer('${q.id}', ${isWrongNoteCard})"
+                               placeholder="영어 정답을 입력하세요 (대소문자 무관)" 
+                               class="flex-1 px-4 py-3 rounded-xl border ${isAnswered ? (isCorrect ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-bold' : 'border-rose-400 bg-rose-50 text-rose-900 font-bold') : 'border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200'} text-sm sm:text-base outline-none transition">
+                        ${!isAnswered ? `
+                            <button onclick="submitInputAnswer('${q.id}', ${isWrongNoteCard})" class="px-5 py-3 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition shrink-0">
+                                정답 확인
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            // 해설 영역 (정답 제출 후 표시)
+            let explanationHtml = '';
+            if (isAnswered) {
+                explanationHtml = `
+                    <div class="mt-5 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50/80 border border-emerald-200' : 'bg-rose-50/80 border border-rose-200'}">
+                        <div class="flex items-center gap-2 font-extrabold text-sm mb-1.5 ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}">
+                            <i class="fa-solid ${isCorrect ? 'fa-face-smile' : 'fa-circle-info'}"></i>
+                            <span>${isCorrect ? '정답입니다! 훌륭해요.' : `아쉬워요! 정답은 [ ${q.type === 'choice' ? (q.answer + 1) + '번' : q.answer} ] 입니다.`}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${q.explanation}</p>
+                    </div>
+                `;
+            }
+
+            return `
+                <div id="card-${q.id}" class="bg-white rounded-2xl border ${borderClass} p-5 sm:p-6 shadow-xs transition">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Q${num}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md ${q.type === 'choice' ? 'bg-indigo-50 text-indigo-700' : 'bg-purple-50 text-purple-700'}">
+                                ${q.type === 'choice' ? '객관식' : '단답형 주관식'}
+                            </span>
+                            ${isWrongNoteCard ? `<span class="text-xs font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">${q.chapterTitle}</span>` : ''}
+                        </div>
+                        ${isAnswered ? `
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${isCorrect ? '정답' : '오답'}
+                            </span>
+                        ` : ''}
+                    </div>
+                    <p class="text-base sm:text-lg font-bold text-slate-900 whitespace-pre-line leading-relaxed">${q.question}</p>
+                    ${interactionHtml}
+                    <div id="wrong-retry-feedback-${q.id}"></div>
+                    ${explanationHtml}
+                </div>
+            `;
+        }
+
+        // 객관식 정답 제출 처리
+        function submitChoiceAnswer(questionId, selectedIdx, isWrongNoteCard) {
+            const q = findQuestionById(questionId);
+            if (!q) return;
+
+            const isCorrect = selectedIdx === q.answer;
+            processAnswerResult(q, selectedIdx, isCorrect, isWrongNoteCard);
+        }
+
+        // 단답형 주관식 정답 제출 처리
+        function submitInputAnswer(questionId, isWrongNoteCard) {
+            const q = findQuestionById(questionId);
+            const inputEl = document.getElementById(`input-${questionId}`);
+            if (!q || !inputEl) return;
+
+            const rawVal = inputEl.value.trim();
+            if (!rawVal) {
+                showToast("정답을 입력한 후 확인 버튼을 눌러주세요!", "warning");
+                inputEl.focus();
+                return;
+            }
+
+            // 공백 정리 및 대소문자 무시 비교
+            const normalizedUser = rawVal.replace(/\s+/g, ' ').toLowerCase();
+            const normalizedAns = String(q.answer).replace(/\s+/g, ' ').toLowerCase();
+            const isCorrect = normalizedUser === normalizedAns;
+
+            processAnswerResult(q, rawVal, isCorrect, isWrongNoteCard);
+        }
+
+        // 정답 채점 결과 반영 및 UI 갱신
+        function processAnswerResult(q, userAnswer, isCorrect, isWrongNoteCard) {
+            // 일반 퀴즈 모드일 때 기록 저장
+            if (!isWrongNoteCard) {
+                appState.answers[q.id] = { userAnswer, isCorrect };
+                if (!isCorrect && !appState.wrongIds.includes(q.id)) {
+                    appState.wrongIds.push(q.id);
+                } else if (isCorrect) {
+                    appState.wrongIds = appState.wrongIds.filter(id => id !== q.id);
+                }
+                saveStateToStorage();
+                renderSidebar();
+                renderQuizView(CURRICULUM_DATA[appState.currentChapterIdx]);
+                updateGlobalStats();
+            } else {
+                // 오답 노트 복습 모드일 때 처리
+                if (isCorrect) {
+                    appState.answers[q.id] = { userAnswer, isCorrect: true };
+                    appState.wrongIds = appState.wrongIds.filter(id => id !== q.id);
+                    saveStateToStorage();
+                    updateGlobalStats();
+                    renderSidebar();
+                    showToast("정답입니다! 오답 노트에서 졸업했습니다 🎉", "success");
+                    renderWrongNoteView();
+                } else {
+                    const feedbackEl = document.getElementById(`wrong-retry-feedback-${q.id}`);
+                    if (feedbackEl) {
+                        feedbackEl.innerHTML = `
+                            <div class="mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200">
+                                <div class="font-extrabold text-sm text-rose-800 mb-1">
+                                    <i class="fa-solid fa-circle-xmark mr-1"></i> 다시 틀렸어요! 정답: ${q.type === 'choice' ? (q.answer + 1) + '번' : q.answer}
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700">${q.explanation}</p>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        }
+
+        // ID로 문제 객체 검색
+        function findQuestionById(qId) {
+            for (const chap of CURRICULUM_DATA) {
+                const found = chap.quizzes.find(q => q.id === qId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        // 현재 단원 퀴즈 초기화
+        function resetChapterQuiz() {
+            const chapter = CURRICULUM_DATA[appState.currentChapterIdx];
+            chapter.quizzes.forEach(q => {
+                delete appState.answers[q.id];
+            });
+            saveStateToStorage();
+            renderSidebar();
+            renderQuizView(chapter);
+            updateGlobalStats();
+            showToast(`${chapter.badge} 퀴즈 기록이 초기화되었습니다.`, "info");
+        }
+
+        // 오답 노트 복습 모드 진입
+        function openWrongNoteMode() {
+            appState.isWrongNoteMode = true;
+            renderSidebar();
+            renderMainView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 오답 노트 복습 모드 종료
+        function exitWrongNoteMode() {
+            appState.isWrongNoteMode = false;
+            renderSidebar();
+            renderMainView();
+        }
+
+        // 전체 진도율 및 통계 업데이트
+        function updateGlobalStats() {
+            let totalQuestions = 0;
+            let solvedCount = 0;
+            let correctCount = 0;
+
+            CURRICULUM_DATA.forEach(chap => {
+                totalQuestions += chap.quizzes.length;
+                chap.quizzes.forEach(q => {
+                    if (appState.answers[q.id] !== undefined) {
+                        solvedCount++;
+                        if (appState.answers[q.id].isCorrect) {
+                            correctCount++;
+                        }
+                    }
+                });
+            });
+
+            const progressPercent = totalQuestions > 0 ? Math.round((solvedCount / totalQuestions) * 100) : 0;
+            const accuracyPercent = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+
+            document.getElementById('global-progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('global-progress-text').textContent = `${progressPercent}%`;
+            document.getElementById('wrong-count-badge').textContent = appState.wrongIds.length;
+
+            document.getElementById('sidebar-accuracy').textContent = `${accuracyPercent}%`;
+            document.getElementById('sidebar-solved').textContent = solvedCount;
+            document.getElementById('sidebar-wrong').textContent = appState.wrongIds.length;
+        }
+
+        // 전체 학습 초기화 모달 열기/닫기/실행
+        function resetAllProgress() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('confirm-modal-action').onclick = () => {
+                appState.answers = {};
+                appState.wrongIds = [];
+                appState.isWrongNoteMode = false;
+                saveStateToStorage();
+                renderSidebar();
+                renderMainView();
+                updateGlobalStats();
+                closeConfirmModal();
+                showToast("모든 학습 진도와 오답 노트가 초기화되었습니다.", "info");
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 토스트 알림 메시지 표시 (alert 대체)
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                warning: 'bg-amber-900 text-white border-amber-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid fa-bell text-brand-400"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        /**
+         * 현재 웹앱 전체를 단일 HTML 파일(.html)로 다운로드하는 기능
+         */
+        function downloadHtmlFile() {
+            try {
+                // 현재 문서의 전체 HTML 소스를 추출
+                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "중학_영문법_마스터_학습앱.html";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast("웹앱 전체가 '중학_영문법_마스터_학습앱.html'로 다운로드되었습니다!", "success");
+            } catch (err) {
+                console.error("HTML 다운로드 오류:", err);
+                showToast("파일 다운로드 중 문제가 발생했습니다.", "warning");
+            }
+        }
+    </script>
+
+</body></html>

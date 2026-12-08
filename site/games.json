@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-11-26T11:17:34.189Z",
+  "updatedAt": "2026-12-08T00:25:04.764Z",
   "games": [
+    {
+      "id": "2203",
+      "studentNo": "2203",
+      "name": "김태윤",
+      "title": "중학 영문법 마스터 - 핵심 개념 & 실전 퀴즈",
+      "desc": "Middle School English Grammar Lab",
+      "category": "study",
+      "file": "2203.html",
+      "driveId": "179r8fgXuDmwIZyFw-oZyJFvv7pL3U9rV",
+      "sourceName": "중학_영문법_마스터_학습앱 - 2203김태윤.html",
+      "hash": "f8206d78d0d224f8",
+      "size": 166913,
+      "addedAt": "2026-12-08T00:25:04.764Z",
+      "updatedAt": "2026-12-08T00:25:04.764Z"
+    },
     {
       "id": "3105",
       "studentNo": "3105",
@@ -135,7 +150,23 @@
       "size": 102892,
       "addedAt": "2026-11-26T11:17:34.189Z",
       "updatedAt": "2026-11-26T11:17:34.189Z"
+    },
+    {
+      "id": "3308",
+      "studentNo": "3308",
+      "name": "윤시현",
+      "title": "스마트 용돈 기입장",
+      "desc": "잔고 경고 알림 · 실시간 통계 · 파일 백업",
+      "category": "life",
+      "file": "3308.html",
+      "driveId": "1SzY2XxpD5nWylFSn-kBPLe-7FnZZN-48",
+      "sourceName": "allowance_manager (1) - 3308윤시현.html",
+      "hash": "5789eeeb2ab0f045",
+      "size": 146224,
+      "addedAt": "2026-12-08T00:25:04.764Z",
+      "updatedAt": "2026-12-08T00:25:04.764Z"
     }
   ],
+  "hidden": [],
   "rejected": []
 }
