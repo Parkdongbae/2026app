@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T01:31:36.478Z",
+  "updatedAt": "2026-12-08T01:48:57.336Z",
   "games": [
     {
       "id": "2203",
@@ -306,5 +306,13 @@
     }
   ],
   "hidden": [],
-  "rejected": []
+  "rejected": [
+    {
+      "who": "python (4) - 이이든.html",
+      "reason": "파일명에서 학번·이름을 찾지 못함",
+      "fix": "파일 이름 끝을 '학번이름.html'로 바꿔 주세요. 예) 내앱 - 3115홍길동.html",
+      "driveId": "1oDy9LWaG6fRT_a2MwsRyQXkrCHwcbpgF",
+      "sourceName": "python (4) - 이이든.html"
+    }
+  ]
 }
