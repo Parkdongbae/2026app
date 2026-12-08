@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T00:57:38.886Z",
+  "updatedAt": "2026-12-08T01:02:00.636Z",
   "games": [
     {
       "id": "2203",
@@ -180,6 +180,21 @@
       "size": 64389,
       "addedAt": "2026-12-08T00:36:16.587Z",
       "updatedAt": "2026-12-08T00:36:16.587Z"
+    },
+    {
+      "id": "3305",
+      "studentNo": "3305",
+      "name": "김태경",
+      "title": "고1 수학 마스터 | 공통수학1 & 공통수학2",
+      "desc": "공통수학1 · 공통수학2 실전 풀이 & 손글씨 연습장",
+      "category": "study",
+      "file": "3305.html",
+      "driveId": "1ql2BZHkpJ8VNiT2viYnfHiUrhN-XP_sh",
+      "sourceName": "1_1_2 (1) - 3305김태경.html",
+      "hash": "d66208a909c09ec1",
+      "size": 99524,
+      "addedAt": "2026-12-08T01:02:00.636Z",
+      "updatedAt": "2026-12-08T01:02:00.636Z"
     },
     {
       "id": "3307",

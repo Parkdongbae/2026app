@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고1 수학 마스터 | 공통수학1 & 공통수학2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard & JetBrains Mono 폰트 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- KaTeX (수학 수식 렌더링) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* 스크롤바 스타일 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* 캔버스 터치 스크롤 방지 */
+        #scratchpad-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        #graph-canvas {
+            touch-action: none;
+        }
+        /* 수식 폰트 크기 미세 조정 */
+        .katex { font-size: 1.05em; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-800/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 로고 -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-500/20">
+                    <i data-lucide="sigma" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white leading-none">
+                        고1 수학 마스터
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">공통수학1 · 공통수학2 실전 풀이 & 손글씨 연습장</p>
+                </div>
+            </div>
+
+            <!-- 우측 컨트롤: 순공 타이머 & 초기화 & 다크모드 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 25분 집중 타이머 -->
+                <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-700/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">집중</span>
+                    <span id="timer-display" class="font-mono font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100">25:00</span>
+                    <button onclick="toggleTimer()" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition" title="타이머 시작/일시정지">
+                        <i data-lucide="play" class="w-3.5 h-3.5" id="timer-icon"></i>
+                    </button>
+                    <button onclick="resetTimer()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition" title="타이머 초기화">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- 다크모드 토글 -->
+                <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition" aria-label="테마 변경">
+                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- 상단 학습 현황 대시보드 카드 4개 -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- 1. 문제 풀이 정답률 -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">실전 퀴즈 정답률</span>
+                    <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stat-accuracy" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+                    <span id="stat-solved-detail" class="text-xs text-slate-400">(0 / 0문제)</span>
+                </div>
+            </div>
+
+            <!-- 2. 공식 암기 진도 -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">핵심 공식 암기</span>
+                    <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400">
+                        <i data-lucide="book-open-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stat-formula-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0 / 16</span>
+                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">완료</span>
+                </div>
+            </div>
+
+            <!-- 3. 오답노트 복습 대기 -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">오답노트 대기</span>
+                    <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400">
+                        <i data-lucide="bookmark-x" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stat-wrong-count" class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">0</span>
+                    <span class="text-xs text-slate-400">문제</span>
+                </div>
+            </div>
+
+            <!-- 4. 작성한 풀이 노트 수 -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">내 풀이 기록</span>
+                    <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400">
+                        <i data-lucide="pen-tool" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stat-note-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-400">개 저장됨</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 메인 내비게이션 탭 (실전 문제 & 연습장을 기본 탭으로 설정) -->
+        <nav class="flex p-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-2xl gap-1 overflow-x-auto">
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>실전 문제 & 손글씨 연습장</span>
+            </button>
+            <button onclick="switchTab('wrong')" id="tab-wrong" class="tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                <i data-lucide="folder-heart" class="w-4 h-4"></i>
+                <span>오답노트 & 나만의 문제</span>
+            </button>
+            <button onclick="switchTab('formulas')" id="tab-formulas" class="tab-btn flex-1 min-w-[120px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                <i data-lucide="library" class="w-4 h-4"></i>
+                <span>공통수학 공식집</span>
+            </button>
+            <button onclick="switchTab('graph')" id="tab-graph" class="tab-btn flex-1 min-w-[120px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                <i data-lucide="line-chart" class="w-4 h-4"></i>
+                <span>그래프 시뮬레이터</span>
+            </button>
+        </nav>
+
+        <!-- ======================================================================
+             TAB 1: 실전 문제 풀이 & 손글씨·수식 연습장
+             ====================================================================== -->
+        <section id="section-quiz" class="space-y-5">
+            <!-- 단원 필터 및 문제 이동 바 -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="filterQuizUnit('ALL')" id="qfilter-ALL" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">전체 단원</button>
+                    <button onclick="filterQuizUnit('공통수학1')" id="qfilter-공통수학1" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">공통수학1 (다항식·방정식·행렬)</button>
+                    <button onclick="filterQuizUnit('공통수학2')" id="qfilter-공통수학2" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">공통수학2 (도형·집합·함수)</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="prevQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-bold transition">← 이전 문제</button>
+                    <span id="quiz-progress-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">1 / 12</span>
+                    <button onclick="nextQuiz()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">다음 문제 →</button>
+                </div>
+            </div>
+
+            <!-- 메인 2단 작업 공간: 좌측(문제 & 답안 선택) + 우측(손글씨 디지털 연습장 & 수식 노트) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- 좌측 5칸: 문제 카드 & 선택지 / 단답형 입력 -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-course-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">공통수학1</span>
+                            <span id="quiz-unit-badge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">다항식의 연산</span>
+                        </div>
+                        <span id="quiz-difficulty-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">난이도 ★★☆</span>
+                    </div>
+
+                    <!-- 문제 지문 -->
+                    <div class="bg-slate-50 dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <p id="quiz-question-text" class="text-base sm:text-lg font-bold leading-relaxed text-slate-900 dark:text-white">
+                            <!-- 수식 포함 문제 렌더링 -->
+                        </p>
+                    </div>
+
+                    <!-- 선택지 또는 주관식 입력 영역 -->
+                    <div id="quiz-answer-area" class="space-y-2.5">
+                        <!-- JS로 렌더링 -->
+                    </div>
+
+                    <!-- 채점 결과 및 모범 해설 -->
+                    <div id="quiz-result-box" class="hidden rounded-2xl p-5 border space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 id="quiz-result-title" class="font-extrabold text-base"></h4>
+                            <button onclick="saveCurrentToWrongNote()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 transition">
+                                + 오답노트 담기
+                            </button>
+                        </div>
+                        <div class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed space-y-1.5 pt-2 border-t border-slate-200/70 dark:border-slate-700">
+                            <p class="font-bold text-xs text-indigo-600 dark:text-indigo-400">[모범 단계별 해설]</p>
+                            <div id="quiz-explanation-text"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 우측 7칸: 직접 적고 푸는 디지털 연습장 (손글씨 캔버스 + 수식 텍스트 노트) -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="pen-line" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                            <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">나만의 풀이 연습장</h3>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="saveScratchpadData()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                <span>풀이 저장</span>
+                            </button>
+                            <button onclick="downloadScratchpadImage()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-bold transition" title="손글씨 이미지로 저장">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>PNG 저장</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 손글씨 캔버스 툴바 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 dark:bg-slate-900/80 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <!-- 펜 색상 & 지우개 -->
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setPenColor('#1e293b', false)" id="pen-black" class="pen-color-btn w-7 h-7 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-indigo-500 transition" title="검정 펜"></button>
+                            <button onclick="setPenColor('#2563eb', false)" id="pen-blue" class="pen-color-btn w-7 h-7 rounded-full bg-blue-600 transition" title="파란 펜"></button>
+                            <button onclick="setPenColor('#dc2626', false)" id="pen-red" class="pen-color-btn w-7 h-7 rounded-full bg-red-600 transition" title="빨간 펜 (첨삭용)"></button>
+                            <button onclick="setPenColor('#eab308', true)" id="pen-highlight" class="pen-color-btn w-7 h-7 rounded-full bg-yellow-400 flex items-center justify-center text-[10px] font-bold text-slate-900 transition" title="형광펜">H</button>
+                            <button onclick="setEraser()" id="pen-eraser" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1 hover:bg-slate-50 transition" title="지우개">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                                <span>지우개</span>
+                            </button>
+                        </div>
+
+                        <!-- 굵기 & 배경 패턴 & 실행취소/전체지우기 -->
+                        <div class="flex items-center gap-1.5">
+                            <select id="pen-size-select" onchange="changePenSize(this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <option value="2">얇게 (2px)</option>
+                                <option value="3.5" selected>보통 (3.5px)</option>
+                                <option value="6">굵게 (6px)</option>
+                            </select>
+
+                            <select id="pad-bg-select" onchange="changePadBackground(this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <option value="grid">모눈종이</option>
+                                <option value="ruled">줄노트</option>
+                                <option value="blank">백지</option>
+                            </select>
+
+                            <button onclick="undoCanvas()" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-slate-700 dark:text-slate-200 transition" title="실행 취소 (Undo)">
+                                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="clearCanvas()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 transition" title="캔버스 비우기">
+                                지우기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 손글씨 캔버스 영역 -->
+                    <div id="canvas-wrapper" class="relative w-full h-72 sm:h-80 rounded-2xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden bg-white">
+                        <canvas id="scratchpad-canvas" class="w-full h-full block"></canvas>
+                        <span class="absolute bottom-2.5 right-3 text-[11px] text-slate-400 pointer-events-none select-none">
+                            마우스 또는 터치펜으로 자유롭게 식을 적어보세요
+                        </span>
+                    </div>
+
+                    <!-- 수식 기호 버튼 + 텍스트 풀이 노트 -->
+                    <div class="space-y-2 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">키보드 수식 & 단계별 풀이 메모</span>
+                            <span class="text-[11px] text-slate-400">버튼 클릭 시 기호 자동 입력</span>
+                        </div>
+                        <!-- 자주 쓰는 수학 기호 툴바 -->
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" onclick="insertMathSymbol('²')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">x²</button>
+                            <button type="button" onclick="insertMathSymbol('³')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">x³</button>
+                            <button type="button" onclick="insertMathSymbol('√()')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">√</button>
+                            <button type="button" onclick="insertMathSymbol('±')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">±</button>
+                            <button type="button" onclick="insertMathSymbol('×')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">×</button>
+                            <button type="button" onclick="insertMathSymbol('÷')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">÷</button>
+                            <button type="button" onclick="insertMathSymbol('≤')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">≤</button>
+                            <button type="button" onclick="insertMathSymbol('≥')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">≥</button>
+                            <button type="button" onclick="insertMathSymbol('≠')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">≠</button>
+                            <button type="button" onclick="insertMathSymbol('π')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">π</button>
+                            <button type="button" onclick="insertMathSymbol('∩')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">∩</button>
+                            <button type="button" onclick="insertMathSymbol('∪')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">∪</button>
+                            <button type="button" onclick="insertMathSymbol('⊂')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">⊂</button>
+                            <button type="button" onclick="insertMathSymbol('∈')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">∈</button>
+                            <button type="button" onclick="insertMathSymbol('⇒')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">⇒</button>
+                            <button type="button" onclick="insertMathSymbol('∴')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-mono text-xs font-bold">∴</button>
+                        </div>
+                        <textarea id="solution-text-note" rows="3" placeholder="예) 판별식 D = b² - 4ac ≥ 0 이므로, k² - 4(k - 1) ≥ 0 ⇒ (k - 2)² ≥ 0 ..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             TAB 2: 오답노트 & 나만의 문제 직접 등록
+             ====================================================================== -->
+        <section id="section-wrong" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측 5칸: 나만의 문제 직접 등록 폼 -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">나만의 문제 직접 등록</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">교과서나 문제집에서 틀린 문제를 등록해 연습장에서 다시 풀어보세요.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="addCustomQuestion(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">과목 구분</label>
+                                <select id="custom-course" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                    <option value="공통수학1">공통수학1</option>
+                                    <option value="공통수학2">공통수학2</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">단원명</label>
+                                <input type="text" id="custom-unit" placeholder="예: 이차부등식" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">문제 내용 (수식은 $x^2+2x+1=0$ 형태로도 가능)</label>
+                            <textarea id="custom-question" rows="3" placeholder="문제를 입력하세요..." required class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">정답 (단답형)</label>
+                            <input type="text" id="custom-answer" placeholder="예: 5 또는 -2" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">핵심 해설 메모</label>
+                            <textarea id="custom-explanation" rows="2" placeholder="풀이 핵심 아이디어를 적어두세요." required class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>문제 등록하고 바로 풀기</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 우측 7칸: 저장된 오답노트 & 풀이 기록 목록 -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">오답노트 & 내 풀이 보관함</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">틀렸거나 저장한 문제를 클릭하면 연습장으로 바로 불러옵니다.</p>
+                        </div>
+                        <span id="wrong-list-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300">0문제</span>
+                    </div>
+
+                    <div id="wrong-notes-container" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                        <!-- JS로 오답 목록 렌더링 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             TAB 3: 공통수학1·2 핵심 공식집
+             ====================================================================== -->
+        <section id="section-formulas" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="filterFormulas('ALL')" id="ffilter-ALL" class="ffilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">전체 (16)</button>
+                    <button onclick="filterFormulas('공통수학1')" id="ffilter-공통수학1" class="ffilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">공통수학1</button>
+                    <button onclick="filterFormulas('공통수학2')" id="ffilter-공통수학2" class="ffilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">공통수학2</button>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">외운 공식은 '암기 완료' 버튼을 눌러 진도를 관리하세요.</p>
+            </div>
+
+            <div id="formulas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JS로 공식 카드 렌더링 -->
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             TAB 4: 인터랙티브 그래프 시뮬레이터 (이차함수 & 원의 방정식)
+             ====================================================================== -->
+        <section id="section-graph" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측 8칸: 좌표평면 캔버스 -->
+                <div class="lg:col-span-8 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="setGraphMode('quadratic')" id="gmode-quadratic" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">이차함수 & 직선</button>
+                            <button onclick="setGraphMode('circle')" id="gmode-circle" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 transition">원의 방정식 & 직선</button>
+                        </div>
+                        <span id="graph-equation-display" class="font-mono text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-3 py-1.5 rounded-xl">
+                            y = 1(x - 0)² + 0
+                        </span>
+                    </div>
+
+                    <div class="w-full h-80 sm:h-96 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-900">
+                        <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- 우측 4칸: 계수 슬라이더 & 판별식 분석 -->
+                <div class="lg:col-span-4 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
+                    <h3 class="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-indigo-500"></i>
+                        <span>계수 조절 및 위치 관계 분석</span>
+                    </h3>
+
+                    <!-- 이차함수 컨트롤 -->
+                    <div id="controls-quadratic" class="space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>이차항 계수 (a)</span><span id="val-qa" class="text-indigo-600">1</span></div>
+                            <input type="range" id="slider-qa" min="-3" max="3" step="0.5" value="1" oninput="updateGraph()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>꼭짓점 x좌표 (p)</span><span id="val-qp" class="text-indigo-600">0</span></div>
+                            <input type="range" id="slider-qp" min="-5" max="5" step="1" value="0" oninput="updateGraph()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>꼭짓점 y좌표 (q)</span><span id="val-qq" class="text-indigo-600">-2</span></div>
+                            <input type="range" id="slider-qq" min="-5" max="5" step="1" value="-2" oninput="updateGraph()" class="w-full accent-indigo-600">
+                        </div>
+                        <hr class="border-slate-200 dark:border-slate-700">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>직선 기울기 (m)</span><span id="val-qm" class="text-rose-500">1</span></div>
+                            <input type="range" id="slider-qm" min="-4" max="4" step="0.5" value="1" oninput="updateGraph()" class="w-full accent-rose-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>직선 y절편 (n)</span><span id="val-qn" class="text-rose-500">1</span></div>
+                            <input type="range" id="slider-qn" min="-5" max="5" step="1" value="1" oninput="updateGraph()" class="w-full accent-rose-500">
+                        </div>
+                    </div>
+
+                    <!-- 원의 방정식 컨트롤 -->
+                    <div id="controls-circle" class="hidden space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>중심 x좌표 (a)</span><span id="val-ca" class="text-indigo-600">0</span></div>
+                            <input type="range" id="slider-ca" min="-4" max="4" step="1" value="0" oninput="updateGraph()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>중심 y좌표 (b)</span><span id="val-cb" class="text-indigo-600">0</span></div>
+                            <input type="range" id="slider-cb" min="-4" max="4" step="1" value="0" oninput="updateGraph()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>반지름 (r)</span><span id="val-cr" class="text-indigo-600">3</span></div>
+                            <input type="range" id="slider-cr" min="1" max="5" step="0.5" value="3" oninput="updateGraph()" class="w-full accent-indigo-600">
+                        </div>
+                        <hr class="border-slate-200 dark:border-slate-700">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>직선 기울기 (m)</span><span id="val-cm" class="text-rose-500">1</span></div>
+                            <input type="range" id="slider-cm" min="-3" max="3" step="0.5" value="1" oninput="updateGraph()" class="w-full accent-rose-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>직선 y절편 (n)</span><span id="val-cn" class="text-rose-500">2</span></div>
+                            <input type="range" id="slider-cn" min="-6" max="6" step="1" value="2" oninput="updateGraph()" class="w-full accent-rose-500">
+                        </div>
+                    </div>
+
+                    <!-- 실시간 판별 결과 박스 -->
+                    <div id="graph-analysis-box" class="bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 하단 알림 토스트 -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-xl font-bold text-xs sm:text-sm flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400 dark:text-indigo-600"></i>
+            <span id="toast-message">알림 메시지</span>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. 공통수학1 & 공통수학2 데이터셋 (문제 12개 + 공식 16개)
+           ========================================================================== */
+        const INITIAL_QUIZZES = [
+            {
+                id: "q1",
+                course: "공통수학1",
+                unit: "다항식 · 나머지정리",
+                difficulty: "★★☆",
+                type: "choice",
+                question: "다항식 $P(x) = x^3 - 2x^2 + ax + 4$를 $x - 2$로 나누었을 때의 나머지가 $6$일 때, 상수 $a$의 값은?",
+                options: ["$1$", "$2$", "$3$", "$4$"],
+                answerIndex: 0,
+                explanation: "나머지정리에 의해 $P(x)$를 $x-2$로 나눈 나머지는 $P(2)$와 같습니다.<br>$P(2) = 2^3 - 2(2^2) + 2a + 4 = 8 - 8 + 2a + 4 = 2a + 4$<br>$2a + 4 = 6 \\Rightarrow 2a = 2 \\therefore a = 1$"
+            },
+            {
+                id: "q2",
+                course: "공통수학1",
+                unit: "인수분해",
+                difficulty: "★★☆",
+                type: "short",
+                question: "다항식 $x^4 - 5x^2 + 4$가 $(x-a)(x+a)(x-b)(x+b)$로 인수분해될 때, 양수 $a, b$에 대하여 $a^2 + b^2$의 값을 구하시오.",
+                answerText: "5",
+                explanation: "$x^2 = X$로 치환하면 $X^2 - 5X + 4 = (X - 1)(X - 4)$입니다.<br>다시 대입하면 $(x^2 - 1)(x^2 - 4) = (x-1)(x+1)(x-2)(x+2)$이므로 $a, b$는 $1, 2$입니다.<br>$\\therefore a^2 + b^2 = 1^2 + 2^2 = 5$"
+            },
+            {
+                id: "q3",
+                course: "공통수학1",
+                unit: "복소수",
+                difficulty: "★★☆",
+                type: "choice",
+                question: "등식 $(2 + i)x + (1 - 3i)y = 5 - i$를 만족시키는 두 실수 $x, y$에 대하여 $x + y$의 값은? (단, $i = \\sqrt{-1}$)",
+                options: ["$2$", "$3$", "$4$", "$5$"],
+                answerIndex: 1,
+                explanation: "좌변을 실수부분과 허수부분으로 정리하면 $(2x + y) + (x - 3y)i = 5 - i$입니다.<br>복소수가 서로 같을 조건에 의해 $2x + y = 5$, $x - 3y = -1$입니다.<br>연립하여 풀면 $x = 2, y = 1 \\therefore x + y = 3$"
+            },
+            {
+                id: "q4",
+                course: "공통수학1",
+                unit: "이차방정식과 이차함수",
+                difficulty: "★★★",
+                type: "choice",
+                question: "이차함수 $y = x^2 - 4x + k$의 그래프와 직선 $y = 2x - 3$이 서로 다른 두 점에서 만나도록 하는 자연수 $k$의 개수는?",
+                options: ["$4$개", "$5$개", "$6$개", "$7$개"],
+                answerIndex: 1,
+                explanation: "두 식을 연립하면 $x^2 - 4x + k = 2x - 3 \\Rightarrow x^2 - 6x + k + 3 = 0$입니다.<br>서로 다른 두 점에서 만나려면 판별식 $D/4 > 0$이어야 합니다.<br>$D/4 = (-3)^2 - (k + 3) = 6 - k > 0 \\Rightarrow k < 6$<br>따라서 자연수 $k$는 $1, 2, 3, 4, 5$로 총 $5$개입니다."
+            },
+            {
+                id: "q5",
+                course: "공통수학1",
+                unit: "연립이차부등식",
+                difficulty: "★★☆",
+                type: "short",
+                question: "이차부등식 $x^2 - 3x - 10 \\le 0$을 만족시키는 정수 $x$의 개수를 구하시오.",
+                answerText: "8",
+                explanation: "좌변을 인수분해하면 $(x + 2)(x - 5) \\le 0$이므로 해는 $-2 \\le x \\le 5$입니다.<br>범위 내의 정수 $x$는 $-2, -1, 0, 1, 2, 3, 4, 5$로 $5 - (-2) + 1 = 8$개입니다."
+            },
+            {
+                id: "q6",
+                course: "공통수학1",
+                unit: "행렬 (2022 개정 신설)",
+                difficulty: "★★☆",
+                type: "choice",
+                question: "두 행렬 $A = \\begin{pmatrix} 2 & -1 \\\\ 3 & 4 \\end{pmatrix}$, $B = \\begin{pmatrix} 1 & 3 \\\\ -2 & 0 \\end{pmatrix}$에 대하여 행렬 $A + 2B$의 모든 성분의 합은?",
+                options: ["$8$", "$10$", "$12$", "$14$"],
+                answerIndex: 1,
+                explanation: "$2B = \\begin{pmatrix} 2 & 6 \\\\ -4 & 0 \\end{pmatrix}$이므로 $A + 2B = \\begin{pmatrix} 4 & 5 \\\\ -1 & 4 \\end{pmatrix}$입니다.<br>모든 성분의 합은 $4 + 5 + (-1) + 4 = 12$... 잠깐! 다시 계산해보면 $4 + 5 - 1 + 4 = 12$이므로 보기 중 $12$가 정답입니다! (3번 선택)"
+            },
+            {
+                id: "q7",
+                course: "공통수학2",
+                unit: "평면좌표 · 내분점",
+                difficulty: "★☆☆",
+                type: "short",
+                question: "두 점 $A(-2, 1)$, $B(4, 7)$을 잇는 선분 $AB$를 $2:1$로 내분하는 점의 좌표를 $(a, b)$라 할 때, $a + b$의 값을 구하시오.",
+                answerText: "7",
+                explanation: "내분점 공식에 의해 $a = \\frac{2 \\times 4 + 1 \\times (-2)}{2+1} = \\frac{6}{3} = 2$, $b = \\frac{2 \\times 7 + 1 \\times 1}{2+1} = \\frac{15}{3} = 5$입니다.<br>$\\therefore a + b = 2 + 5 = 7$"
+            },
+            {
+                id: "q8",
+                course: "공통수학2",
+                unit: "직선의 방정식",
+                difficulty: "★★☆",
+                type: "choice",
+                question: "점 $(1, -2)$를 지나고 직선 $2x - y + 5 = 0$에 수직인 직선의 방정식은?",
+                options: ["$x + 2y + 3 = 0$", "$x + 2y - 3 = 0$", "$2x + y = 0$", "$x - 2y - 5 = 0$"],
+                answerIndex: 0,
+                explanation: "주어진 직선의 기울기가 $2$이므로 수직인 직선의 기울기는 $-\\frac{1}{2}$입니다.<br>점 $(1, -2)$를 지나므로 $y - (-2) = -\\frac{1}{2}(x - 1) \\Rightarrow 2y + 4 = -x + 1$<br>$\\therefore x + 2y + 3 = 0$"
+            },
+            {
+                id: "q9",
+                course: "공통수학2",
+                unit: "원의 방정식",
+                difficulty: "★★★",
+                type: "choice",
+                question: "원 $(x - 1)^2 + (y + 2)^2 = 8$과 직선 $x + y + k = 0$이 접하도록 하는 모든 실수 $k$의 값의 합은?",
+                options: ["$-2$", "$0$", "$2$", "$4$"],
+                answerIndex: 2,
+                explanation: "원의 중심 $(1, -2)$와 직선 $x + y + k = 0$ 사이의 거리 $d$가 반지름 $r = \\sqrt{8} = 2\\sqrt{2}$와 같아야 합니다.<br>$d = \\frac{|1 - 2 + k|}{\\sqrt{1^2 + 1^2}} = \\frac{|k - 1|}{\\sqrt{2}} = 2\\sqrt{2} \\Rightarrow |k - 1| = 4$<br>따라서 $k = 5$ 또는 $k = -3$이므로 합은 $5 + (-3) = 2$입니다."
+            },
+            {
+                id: "q10",
+                course: "공통수학2",
+                unit: "집합의 연산",
+                difficulty: "★★☆",
+                type: "short",
+                question: "전체집합 $U$의 두 부분집합 $A, B$에 대하여 $n(U)=30$, $n(A)=18$, $n(B)=15$, $n(A \\cap B)=7$일 때, $n(A^c \\cap B^c)$의 값을 구하시오.",
+                answerText: "4",
+                explanation: "드모르간의 법칙에 의해 $A^c \\cap B^c = (A \\cup B)^c$입니다.<br>$n(A \\cup B) = n(A) + n(B) - n(A \\cap B) = 18 + 15 - 7 = 26$이므로<br>$n((A \\cup B)^c) = n(U) - n(A \\cup B) = 30 - 26 = 4$입니다."
+            },
+            {
+                id: "q11",
+                course: "공통수학2",
+                unit: "명제 · 산술기하평균",
+                difficulty: "★★★",
+                type: "short",
+                question: "$x > 0$일 때, $4x + \\frac{9}{x}$의 최솟값을 구하시오.",
+                answerText: "12",
+                explanation: "$4x > 0, \\frac{9}{x} > 0$이므로 산술평균과 기하평균의 관계에 의해<br>$4x + \\frac{9}{x} \\ge 2\\sqrt{4x \\cdot \\frac{9}{x}} = 2\\sqrt{36} = 12$입니다. (단, 등호는 $x = \\frac{3}{2}$일 때 성립)"
+            },
+            {
+                id: "q12",
+                course: "공통수학2",
+                unit: "함수 · 역함수",
+                difficulty: "★★☆",
+                type: "choice",
+                question: "일차함수 $f(x) = 3x - 4$에 대하여 $f^{-1}(5)$의 값은?",
+                options: ["$1$", "$2$", "$3$", "$4$"],
+                answerIndex: 2,
+                explanation: "$f^{-1}(5) = k$라 하면 역함수의 성질에 의해 $f(k) = 5$입니다.<br>$3k - 4 = 5 \\Rightarrow 3k = 9 \\therefore k = 3$"
+            }
+        ];
+
+        // 6번 문제 정답 인덱스 보정 (12가 3번째 보기이므로 index 2)
+        INITIAL_QUIZZES[5].answerIndex = 2;
+
+        const FORMULAS_DATA = [
+            { id: "f1", course: "공통수학1", unit: "다항식", title: "곱셈 공식 변형 (세제곱)", formula: "$$a^3 + b^3 = (a+b)^3 - 3ab(a+b)$$", tip: "합과 곱이 주어졌을 때 세제곱의 합을 구하는 내신 1순위 공식입니다." },
+            { id: "f2", course: "공통수학1", unit: "나머지정리", title: "나머지정리와 인수정리", formula: "$$P(x) = (x-\\alpha)Q(x) + R \\Rightarrow R = P(\\alpha)$$", tip: "일차식으로 나눈 나머지는 나누는 식을 0으로 만드는 x값을 대입합니다." },
+            { id: "f3", course: "공통수학1", unit: "이차방정식", title: "근과 계수의 관계", formula: "$$\\alpha + \\beta = -\\frac{b}{a}, \\quad \\alpha\\beta = \\frac{c}{a}$$", tip: "이차방정식 ax² + bx + c = 0의 두 근이 α, β일 때 항상 성립합니다." },
+            { id: "f4", course: "공통수학1", unit: "이차함수", title: "이차함수와 직선의 위치 관계", formula: "$$D = b^2 - 4ac > 0 \\iff \\text{서로 다른 두 점}$$", tip: "연립방정식 ax² + (b-m)x + (c-n) = 0의 판별식 부호로 교점 개수를 판별합니다." },
+            { id: "f5", course: "공통수학1", unit: "이차부등식", title: "모든 실수 x에 대해 항상 성립 조건", formula: "$$ax^2+bx+c > 0 \\iff a > 0 \\text{ 이고 } D < 0$$", tip: "그래프가 x축 위에 붕 떠 있어야 하므로 아래로 볼록(a>0)이면서 교점이 없어야(D<0) 합니다." },
+            { id: "f6", course: "공통수학1", unit: "경우의 수", title: "순열과 조합의 관계", formula: "$$_nP_r = \\frac{n!}{(n-r)!}, \\quad _nC_r = \\frac{_nP_r}{r!}$$", tip: "순서를 고려해 뽑으면 순열(P), 순서 상관없이 뽑기만 하면 조합(C)입니다." },
+            { id: "f7", course: "공통수학1", unit: "행렬", title: "2×2 행렬의 곱셈", formula: "$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\begin{pmatrix} e & f \\\\ g & h \\end{pmatrix} = \\begin{pmatrix} ae+bg & af+bh \\\\ ce+dg & cf+dh \\end{pmatrix}$$", tip: "행렬의 곱셈은 일반적으로 교환법칙(AB = BA)이 성립하지 않음에 주의하세요!" },
+            { id: "f8", course: "공통수학2", unit: "평면좌표", title: "선분의 내분점 공식", formula: "$$P\\left(\\frac{mx_2 + nx_1}{m+n}, \\frac{my_2 + ny_1}{m+n}\\right)$$", tip: "비율 m:n과 좌표 x₂, x₁을 크로스(엇갈려)하여 곱합니다." },
+            { id: "f9", course: "공통수학2", unit: "직선의 방정식", title: "점과 직선 사이의 거리", formula: "$$d = \\frac{|ax_1 + by_1 + c|}{\\sqrt{a^2 + b^2}}$$", tip: "고1 도형 단원에서 가장 많이 쓰이는 핵심 공식입니다. 일반형 ax+by+c=0 꼴로 먼저 고치세요." },
+            { id: "f10", course: "공통수학2", unit: "원의 방정식", title: "원과 직선의 위치 관계 (d vs r)", formula: "$$d < r \\text{ (두 점)}, \\quad d = r \\text{ (접함)}, \\quad d > r \\text{ (안 만남)}$$", tip: "판별식 D보다 중심과 직선 사이의 거리 d와 반지름 r을 비교하는 것이 훨씬 빠릅니다." },
+            { id: "f11", course: "공통수학2", unit: "도형의 이동", title: "대칭이동 핵심 요약", formula: "$$y=x \\text{ 대칭: } (x, y) \\to (y, x)$$", tip: "도형의 방정식 f(x, y)=0을 평행이동할 때는 부호를 반대로 f(x-a, y-b)=0 대입합니다." },
+            { id: "f12", course: "공통수학2", unit: "집합", title: "드모르간의 법칙", formula: "$$(A \\cup B)^c = A^c \\cap B^c, \\quad (A \\cap B)^c = A^c \\cup B^c$$", tip: "여집합 기호(c)가 괄호 안으로 들어가면서 합집합과 교집합이 서로 뒤집힙니다." },
+            { id: "f13", course: "공통수학2", unit: "명제", title: "산술평균과 기하평균의 관계", formula: "$$a > 0, b > 0 \\text{ 일 때 } \\frac{a+b}{2} \\ge \\sqrt{ab}$$", tip: "양수 조건에서 합의 최솟값이나 곱의 최댓값을 구할 때 사용합니다. (등호는 a=b일 때)" },
+            { id: "f14", course: "공통수학2", unit: "함수", title: "역함수의 성질", formula: "$$f^{-1}(b) = a \\iff f(a) = b$$", tip: "역함수를 직접 구하지 않고도 함숫값을 구할 수 있는 핵심 성질입니다." },
+            { id: "f15", course: "공통수학2", unit: "유리함수", title: "유리함수의 점근선", formula: "$$y = \\frac{k}{x-p} + q \\implies x = p, \\quad y = q$$", tip: "분모를 0으로 만드는 x값이 수직 점근선, 뒤의 상수항 q가 수평 점근선입니다." },
+            { id: "f16", course: "공통수학2", unit: "무리함수", title: "무리함수의 정의역과 치역", formula: "$$y = \\sqrt{a(x-p)} + q \\implies a(x-p) \\ge 0, \\quad y \\ge q$$", tip: "근호 안의 식이 0 이상이 되도록 하는 x의 범위가 정의역입니다." }
+        ];
+
+        /* ==========================================================================
+           2. 앱 상태 관리 (LocalStorage 안전 로드)
+           ========================================================================== */
+        let appState = {
+            darkMode: false,
+            solvedHistory: {},      // { qId: { correct: boolean, userAnswer: string } }
+            memorizedFormulas: {},  // { fId: true }
+            wrongNoteIds: [],       // ['q1', ...]
+            customQuizzes: [],      // 사용자 직접 등록 문제
+            scratchNotes: {}        // { qId: { text: string, canvasDataUrl: string } }
+        };
+
+        let currentTab = 'quiz';
+        let currentUnitFilter = 'ALL';
+        let currentFormulaFilter = 'ALL';
+        let currentQuizIndex = 0;
+
+        // 타이머 변수
+        let timerSeconds = 25 * 60;
+        let timerRunning = false;
+        let timerInterval = null;
+
+        // 캔버스(손글씨 연습장) 변수
+        let padCanvas, padCtx;
+        let isDrawing = false;
+        let penColor = '#1e293b';
+        let penSize = 3.5;
+        let isHighlighter = false;
+        let isEraser = false;
+        let padBackground = 'grid';
+        let undoStack = [];
+
+        // 그래프 시뮬레이터 변수
+        let graphMode = 'quadratic';
+
+        /* ==========================================================================
+           3. 안전한 수학 수식 렌더링 헬퍼 (KaTeX)
+           ========================================================================== */
+        function renderMathSafe(targetEl) {
+            try {
+                if (typeof window.renderMathInElement === 'function' && targetEl) {
+                    window.renderMathInElement(targetEl, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                }
+            } catch (err) {
+                console.warn("수식 렌더링 스킵:", err);
+            }
+        }
+
+        /* ==========================================================================
+           4. 초기화 및 상태 저장
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            initScratchpad();
+            renderQuiz();
+            renderFormulas();
+            renderWrongNotes();
+            updateDashboardStats();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        window.addEventListener('resize', () => {
+            resizeScratchpad();
+            if (currentTab === 'graph') updateGraph();
+        });
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('high1_math_master_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error("저장 데이터 불러오기 오류:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('high1_math_master_v2', JSON.stringify(appState));
+                updateDashboardStats();
+            } catch (e) {
+                console.error("데이터 저장 오류:", e);
+            }
+        }
+
+        function getAllQuizzes() {
+            return [...INITIAL_QUIZZES, ...(appState.customQuizzes || [])];
+        }
+
+        function getFilteredQuizzes() {
+            const all = getAllQuizzes();
+            if (currentUnitFilter === 'ALL') return all;
+            return all.filter(q => q.course === currentUnitFilter);
+        }
+
+        /* ==========================================================================
+           5. 공통 UI & 탭 전환 & 대시보드 통계
+           ========================================================================== */
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            applyTheme();
+            saveState();
+            if (currentTab === 'graph') updateGraph();
+        }
+
+        function applyTheme() {
+            if (appState.darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-message');
+            if (!box || !text) return;
+            text.textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            ['quiz', 'wrong', 'formulas', 'graph'].forEach(t => {
+                const sec = document.getElementById(`section-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (!sec || !btn) return;
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    btn.className = "tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm";
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = "tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                }
+            });
+
+            if (tabName === 'quiz') {
+                setTimeout(() => resizeScratchpad(), 30);
+            } else if (tabName === 'wrong') {
+                renderWrongNotes();
+            } else if (tabName === 'formulas') {
+                renderFormulas();
+            } else if (tabName === 'graph') {
+                setTimeout(() => updateGraph(), 30);
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function updateDashboardStats() {
+            const historyEntries = Object.values(appState.solvedHistory || {});
+            const totalSolved = historyEntries.length;
+            const correctSolved = historyEntries.filter(h => h.correct).length;
+            const acc = totalSolved === 0 ? 0 : Math.round((correctSolved / totalSolved) * 100);
+
+            document.getElementById('stat-accuracy').textContent = `${acc}%`;
+            document.getElementById('stat-solved-detail').textContent = `(${correctSolved} / ${totalSolved}문제)`;
+
+            const memCount = Object.values(appState.memorizedFormulas || {}).filter(Boolean).length;
+            document.getElementById('stat-formula-count').textContent = `${memCount} / ${FORMULAS_DATA.length}`;
+
+            const wrongCount = (appState.wrongNoteIds || []).length;
+            document.getElementById('stat-wrong-count').textContent = `${wrongCount}`;
+
+            const noteCount = Object.keys(appState.scratchNotes || {}).length;
+            document.getElementById('stat-note-count').textContent = `${noteCount}`;
+        }
+
+        /* ==========================================================================
+           6. 뽀모도로 집중 타이머
+           ========================================================================== */
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            const icon = document.getElementById('timer-icon');
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                icon.setAttribute('data-lucide', 'play');
+            } else {
+                timerRunning = true;
+                icon.setAttribute('data-lucide', 'pause');
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        timerSeconds = 25 * 60;
+                        icon.setAttribute('data-lucide', 'play');
+                        updateTimerDisplay();
+                        if (typeof lucide !== 'undefined') lucide.createIcons();
+                        showToast("25분 수학 집중 완료! 잠깐 눈을 쉬어주세요.");
+                    }
+                }, 1000);
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSeconds = 25 * 60;
+            document.getElementById('timer-icon').setAttribute('data-lucide', 'play');
+            updateTimerDisplay();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        /* ==========================================================================
+           7. 실전 문제 풀이 & 채점 로직
+           ========================================================================== */
+        function filterQuizUnit(unit) {
+            currentUnitFilter = unit;
+            currentQuizIndex = 0;
+
+            ['ALL', '공통수학1', '공통수학2'].forEach(u => {
+                const btn = document.getElementById(`qfilter-${u}`);
+                if (!btn) return;
+                if (u === unit) {
+                    btn.className = "qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition";
+                } else {
+                    btn.className = "qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition";
+                }
+            });
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const list = getFilteredQuizzes();
+            if (list.length === 0) return;
+            if (currentQuizIndex >= list.length) currentQuizIndex = 0;
+
+            const q = list[currentQuizIndex];
+            document.getElementById('quiz-progress-badge').textContent = `${currentQuizIndex + 1} / ${list.length}`;
+            document.getElementById('quiz-course-badge').textContent = q.course;
+            document.getElementById('quiz-unit-badge').textContent = q.unit;
+            document.getElementById('quiz-difficulty-badge').textContent = `난이도 ${q.difficulty || '★★☆'}`;
+            document.getElementById('quiz-question-text').innerHTML = q.question;
+
+            const answerArea = document.getElementById('quiz-answer-area');
+            const resultBox = document.getElementById('quiz-result-box');
+            resultBox.classList.add('hidden');
+
+            if (q.type === 'choice') {
+                answerArea.innerHTML = q.options.map((opt, idx) => `
+                    <button onclick="submitChoiceAnswer(${idx})" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 font-semibold text-sm sm:text-base transition flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+            } else {
+                answerArea.innerHTML = `
+                    <form onsubmit="submitShortAnswer(event)" class="flex gap-2">
+                        <input type="text" id="short-answer-input" placeholder="정답을 입력하세요 (예: 5)" required class="flex-1 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 font-bold text-sm focus:outline-none focus:border-indigo-500">
+                        <button type="submit" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                            정답 확인
+                        </button>
+                    </form>
+                `;
+            }
+
+            // 저장된 풀이 노트 & 손글씨 불러오기
+            loadScratchpadForQuiz(q.id);
+            renderMathSafe(document.getElementById('section-quiz'));
+        }
+
+        function submitChoiceAnswer(selectedIndex) {
+            const list = getFilteredQuizzes();
+            const q = list[currentQuizIndex];
+            const isCorrect = selectedIndex === q.answerIndex;
+            finalizeQuizResult(q, isCorrect, q.options[selectedIndex]);
+        }
+
+        function submitShortAnswer(e) {
+            e.preventDefault();
+            const input = document.getElementById('short-answer-input');
+            if (!input) return;
+            const userVal = input.value.trim().replace(/\s+/g, '');
+            const list = getFilteredQuizzes();
+            const q = list[currentQuizIndex];
+            const correctVal = String(q.answerText).trim().replace(/\s+/g, '');
+            const isCorrect = userVal === correctVal;
+            finalizeQuizResult(q, isCorrect, userVal);
+        }
+
+        function finalizeQuizResult(q, isCorrect, userAnswer) {
+            appState.solvedHistory[q.id] = { correct: isCorrect, userAnswer };
+
+            // 오답 시 자동 오답노트 추가
+            if (!isCorrect && !appState.wrongNoteIds.includes(q.id)) {
+                appState.wrongNoteIds.push(q.id);
+            }
+            // 현재 작성 중인 풀이 노트도 자동 저장
+            saveScratchpadData(true);
+            saveState();
+
+            const resultBox = document.getElementById('quiz-result-box');
+            const titleEl = document.getElementById('quiz-result-title');
+            const expEl = document.getElementById('quiz-explanation-text');
+
+            if (isCorrect) {
+                resultBox.className = "rounded-2xl p-5 border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 space-y-3";
+                titleEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">✓ 정답입니다! 풀이가 자동 저장되었습니다.</span>`;
+            } else {
+                const correctDisplay = q.type === 'choice' ? q.options[q.answerIndex] : q.answerText;
+                resultBox.className = "rounded-2xl p-5 border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 space-y-3";
+                titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">✗ 오답입니다! 정답: ${correctDisplay} (오답노트에 자동 추가됨)</span>`;
+            }
+
+            expEl.innerHTML = q.explanation;
+            resultBox.classList.remove('hidden');
+            renderMathSafe(resultBox);
+        }
+
+        function saveCurrentToWrongNote() {
+            const list = getFilteredQuizzes();
+            const q = list[currentQuizIndex];
+            if (!appState.wrongNoteIds.includes(q.id)) {
+                appState.wrongNoteIds.push(q.id);
+                saveState();
+                showToast("오답노트에 문제를 담았습니다!");
+            } else {
+                showToast("이미 오답노트에 저장된 문제입니다.");
+            }
+        }
+
+        function prevQuiz() {
+            const list = getFilteredQuizzes();
+            currentQuizIndex = (currentQuizIndex - 1 + list.length) % list.length;
+            renderQuiz();
+        }
+
+        function nextQuiz() {
+            const list = getFilteredQuizzes();
+            currentQuizIndex = (currentQuizIndex + 1) % list.length;
+            renderQuiz();
+        }
+
+        /* ==========================================================================
+           8. 손글씨 디지털 연습장 (HTML5 Canvas) & 수식 노트
+           ========================================================================== */
+        function initScratchpad() {
+            padCanvas = document.getElementById('scratchpad-canvas');
+            if (!padCanvas) return;
+            padCtx = padCanvas.getContext('2d');
+            resizeScratchpad();
+
+            // 마우스 이벤트
+            padCanvas.addEventListener('mousedown', startDraw);
+            padCanvas.addEventListener('mousemove', drawMove);
+            padCanvas.addEventListener('mouseup', endDraw);
+            padCanvas.addEventListener('mouseleave', endDraw);
+
+            // 터치 이벤트 (태블릿 펜 / 모바일 지원)
+            padCanvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                startDraw(touch);
+            }, { passive: false });
+
+            padCanvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                drawMove(touch);
+            }, { passive: false });
+
+            padCanvas.addEventListener('touchend', endDraw);
+        }
+
+        function resizeScratchpad() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper || !padCanvas || !padCtx) return;
+
+            // 기존 그림 임시 백업
+            const tempUrl = padCanvas.width > 0 ? padCanvas.toDataURL() : null;
+
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            padCanvas.width = rect.width * dpr;
+            padCanvas.height = rect.height * dpr;
+            padCtx.scale(dpr, dpr);
+
+            drawPadBackground();
+
+            if (tempUrl) {
+                const img = new Image();
+                img.onload = () => {
+                    padCtx.drawImage(img, 0, 0, rect.width, rect.height);
+                };
+                img.src = tempUrl;
+            }
+        }
+
+        function drawPadBackground() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper || !padCtx) return;
+            const rect = wrapper.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            padCtx.save();
+            padCtx.globalCompositeOperation = 'source-over';
+            padCtx.globalAlpha = 1.0;
+            padCtx.fillStyle = '#ffffff';
+            padCtx.fillRect(0, 0, w, h);
+
+            if (padBackground === 'grid') {
+                padCtx.strokeStyle = '#e2e8f0';
+                padCtx.lineWidth = 1;
+                const step = 24;
+                for (let x = step; x < w; x += step) {
+                    padCtx.beginPath();
+                    padCtx.moveTo(x, 0);
+                    padCtx.lineTo(x, h);
+                    padCtx.stroke();
+                }
+                for (let y = step; y < h; y += step) {
+                    padCtx.beginPath();
+                    padCtx.moveTo(0, y);
+                    padCtx.lineTo(w, y);
+                    padCtx.stroke();
+                }
+            } else if (padBackground === 'ruled') {
+                padCtx.strokeStyle = '#cbd5e1';
+                padCtx.lineWidth = 1;
+                const step = 30;
+                for (let y = step; y < h; y += step) {
+                    padCtx.beginPath();
+                    padCtx.moveTo(0, y);
+                    padCtx.lineTo(w, y);
+                    padCtx.stroke();
+                }
+            }
+            padCtx.restore();
+        }
+
+        function getCanvasCoords(e) {
+            const rect = padCanvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            // Undo용 스냅샷 저장 (최대 15단계)
+            if (undoStack.length >= 15) undoStack.shift();
+            undoStack.push(padCanvas.toDataURL());
+
+            const pos = getCanvasCoords(e);
+            padCtx.beginPath();
+            padCtx.moveTo(pos.x, pos.y);
+        }
+
+        function drawMove(e) {
+            if (!isDrawing) return;
+            const pos = getCanvasCoords(e);
+
+            padCtx.lineCap = 'round';
+            padCtx.lineJoin = 'round';
+
+            if (isEraser) {
+                padCtx.globalCompositeOperation = 'source-over';
+                padCtx.globalAlpha = 1.0;
+                padCtx.strokeStyle = '#ffffff';
+                padCtx.lineWidth = 22;
+            } else if (isHighlighter) {
+                padCtx.globalCompositeOperation = 'source-over';
+                padCtx.globalAlpha = 0.25;
+                padCtx.strokeStyle = penColor;
+                padCtx.lineWidth = 14;
+            } else {
+                padCtx.globalCompositeOperation = 'source-over';
+                padCtx.globalAlpha = 1.0;
+                padCtx.strokeStyle = penColor;
+                padCtx.lineWidth = penSize;
+            }
+
+            padCtx.lineTo(pos.x, pos.y);
+            padCtx.stroke();
+        }
+
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            padCtx.closePath();
+            padCtx.globalAlpha = 1.0;
+        }
+
+        function setPenColor(color, highlighter = false) {
+            penColor = color;
+            isHighlighter = highlighter;
+            isEraser = false;
+
+            document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500'));
+            const eraserBtn = document.getElementById('pen-eraser');
+            if (eraserBtn) eraserBtn.classList.remove('ring-2', 'ring-indigo-500');
+
+            if (highlighter) {
+                document.getElementById('pen-highlight').classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+            } else if (color === '#1e293b') {
+                document.getElementById('pen-black').classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+            } else if (color === '#2563eb') {
+                document.getElementById('pen-blue').classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+            } else if (color === '#dc2626') {
+                document.getElementById('pen-red').classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+            }
+        }
+
+        function setEraser() {
+            isEraser = true;
+            isHighlighter = false;
+            document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500'));
+            document.getElementById('pen-eraser').classList.add('ring-2', 'ring-indigo-500');
+        }
+
+        function changePenSize(val) {
+            penSize = parseFloat(val);
+        }
+
+        function changePadBackground(bgType) {
+            padBackground = bgType;
+            const snapshot = padCanvas.toDataURL();
+            const wrapper = document.getElementById('canvas-wrapper');
+            const rect = wrapper.getBoundingClientRect();
+
+            drawPadBackground();
+            const img = new Image();
+            img.onload = () => {
+                padCtx.drawImage(img, 0, 0, rect.width, rect.height);
+            };
+            img.src = snapshot;
+        }
+
+        function undoCanvas() {
+            if (undoStack.length === 0) {
+                showToast("더 이상 되돌릴 기록이 없습니다.");
+                return;
+            }
+            const prevUrl = undoStack.pop();
+            const wrapper = document.getElementById('canvas-wrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const img = new Image();
+            img.onload = () => {
+                padCtx.clearRect(0, 0, rect.width, rect.height);
+                padCtx.drawImage(img, 0, 0, rect.width, rect.height);
+            };
+            img.src = prevUrl;
+        }
+
+        function clearCanvas() {
+            undoStack.push(padCanvas.toDataURL());
+            drawPadBackground();
+        }
+
+        function insertMathSymbol(symbol) {
+            const textarea = document.getElementById('solution-text-note');
+            if (!textarea) return;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const val = textarea.value;
+            textarea.value = val.substring(0, start) + symbol + val.substring(end);
+            textarea.focus();
+            textarea.selectionStart = textarea.selectionEnd = start + symbol.length;
+        }
+
+        function saveScratchpadData(silent = false) {
+            const list = getFilteredQuizzes();
+            if (list.length === 0) return;
+            const q = list[currentQuizIndex];
+            const textNote = document.getElementById('solution-text-note').value;
+            const canvasDataUrl = padCanvas ? padCanvas.toDataURL('image/png') : '';
+
+            appState.scratchNotes[q.id] = {
+                text: textNote,
+                canvasDataUrl: canvasDataUrl,
+                updatedAt: new Date().toLocaleDateString('ko-KR')
+            };
+            saveState();
+            if (!silent) showToast("내 손글씨와 풀이 메모가 저장되었습니다!");
+        }
+
+        function loadScratchpadForQuiz(qId) {
+            undoStack = [];
+            drawPadBackground();
+            const saved = appState.scratchNotes[qId];
+            const textarea = document.getElementById('solution-text-note');
+
+            if (saved) {
+                textarea.value = saved.text || '';
+                if (saved.canvasDataUrl && padCanvas && padCtx) {
+                    const wrapper = document.getElementById('canvas-wrapper');
+                    const rect = wrapper.getBoundingClientRect();
+                    const img = new Image();
+                    img.onload = () => {
+                        padCtx.drawImage(img, 0, 0, rect.width, rect.height);
+                    };
+                    img.src = saved.canvasDataUrl;
+                }
+            } else {
+                textarea.value = '';
+            }
+        }
+
+        function downloadScratchpadImage() {
+            if (!padCanvas) return;
+            const link = document.createElement('a');
+            const list = getFilteredQuizzes();
+            const q = list[currentQuizIndex];
+            link.download = `고1수학_풀이연습장_${q ? q.id : 'note'}.png`;
+            link.href = padCanvas.toDataURL('image/png');
+            link.click();
+            showToast("손글씨 연습장이 PNG 이미지로 다운로드되었습니다!");
+        }
+
+        /* ==========================================================================
+           9. 오답노트 & 나만의 문제 직접 등록
+           ========================================================================== */
+        function addCustomQuestion(e) {
+            e.preventDefault();
+            const course = document.getElementById('custom-course').value;
+            const unit = document.getElementById('custom-unit').value.trim();
+            const question = document.getElementById('custom-question').value.trim();
+            const answerText = document.getElementById('custom-answer').value.trim();
+            const explanation = document.getElementById('custom-explanation').value.trim();
+
+            const newId = 'custom_' + Date.now();
+            const newQuiz = {
+                id: newId,
+                course,
+                unit: unit + " (내 문제)",
+                difficulty: "★★★",
+                type: "short",
+                question,
+                answerText,
+                explanation
+            };
+
+            appState.customQuizzes.push(newQuiz);
+            appState.wrongNoteIds.push(newId);
+            saveState();
+
+            e.target.reset();
+            showToast("나만의 문제가 등록되었습니다! 연습장으로 이동합니다.");
+            openQuizById(newId);
+        }
+
+        function renderWrongNotes() {
+            const container = document.getElementById('wrong-notes-container');
+            const badge = document.getElementById('wrong-list-badge');
+            if (!container || !badge) return;
+
+            const allQuizzes = getAllQuizzes();
+            const wrongItems = appState.wrongNoteIds
+                .map(id => allQuizzes.find(q => q.id === id))
+                .filter(Boolean);
+
+            badge.textContent = `${wrongItems.length}문제`;
+
+            if (wrongItems.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 space-y-2">
+                        <p class="font-bold text-sm">현재 오답노트에 대기 중인 문제가 없습니다.</p>
+                        <p class="text-xs">문제를 풀다 틀리거나 왼쪽 폼에서 나만의 문제를 등록해 보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = wrongItems.map(q => {
+                const note = appState.scratchNotes[q.id];
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">${q.course}</span>
+                                <span class="text-xs font-semibold text-slate-500">${q.unit}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openQuizById('${q.id}')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                                    연습장에서 다시 풀기
+                                </button>
+                                <button onclick="removeFromWrongNote('${q.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 transition" title="복습 완료 처리">
+                                    졸업
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${q.question}</p>
+                        ${note && note.text ? `<p class="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700">📝 내 메모: ${note.text}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            renderMathSafe(container);
+        }
+
+        function openQuizById(qId) {
+            currentUnitFilter = 'ALL';
+            ['ALL', '공통수학1', '공통수학2'].forEach(u => {
+                const btn = document.getElementById(`qfilter-${u}`);
+                if (btn) {
+                    btn.className = u === 'ALL'
+                        ? "qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition"
+                        : "qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition";
+                }
+            });
+
+            const list = getFilteredQuizzes();
+            const idx = list.findIndex(q => q.id === qId);
+            if (idx !== -1) {
+                currentQuizIndex = idx;
+                switchTab('quiz');
+                renderQuiz();
+            }
+        }
+
+        function removeFromWrongNote(qId) {
+            appState.wrongNoteIds = appState.wrongNoteIds.filter(id => id !== qId);
+            saveState();
+            renderWrongNotes();
+            showToast("오답노트에서 졸업 처리되었습니다! 수고했어요.");
+        }
+
+        /* ==========================================================================
+           10. 공통수학1·2 공식집 렌더링
+           ========================================================================== */
+        function filterFormulas(course) {
+            currentFormulaFilter = course;
+            ['ALL', '공통수학1', '공통수학2'].forEach(c => {
+                const btn = document.getElementById(`ffilter-${c}`);
+                if (!btn) return;
+                btn.className = c === course
+                    ? "ffilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition"
+                    : "ffilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition";
+            });
+            renderFormulas();
+        }
+
+        function renderFormulas() {
+            const grid = document.getElementById('formulas-grid');
+            if (!grid) return;
+            const list = currentFormulaFilter === 'ALL'
+                ? FORMULAS_DATA
+                : FORMULAS_DATA.filter(f => f.course === currentFormulaFilter);
+
+            grid.innerHTML = list.map(f => {
+                const isMem = !!appState.memorizedFormulas[f.id];
+                return `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border ${isMem ? 'border-emerald-400 dark:border-emerald-600' : 'border-slate-200 dark:border-slate-700'} shadow-sm flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300">${f.course} · ${f.unit}</span>
+                                <button onclick="toggleFormulaMem('${f.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg transition ${isMem ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-emerald-50'}">
+                                    ${isMem ? '✓ 암기 완료' : '암기 체크'}
+                                </button>
+                            </div>
+                            <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mb-2">${f.title}</h3>
+                            <div class="bg-slate-50 dark:bg-slate-900/70 p-3 rounded-xl border border-slate-100 dark:border-slate-700 text-center overflow-x-auto">
+                                ${f.formula}
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">💡 ${f.tip}</p>
+                    </div>
+                `;
+            }).join('');
+
+            renderMathSafe(grid);
+        }
+
+        function toggleFormulaMem(fId) {
+            appState.memorizedFormulas[fId] = !appState.memorizedFormulas[fId];
+            saveState();
+            renderFormulas();
+        }
+
+        /* ==========================================================================
+           11. 인터랙티브 그래프 시뮬레이터 (Canvas)
+           ========================================================================== */
+        function setGraphMode(mode) {
+            graphMode = mode;
+            const qCtrl = document.getElementById('controls-quadratic');
+            const cCtrl = document.getElementById('controls-circle');
+            const btnQ = document.getElementById('gmode-quadratic');
+            const btnC = document.getElementById('gmode-circle');
+
+            if (mode === 'quadratic') {
+                qCtrl.classList.remove('hidden');
+                cCtrl.classList.add('hidden');
+                btnQ.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition";
+                btnC.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 transition";
+            } else {
+                qCtrl.classList.add('hidden');
+                cCtrl.classList.remove('hidden');
+                btnC.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition";
+                btnQ.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 transition";
+            }
+            updateGraph();
+        }
+
+        function updateGraph() {
+            const canvas = document.getElementById('graph-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = 28; // 1단위 = 28px
+
+            // 배경 및 격자 그리기
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = appState.darkMode ? '#1e293b' : '#e2e8f0';
+            ctx.lineWidth = 1;
+
+            for (let x = cx % scale; x < w; x += scale) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = cy % scale; y < h; y += scale) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // x축, y축
+            ctx.strokeStyle = appState.darkMode ? '#64748b' : '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+            const eqDisplay = document.getElementById('graph-equation-display');
+            const analysisBox = document.getElementById('graph-analysis-box');
+
+            if (graphMode === 'quadratic') {
+                let a = parseFloat(document.getElementById('slider-qa').value);
+                if (a === 0) a = 0.5;
+                const p = parseFloat(document.getElementById('slider-qp').value);
+                const q = parseFloat(document.getElementById('slider-qq').value);
+                const m = parseFloat(document.getElementById('slider-qm').value);
+                const n = parseFloat(document.getElementById('slider-qn').value);
+
+                document.getElementById('val-qa').textContent = a;
+                document.getElementById('val-qp').textContent = p;
+                document.getElementById('val-qq').textContent = q;
+                document.getElementById('val-qm').textContent = m;
+                document.getElementById('val-qn').textContent = n;
+
+                eqDisplay.textContent = `y = ${a}(x - (${p}))² + (${q})  |  y = ${m}x + (${n})`;
+
+                // 이차함수 곡선 그리기
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let px = 0; px <= w; px += 2) {
+                    const x = (px - cx) / scale;
+                    const y = a * Math.pow(x - p, 2) + q;
+                    const py = cy - y * scale;
+                    if (px === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // 직선 그리기
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let px = 0; px <= w; px += 4) {
+                    const x = (px - cx) / scale;
+                    const y = m * x + n;
+                    const py = cy - y * scale;
+                    if (px === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // 연립방정식 a(x-p)² + q = mx + n => ax² - (2ap + m)x + (ap² + q - n) = 0 판별식 D
+                const B = -(2 * a * p + m);
+                const C = a * p * p + q - n;
+                const D = B * B - 4 * a * C;
+
+                let relationText = "";
+                if (D > 0.01) relationText = "서로 다른 두 점에서 만납니다 (교점 2개)";
+                else if (Math.abs(D) <= 0.01) relationText = "한 점에서 접합니다 (중근, 교점 1개)";
+                else relationText = "만나지 않습니다 (허근, 교점 0개)";
+
+                analysisBox.innerHTML = `
+                    <p class="font-extrabold text-indigo-700 dark:text-indigo-300">꼭짓점 좌표: (${p}, ${q})</p>
+                    <p class="font-bold">연립방정식 판별식 D = ${D.toFixed(2)}</p>
+                    <p class="text-slate-700 dark:text-slate-200 font-semibold">👉 ${relationText}</p>
+                `;
+            } else {
+                const ca = parseFloat(document.getElementById('slider-ca').value);
+                const cb = parseFloat(document.getElementById('slider-cb').value);
+                const cr = parseFloat(document.getElementById('slider-cr').value);
+                const cm = parseFloat(document.getElementById('slider-cm').value);
+                const cn = parseFloat(document.getElementById('slider-cn').value);
+
+                document.getElementById('val-ca').textContent = ca;
+                document.getElementById('val-cb').textContent = cb;
+                document.getElementById('val-cr').textContent = cr;
+                document.getElementById('val-cm').textContent = cm;
+                document.getElementById('val-cn').textContent = cn;
+
+                eqDisplay.textContent = `(x - (${ca}))² + (y - (${cb}))² = ${cr}²  |  y = ${cm}x + (${cn})`;
+
+                // 원 그리기
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx + ca * scale, cy - cb * scale, cr * scale, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 중심점 표시
+                ctx.fillStyle = '#4f46e5';
+                ctx.beginPath();
+                ctx.arc(cx + ca * scale, cy - cb * scale, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 직선 그리기
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let px = 0; px <= w; px += 4) {
+                    const x = (px - cx) / scale;
+                    const y = cm * x + cn;
+                    const py = cy - y * scale;
+                    if (px === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // 중심 (ca, cb)와 직선 cm*x - y + cn = 0 사이의 거리 d
+                const d = Math.abs(cm * ca - cb + cn) / Math.sqrt(cm * cm + 1);
+                let relText = "";
+                if (d < cr - 0.05) relText = "d < r 이므로 서로 다른 두 점에서 만납니다.";
+                else if (Math.abs(d - cr) <= 0.05) relText = "d = r 이므로 한 점에서 접합니다 (접선).";
+                else relText = "d > r 이므로 만나지 않습니다.";
+
+                analysisBox.innerHTML = `
+                    <p class="font-extrabold text-indigo-700 dark:text-indigo-300">중심: (${ca}, ${cb}), 반지름 r = ${cr}</p>
+                    <p class="font-bold">중심과 직선 사이 거리 d = ${d.toFixed(2)}</p>
+                    <p class="text-slate-700 dark:text-slate-200 font-semibold">👉 ${relText}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
