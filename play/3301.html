@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중3 쏙쏙 스터디 · 국·영·수 숙제 & 모의고사</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pretendard & Noto Sans KR & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(79, 70, 229, 0.12)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-shake {
+      animation: shakeGentle 0.36s ease-in-out;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-amber-50/30">
+
+  <!-- 상단 고정 내비게이션 & 학습 현황 바 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 로고 & 중3 뱃지 -->
+      <button id="homeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center font-black text-lg shadow-md group-hover:scale-105 transition-transform">
+          쏙
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">중3 쏙쏙 스터디</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">중3 맞춤</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">틀려도 괜찮아! 이유를 알면 내 것이 돼요</p>
+        </div>
+      </button>
+
+      <!-- XP / 연속 정답 스트릭 / 정답률 칩 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-800 text-xs sm:text-sm font-bold" title="연속 정답 스트릭">
+          <span>🔥</span>
+          <span id="streakValue">0</span>
+          <span class="text-[11px] font-medium text-amber-600 hidden xs:inline">연속</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-800 text-xs sm:text-sm font-bold" title="누적 경험치">
+          <span>⭐</span>
+          <span id="xpValue">0</span>
+          <span class="text-[11px] font-medium text-indigo-600">XP</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs sm:text-sm font-bold" title="전체 정답률">
+          <span>🎯</span>
+          <span id="accuracyValue">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main id="appRoot" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- 자바스크립트가 화면(로비 / 퀴즈 / 결과 리포트)을 렌더링합니다 -->
+  </main>
+
+  <!-- 하단 안내 푸터 -->
+  <footer class="border-t border-slate-200/70 bg-white/60 py-4 px-4 text-center text-xs text-slate-500">
+    중학교 3학년 국어·영어·수학 핵심 개념 연습장 · 막히면 힌트와 '머리에 쏙쏙' 개념 카드를 활용해 보세요!
+  </footer>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 중3 쏙쏙 스터디 - 데이터 및 학습 엔진
+     * 구성:
+     * 1. 문제 은행 (국어 / 영어 / 수학 중3 핵심 단원 + 동적 변형 문제 생성기)
+     * 2. 학습 상태 관리 (localStorage 저장/복원, XP, 연속정답, 오답 개념 기록)
+     * 3. 화면 렌더링 (학습 설정 로비 / 인터랙티브 퀴즈 / 최종 복습 리포트)
+     * ============================================================================
+     */
+
+    // -------------------------------
+    // 1. 중3 과목별 문제 은행 정의
+    // -------------------------------
+    const QUESTION_BANK = [
+      // ==================== 국어 (중3) ====================
+      {
+        id: 'kor-1',
+        subject: '국어',
+        topic: '문법 · 높임법',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: '다음 문장에서 높임 표현이 가장 자연스럽고 정확하게 쓰인 것은 무엇일까요?',
+        context: '중3 국어 문법에서는 주체 높임(-시-), 객체 높임(모시다·드리다), 상대 높임(-습니다/-어요)을 구분하는 것이 중요해요.',
+        options: [
+          '할아버지께서는 어제 일찍 주무셨습니다.',
+          '선생님께서 교실에 계시다.',
+          '동생이 할머니께 선물을 주었다.',
+          '어머니께서 내일 시장에 가실 거다.'
+        ],
+        answerIndex: 0,
+        wrongExplanations: {
+          1: '주어인 "선생님께서"를 높이기 위해 서술어에 높임 선어말어미 "-시-"를 넣어 "계십니다" 또는 "계셔요"처럼 높임의 격식을 맞추는 것이 자연스러워요.',
+          2: '웃어른인 "할머니께" 물건을 건넬 때는 "주었다" 대신 객체 높임 동사인 "드렸다"를 써야 해요.',
+          3: '주어가 "어머니께서"로 높임 대상인데 종결 표현이 해라체인 "-다"로 끝나 높임법이 어색해요. "가실 거예요" 또는 "가십니다"가 알맞아요.'
+        },
+        coreConceptTitle: '주체 높임과 객체 높임 어휘 구분하기',
+        coreConceptSummary:
+          '문장의 주체(행동하는 사람)를 높일 때는 "-시-"나 특수 어휘("계시다, 주무시다")를 쓰고, 부사어 등으로 나타나는 웃어른(객체)을 높일 때는 "드리다, 모시다, 여쭙다" 같은 높임 어휘를 사용해요.',
+        memoryTip: '💡 기억법: 주체는 "-시-", 웃어른께 드릴 때는 "주다 → 드리다"!',
+        retryQuestion: {
+          prompt: '빈칸에 들어갈 가장 알맞은 말은 무엇일까요? "제가 내일 할머니를 모시고 병원에 (        )."',
+          options: ['데려다줄게', '모셔다드릴게요', '데리고 갈 거야', '모시고 갈게'],
+          answerIndex: 1,
+          wrongExplanations: {
+            0: '"데려다줄게"는 높임 표현이 빠진 해라체예요. 할머니와 듣는 이를 함께 높여야 해요.',
+            2: '"데리고 갈 거야" 역시 높임이 없는 표현이라 웃어른께 쓰기 부적절해요.',
+            3: '"갈게"는 상대 높임이 부족해요. "모셔다드릴게요"가 바른 높임 표현이에요.'
+          },
+          coreConceptSummary: '웃어른을 함께 이동할 때는 "데리다" 대신 "모시다", 듣는 이에게는 "-게요/-습니다"를 사용해요.'
+        }
+      },
+      {
+        id: 'kor-2',
+        subject: '국어',
+        topic: '문학 · 시의 표현과 화자',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: '다음 시구에서 드러난 표현상의 특징으로 가장 적절한 것은?',
+        context: '“산모퉁이를 돌아 논가 외딴 우물을 홀로 찾아가선 가만히 들여다봅니다.\n우물 속에는 달이 밝고 구름이 흐르고 하늘이 펼치고 파아란 바람이 불고 가을이 있습니다.”',
+        options: [
+          '반어적 표현을 사용하여 현실의 절망을 강조하고 있다.',
+          '감각적 이미지를 활용해 가을 풍경과 내면의 성찰을 담아내고 있다.',
+          '설의적 질문으로 독자에게 강한 행동을 촉구하고 있다.',
+          '과장법을 통해 자연의 거대한 위압감을 부각하고 있다.'
+        ],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: '겉과 속을 반대로 말하는 반어법이 아니라, 우물 속에 비친 가을 풍경을 차분히 바라보는 서정적 표현이에요.',
+          2: '물음의 형식으로 강한 긍정을 드러내는 설의적 표현은 이 구절에 나타나지 않아요.',
+          3: '자연의 무서운 위압감보다는 "달이 밝고 구름이 흐르고 파아란 바람"처럼 고요하고 서정적인 분위기가 중심이에요.'
+        },
+        coreConceptTitle: '시적 상황과 감각적 이미지 파악하기',
+        coreConceptSummary:
+          '시를 읽을 때는 먼저 "누가(화자), 어떤 상황에서, 무엇을 바라보며 어떤 정서를 느끼는지"를 잡아야 해요. 우물 속 풍경을 시각·촉각적으로 그려 내며 자신을 돌아보는 태도가 핵심이에요.',
+        memoryTip: '💡 기억법: 시 분석 3단계 = [상황 파악] → [표현 기법] → [화자의 정서·태도]!',
+        retryQuestion: {
+          prompt: '우물 속을 들여다보는 화자의 태도로 가장 알맞은 것은 무엇일까요?',
+          options: [
+            '타인을 비난하며 분노를 표출하는 태도',
+            '고요히 자신을 성찰하며 마음을 가다듬는 태도',
+            '현실을 회피하며 무조건 도망치려는 태도',
+            '자신의 성과를 자랑하며 우쭐해하는 태도'
+          ],
+          answerIndex: 1,
+          wrongExplanations: {
+            0: '분노나 비난의 정서는 나타나지 않아요.',
+            2: '홀로 우물을 들여다보며 차분히 내면을 마주하는 장면이에요.',
+            3: '자랑이나 과시와는 거리가 멀어요.'
+          },
+          coreConceptSummary: '외딴 우물에서 맑은 자연을 마주하며 스스로를 되돌아보는 성찰적 태도가 드러나요.'
+        }
+      },
+      {
+        id: 'kor-3',
+        subject: '국어',
+        topic: '비문학 · 설명문 구조와 요지',
+        type: 'short',
+        difficulty: '심화',
+        prompt: '글의 중심 생각(요지)을 파악하는 핵심 단어를 2글자 한자어로 적어 보세요. (힌트: 글 전체를 관통하는 중심 생각 또는 주장)',
+        context: '설명문이나 논설문을 읽을 때 각 문단의 중심 문장을 찾고, 그것들이 하나로 모여 가리키는 핵심을 잡으면 긴 글도 금방 요약할 수 있어요.',
+        acceptedAnswers: ['요지', '주제'],
+        placeholder: '예: 요지 (2글자)',
+        wrongExplanations: {
+          default: '글쓴이가 독자에게 전달하고자 하는 중심 생각이나 핵심 내용을 가리키는 말은 "요지" 또는 "주제"예요. 문단별 중심 문장을 연결하면 쉽게 찾을 수 있어요!'
+        },
+        coreConceptTitle: '문단 중심 문장과 글 전체의 요지 연결하기',
+        coreConceptSummary:
+          '비문학 독해의 기본은 "한 문단 = 한 가지 중심 생각"이에요. 각 문단의 첫 문장이나 끝 문장에서 핵심어를 뽑아 합치면 글 전체의 요지가 선명하게 드러나요.',
+        memoryTip: '💡 기억법: 문단별 핵심어 모으기 = 글 전체의 "요지" 완성!'
+      },
+      {
+        id: 'kor-4',
+        subject: '국어',
+        topic: '문법 · 품사와 문장 성분',
+        type: 'choice',
+        difficulty: '심화',
+        prompt: '다음 문장에서 "매우"의 품사와 문장 성분을 바르게 짝지은 것은? ("오늘 날씨가 매우 따뜻하다.")',
+        context: '품사는 단어의 갈래(명사, 동사, 형용사, 부사 등)이고, 문장 성분은 문장 안에서 하는 역할(주어, 서술어, 부사어, 관형어 등)이에요.',
+        options: [
+          '형용사 · 서술어',
+          '부사 · 부사어',
+          '관형사 · 관형어',
+          '명사 · 목적어'
+        ],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: '"따뜻하다"가 형용사·서술어 역할을 하고, "매우"는 그 형용사를 꾸며 주는 말이에요.',
+          2: '관형사는 주로 체언(명사 등) 앞에서 꾸며 줘요. "매우"는 용언(따뜻하다)을 꾸미는 부사예요.',
+          3: '"매우"는 사물의 이름을 나타내는 명사가 아니에요.'
+        },
+        coreConceptTitle: '품사(단어의 성질) vs 문장 성분(문장 속 역할)',
+        coreConceptSummary:
+          '단어 자체의 성질로 나눈 것이 "품사"이고, 문장 안에서 어떤 역할을 맡느냐로 나눈 것이 "문장 성분"이에요. "매우"는 형태가 변하지 않고 주로 용언을 꾸미는 부사이자 부사어 역할을 해요.',
+        memoryTip: '💡 기억법: 품사는 "단어의 신분증", 문장 성분은 "문장 속 직책"!'
+      },
+
+      // ==================== 영어 (중3) ====================
+      {
+        id: 'eng-1',
+        subject: '영어',
+        topic: '어법 · 관계대명사',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: '다음 문장의 빈칸에 들어갈 가장 알맞은 말은 무엇일까요? "I know the boy (        ) won first place in the science contest."',
+        context: '선행사가 사람이고 뒤에 동사(won)가 바로 이어지는 주격 관계대명사 자리예요.',
+        options: ['which', 'who', 'whose', 'where'],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: 'which는 선행사가 사물이나 동물일 때 주로 써요. 여기서는 사람인 "the boy"가 선행사예요.',
+          2: 'whose는 "~의"라는 소유격 관계대명사로, 뒤에 보통 명사가 이어져요. 바로 동사 won이 오므로 주격이 필요해요.',
+          3: 'where는 장소를 나타내는 관계부사로, 뒤에 완전한 절이 와야 해요.'
+        },
+        coreConceptTitle: '선행사와 뒷문장 구조로 관계대명사 고르기',
+        coreConceptSummary:
+          '관계대명사는 앞의 명사(선행사)를 꾸며 주면서 뒷문장과 연결해요. 선행사가 사람("the boy")이고 뒷문장에 주어가 빠져 동사(won)가 바로 오면 주격 관계대명사 who(또는 that)를 써요.',
+        memoryTip: '💡 기억법: 사람 + [동사 바로 등장] → 주격 who / that!'
+      },
+      {
+        id: 'eng-2',
+        subject: '영어',
+        topic: '어법 · 현재완료 (계속/경험)',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: '빈칸에 들어갈 가장 자연스러운 표현을 고르세요. "Minji (        ) in Busan for five years."',
+        context: '5년 전부터 시작해 지금까지 계속 살고 있는 상황을 나타내려면 현재완료(have/has + p.p.)가 알맞아요.',
+        options: ['lives', 'has lived', 'is living', 'lived'],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: '단순 현재(lives)는 지금의 습관이나 상태를 말할 때 쓰며, "for five years"와 함께 쓰면 기간의 연속성이 약해져요.',
+          2: '현재진행(is living)은 지금 당장 진행 중이라는 뜻으로, 과거부터 이어진 기간을 나타내기엔 현재완료가 더 정확해요.',
+          3: '단순 과거(lived)는 과거의 특정 시점이나 끝난 일을 나타내므로, 지금도 살고 있는 느낌을 살리려면 has lived가 좋아요.'
+        },
+        coreConceptTitle: '현재완료(have/has + p.p.)와 기간 표현(for / since)',
+        coreConceptSummary:
+          '과거에 시작된 일이 현재까지 이어질 때 "have/has + 과거분사(p.p.)"를 써요. for 뒤에는 기간(five years), since 뒤에는 출발 시점(2021)이 오는 것도 함께 기억해 두세요!',
+        memoryTip: '💡 기억법: for + 기간(숫자 며칠/몇 년), since + 시작 시점!',
+        retryQuestion: {
+          prompt: '다음 중 "since" 뒤에 오기에 가장 알맞은 것은? "He has played the guitar since (        )."',
+          options: ['three years', 'last summer', 'a long time', 'two weeks'],
+          answerIndex: 1,
+          wrongExplanations: {
+            0: 'three years는 기간이므로 for three years가 자연스러워요.',
+            2: 'a long time 역시 기간 표현이라 for가 어울려요.',
+            3: 'two weeks는 기간이므로 for two weeks가 알맞아요.'
+          },
+          coreConceptSummary: 'since 뒤에는 "last summer, 2020, he was ten"처럼 기준이 되는 시점이 와요.'
+        }
+      },
+      {
+        id: 'eng-3',
+        subject: '영어',
+        topic: '어법 · 수동태',
+        type: 'short',
+        difficulty: '심화',
+        prompt: '괄호 안의 동사를 수동태 형태로 알맞게 고쳐 적어 보세요. "This novel (write) by a famous Korean author."',
+        context: '소설("This novel")은 쓰는 주체가 아니라 "쓰여진" 대상이에요. 단수 주어가 쓰인 수동태 형태를 생각해 보세요.',
+        acceptedAnswers: ['was written', 'is written'],
+        placeholder: '예: was written',
+        wrongExplanations: {
+          default: '주어인 "This novel"이 직접 쓴 것이 아니라 쓰여진 것이므로 "be동사 + 과거분사(p.p.)" 형태인 was written(또는 is written)을 써야 해요. write의 과거분사는 written이에요!'
+        },
+        coreConceptTitle: '능동태와 수동태의 시선 전환',
+        coreConceptSummary:
+          '능동태가 "누가 무엇을 했다"에 초점을 맞춘다면, 수동태(be + p.p.)는 "무엇이 어떻게 되었는가"에 초점을 맞춰요. 불규칙 동사 write - wrote - written의 3단 변화도 꼭 외워 두세요.'
+      },
+      {
+        id: 'eng-4',
+        subject: '영어',
+        topic: '독해 · 요지 및 추론',
+        type: 'choice',
+        difficulty: '심화',
+        prompt: '다음 글의 요지로 가장 적절한 것은 무엇일까요?',
+        context: '“Taking short breaks during long study sessions helps your brain rest and organize new information. Instead of studying for hours without stopping, try studying for 25 minutes and taking a 5-minute break.”',
+        options: [
+          '오래 공부하려면 휴식 없이 한 번에 몰아서 하는 것이 좋다.',
+          '짧은 휴식을 적절히 끼워 넣으면 정보 정리에 도움이 된다.',
+          '25분 이상 공부하는 것은 뇌 건강에 해롭다.',
+          '휴식 시간에는 반드시 스마트폰 게임을 해야 한다.'
+        ],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: '글에서는 휴식 없이 오래 공부하기보다 짧은 휴식을 권하고 있어요.',
+          2: '25분 이상 공부하면 해롭다는 내용은 글에 없어요.',
+          3: '휴식 시간에 무엇을 해야 한다는 구체적 지시는 없어요.'
+        },
+        coreConceptTitle: '영어 지문에서 글쓴이의 주장·권고 찾기',
+        coreConceptSummary:
+          '영어 독해에서 요지를 찾을 때는 "helps your brain rest", "try ~ing"처럼 글쓴이가 추천하거나 긍정적 결과를 나타내는 문장을 눈여겨보면 정답이 빠르게 보여요.'
+      },
+
+      // ==================== 수학 (중3) ====================
+      {
+        id: 'math-1',
+        subject: '수학',
+        topic: '대수 · 이차방정식',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: '이차방정식 x² - 5x + 6 = 0 의 두 근을 구하면 무엇일까요?',
+        context: '곱해서 +6이 되고 더해서 -5가 되는 두 정수를 찾아 인수분해해 보세요.',
+        options: [
+          'x = 1 또는 x = 6',
+          'x = 2 또는 x = 3',
+          'x = -2 또는 x = -3',
+          'x = -1 또는 x = -6'
+        ],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: '1과 6을 곱하면 6이지만, 더하면 7이 되므로 -5가 되지 않아요.',
+          2: '-2와 -3을 곱하면 +6이지만, 더하면 -5가 아니라 -5가 맞는지 확인해 보세요! 앗, (-2)×(-3)=+6이고 (-2)+(-3)=-5이므로 인수분해는 (x-2)(x-3)=0이고 근은 x=2 또는 x=3이에요. 부호 반전을 주의하세요!',
+          3: '-1과 -6을 곱하면 +6이지만 더하면 -7이 돼요.'
+        },
+        coreConceptTitle: '인수분해를 이용한 이차방정식 풀이',
+        coreConceptSummary:
+          'x² - 5x + 6 = (x - 2)(x - 3) = 0 이므로, 두 괄호 중 적어도 하나가 0이 되어야 해요. 따라서 x - 2 = 0 또는 x - 3 = 0 이 되어 근은 x = 2 또는 x = 3이 됩니다.',
+        memoryTip: '💡 기억법: (x - a)(x - b) = 0 의 근은 부호가 바뀐 x = a 또는 x = b!'
+      },
+      {
+        id: 'math-2',
+        subject: '수학',
+        topic: '도형 · 삼각비',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: '직각삼각형 ABC에서 ∠C = 90°이고, 빗변 AB = 10, 밑변 BC = 8, 높이 AC = 6일 때, sin A 의 값은 얼마일까요?',
+        context: '각 A를 기준으로 sin A = (높이) / (빗변) 공식을 떠올려 보세요.',
+        options: ['3/5', '4/5', '3/4', '4/3'],
+        answerIndex: 0,
+        wrongExplanations: {
+          1: '4/5는 cos A(= 8/10)에 해당하는 값이에요. sin A는 각 A의 마주 보는 변(AC = 6)을 빗변(10)으로 나눈 값이에요.',
+          2: '3/4는 tan A(= 6/8)의 값이에요. 빗변(10)으로 나누어야 sin A가 됩니다.',
+          3: '4/3은 tan B(= 8/6)에 해당하는 값이에요.'
+        },
+        coreConceptTitle: '삼각비 sin, cos, tan의 변의 비 외우기',
+        coreConceptSummary:
+          '기준각 A에서 출발해 직각을 향해 도는 필기체 s, c, t 모양을 떠올리면 쉬워요!\n• sin A = 높이/빗변 = 6/10 = 3/5\n• cos A = 밑변/빗변 = 8/10 = 4/5\n• tan A = 높이/밑변 = 6/8 = 3/4',
+        memoryTip: '💡 기억법: sin은 빗변 분의 높이, cos은 빗변 분의 밑변, tan은 밑변 분의 높이!',
+        retryQuestion: {
+          prompt: '위와 같은 직각삼각형(AB = 10, BC = 8, AC = 6, ∠C = 90°)에서 cos A 의 값은 무엇일까요?',
+          options: ['3/5', '4/5', '3/4', '5/4'],
+          answerIndex: 1,
+          wrongExplanations: {
+            0: '3/5는 sin A의 값이에요. cos A는 밑변(BC = 8)을 빗변(10)으로 나눈 값이에요.',
+            2: '3/4는 tan A의 값이에요.',
+            3: '빗변이 분모에 와야 하므로 5/4가 아니라 4/5가 맞아요.'
+          },
+          coreConceptSummary: 'cos A는 기준각 A와 맞닿은 밑변(8)을 빗변(10)으로 나눈 8/10 = 4/5예요.'
+        }
+      },
+      {
+        id: 'math-3',
+        subject: '수학',
+        topic: '함수 · 이차함수 꼭짓점',
+        type: 'short',
+        difficulty: '심화',
+        prompt: '이차함수 y = 2(x - 3)² + 4 의 꼭짓점의 y좌표는 얼마일까요? 숫자만 적어 보세요.',
+        context: '표준형 y = a(x - p)² + q 에서 꼭짓점의 좌표는 (p, q)예요.',
+        acceptedAnswers: ['4'],
+        placeholder: '예: 4',
+        wrongExplanations: {
+          default: '이차함수 표준형 y = a(x - p)² + q 에서 꼭짓점은 (p, q)이므로 y = 2(x - 3)² + 4 의 꼭짓점은 (3, 4)예요. 따라서 y좌표는 4입니다!'
+        },
+        coreConceptTitle: '이차함수 표준형에서 꼭짓점 좌표 읽기',
+        coreConceptSummary:
+          'y = a(x - p)² + q 에서 괄호 안 x - p = 0 이 되는 x = p 가 축의 방정식이자 꼭짓점의 x좌표이고, 뒤에 더해진 q 가 꼭짓점의 y좌표예요.'
+      },
+      {
+        id: 'math-4',
+        subject: '수학',
+        topic: '기하 · 원주각과 중심각',
+        type: 'choice',
+        difficulty: '심화',
+        prompt: '한 원에서 호 AB에 대한 중심각의 크기가 110°일 때, 같은 호 AB에 대한 원주각의 크기는 몇 도일까요?',
+        context: '한 호에 대한 원주각의 크기는 그 호에 대한 중심각의 크기의 절반(1/2)이에요.',
+        options: ['45°', '55°', '110°', '220°'],
+        answerIndex: 1,
+        wrongExplanations: {
+          0: '110°의 절반은 55°예요. 90°에서 45°를 빼는 계산과 혼동하지 마세요.',
+          2: '110°는 중심각의 크기예요. 원주각은 중심각의 1/2배입니다.',
+          3: '220°는 중심각의 2배로, 반대로 곱해졌어요.'
+        },
+        coreConceptTitle: '중심각과 원주각의 관계 (1 : 2)',
+        coreConceptSummary:
+          '한 원에서 같은 호에 대한 원주각의 크기는 중심각의 크기의 1/2이에요. 반대로 원주각을 알면 2배를 곱해 중심각을 구할 수 있습니다.'
+      }
+    ];
+
+    /**
+     * 동적 문제 생성기:
+     * "새 문제 세트 만들기"를 누를 때마다 수학/영어/국어 숫자나 문장을 살짝 변형해
+     * 지루하지 않고 반복 연습이 되도록 새로운 문제를 만들어 줍니다.
+     */
+    function generateDynamicQuestions() {
+      const generated = [];
+
+      // 1. 수학 이차방정식 (x - r1)(x - r2) = 0 형태 동적 생성
+      const r1 = Math.floor(Math.random() * 4) + 1; // 1~4
+      let r2 = Math.floor(Math.random() * 4) + 2; // 2~5
+      if (r1 === r2) r2 += 1;
+      const sum = r1 + r2;
+      const prod = r1 * r2;
+      const correctStr = `x = ${r1} 또는 x = ${r2}`;
+      const distractors = [
+        `x = -${r1} 또는 x = -${r2}`,
+        `x = ${r1 + 1} 또는 x = ${r2 - 1 === 0 ? r2 + 2 : r2 - 1}`,
+        `x = 1 또는 x = ${prod}`
+      ];
+      const opts = shuffleArray([correctStr, ...distractors]);
+      const ansIdx = opts.indexOf(correctStr);
+
+      generated.push({
+        id: `dyn-math-eq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        subject: '수학',
+        topic: '대수 · 이차방정식 (실전 변형)',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: `이차방정식 x² - ${sum}x + ${prod} = 0 의 두 근을 구하면 무엇일까요?`,
+        context: `곱해서 +${prod}이 되고, 더해서 -${sum}이 되는 두 수를 찾아 (x - □)(x - △) = 0 으로 인수분해해 보세요.`,
+        options: opts,
+        answerIndex: ansIdx,
+        wrongExplanations: buildGenericChoiceWrongMap(opts, ansIdx, `인수분해하면 (x - ${r1})(x - ${r2}) = 0 이 되므로 근은 x = ${r1} 또는 x = ${r2}예요.`),
+        coreConceptTitle: '곱과 합으로 이차식 인수분해하기',
+        coreConceptSummary: `x² - (${r1}+${r2})x + (${r1}×${r2}) = (x - ${r1})(x - ${r2}) = 0 이므로, 각 괄호가 0이 되는 값인 x = ${r1} 또는 x = ${r2}가 해가 됩니다.`,
+        memoryTip: `💡 기억법: 상수항(${prod})의 곱의 짝 중 합이 ${sum}인 쌍을 찾으세요!`
+      });
+
+      // 2. 수학 이차함수 꼭짓점 동적 생성
+      const pVal = Math.floor(Math.random() * 5) + 1; // 1~5
+      const qVal = Math.floor(Math.random() * 7) + 2; // 2~8
+      const aVal = Math.random() > 0.5 ? 2 : -2;
+      const qOpts = shuffleArray([
+        String(qVal),
+        String(-qVal),
+        String(pVal),
+        String(aVal)
+      ]);
+      const qAnsIdx = qOpts.indexOf(String(qVal));
+
+      generated.push({
+        id: `dyn-math-fn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        subject: '수학',
+        topic: '함수 · 이차함수 꼭짓점 (실전 변형)',
+        type: 'choice',
+        difficulty: '심화',
+        prompt: `이차함수 y = ${aVal}(x - ${pVal})² + ${qVal} 의 꼭짓점의 y좌표는 얼마일까요?`,
+        context: '표준형 y = a(x - p)² + q 에서 꼭짓점의 좌표는 (p, q)입니다.',
+        options: qOpts,
+        answerIndex: qAnsIdx,
+        wrongExplanations: buildGenericChoiceWrongMap(qOpts, qAnsIdx, `이 함수의 꼭짓점은 (${pVal}, ${qVal})이므로 y좌표는 ${qVal}입니다.`),
+        coreConceptTitle: '꼭짓점 좌표 (p, q) 한눈에 읽기',
+        coreConceptSummary: `y = ${aVal}(x - ${pVal})² + ${qVal} 에서 꼭짓점은 (${pVal}, ${qVal})이에요. x좌표는 부호를 바꾸어 ${pVal}, y좌표는 그대로 ${qVal}이 됩니다.`
+      });
+
+      // 3. 국어 문법/어휘 맞춤법 변형
+      const korPairs = [
+        {
+          q: '다음 중 맞춤법이 바른 표현은 무엇일까요?',
+          context: '일상생활에서 자주 헷갈리는 낱말의 표준 표기를 확인해 보세요.',
+          correct: '어떻게 지내세요?',
+          wrong: ['어떡해 지내세요?', '어떻게 하까?', '어떡해 할까요?'],
+          tip: '"어떻게"는 "어떠하다"가 줄어든 부사이고, "어떡해"는 "어떻게 해"가 줄어든 말이에요!'
+        },
+        {
+          q: '다음 중 표준어 표기가 올바른 것은 무엇일까요?',
+          context: '발음과 표기가 다를 수 있는 중3 필수 맞춤법 문제예요.',
+          correct: '오랫동안 기다렸어요.',
+          wrong: ['오랜동안 기다렸어요.', '오랫만이에요.', '오랜만이에요.'],
+          tip: '"오랜만"과 "오랫동안"을 구분해 주세요! "오랫동안"은 "오랜 + 동안"이 아니라 "오래 + -ㅅ- + 동안"이에요.'
+        }
+      ];
+      const pickedKor = korPairs[Math.floor(Math.random() * korPairs.length)];
+      const kOpts = shuffleArray([pickedKor.correct, ...pickedKor.wrong]);
+      const kAnsIdx = kOpts.indexOf(pickedKor.correct);
+
+      generated.push({
+        id: `dyn-kor-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        subject: '국어',
+        topic: '문법 · 한글 맞춤법 (실전 변형)',
+        type: 'choice',
+        difficulty: '기본',
+        prompt: pickedKor.q,
+        context: pickedKor.context,
+        options: kOpts,
+        answerIndex: kAnsIdx,
+        wrongExplanations: buildGenericChoiceWrongMap(kOpts, kAnsIdx, pickedKor.tip),
+        coreConceptTitle: '헷갈리기 쉬운 중3 한글 맞춤법',
+        coreConceptSummary: pickedKor.tip
+      });
+
+      return generated;
+    }
+
+    function buildGenericChoiceWrongMap(options, correctIdx, reason) {
+      const map = {};
+      options.forEach((_, idx) => {
+        if (idx !== correctIdx) {
+          map[idx] = `${reason} (선택한 보기는 조건과 맞지 않아요.)`;
+        }
+      });
+      return map;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // -------------------------------
+    // 2. 학습 상태(State) 관리
+    // -------------------------------
+    const STORAGE_KEY = 'jung3_ssok_study_state_v1';
+
+    const defaultState = {
+      xp: 0,
+      streak: 0,
+      bestStreak: 0,
+      totalAnswered: 0,
+      totalCorrect: 0,
+      // 현재 선택된 학습 설정
+      selectedSubject: '전체', // '전체' | '국어' | '영어' | '수학'
+      selectedDifficulty: '전체', // '전체' | '기본' | '심화'
+      mode: 'homework', // 'homework' (5문제 숙제) | 'mock' (10문제 모의고사)
+      // 진행 중인 세션
+      view: 'lobby', // 'lobby' | 'quiz' | 'summary'
+      sessionQuestions: [],
+      currentIndex: 0,
+      // 현재 문제 풀이 상태
+      currentAttemptWrong: false,
+      wrongExplanationText: '',
+      isRetryMode: false,
+      solvedCurrentQuestion: false,
+      selectedOptionIdx: null,
+      shortInputValue: '',
+      showHint: false,
+      // 세션 기록 & 오답 노트
+      sessionResults: [], // { question, isCorrect, attempts, wasRetrySolved }
+      missedConcepts: [] // { id, subject, topic, coreConceptTitle, coreConceptSummary, prompt, timestamp }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          view: 'lobby', // 새로고침 시 깔끔하게 로비부터 시작
+          sessionQuestions: [],
+          currentIndex: 0,
+          solvedCurrentQuestion: false,
+          currentAttemptWrong: false,
+          isRetryMode: false,
+          selectedOptionIdx: null,
+          shortInputValue: '',
+          showHint: false,
+          sessionResults: []
+        };
+      } catch (e) {
+        console.warn('저장된 학습 데이터를 불러오지 못해 기본값으로 시작합니다.', e);
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          xp: state.xp,
+          streak: state.streak,
+          bestStreak: state.bestStreak,
+          totalAnswered: state.totalAnswered,
+          totalCorrect: state.totalCorrect,
+          selectedSubject: state.selectedSubject,
+          selectedDifficulty: state.selectedDifficulty,
+          mode: state.mode,
+          missedConcepts: state.missedConcepts.slice(-30)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.warn('학습 상태 저장 실패:', e);
+      }
+    }
+
+    function showToast(message, tone = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const toneClass =
+        tone === 'success'
+          ? 'bg-emerald-600 text-white'
+          : tone === 'warn'
+          ? 'bg-amber-600 text-white'
+          : 'bg-slate-800 text-white';
+      el.className = `px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold animate-pop-in ${toneClass}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('streakValue').textContent = state.streak;
+      document.getElementById('xpValue').textContent = state.xp;
+      const acc =
+        state.totalAnswered > 0
+          ? Math.round((state.totalCorrect / state.totalAnswered) * 100)
+          : 0;
+      const accEl = document.getElementById('accuracyValue');
+      if (accEl) accEl.textContent = `${acc}%`;
+    }
+
+    // -------------------------------
+    // 3. 문제 세트 생성 및 세션 제어
+    // -------------------------------
+    function buildQuestionSet() {
+      const targetCount = state.mode === 'mock' ? 10 : 5;
+      const dynamicPool = generateDynamicQuestions();
+      const fullPool = [...QUESTION_BANK, ...dynamicPool];
+
+      let filtered = fullPool.filter((q) => {
+        const subMatch = state.selectedSubject === '전체' || q.subject === state.selectedSubject;
+        const diffMatch = state.selectedDifficulty === '전체' || q.difficulty === state.selectedDifficulty;
+        return subMatch && diffMatch;
+      });
+
+      // 선택한 조건의 문제가 부족하면 전체 풀에서 채워 넣음
+      if (filtered.length < targetCount) {
+        const remaining = shuffleArray(fullPool.filter((q) => !filtered.includes(q)));
+        filtered = [...shuffleArray(filtered), ...remaining];
+      } else {
+        filtered = shuffleArray(filtered);
+      }
+
+      return filtered.slice(0, targetCount);
+    }
+
+    function startSession(customQuestions = null) {
+      const list = customQuestions || buildQuestionSet();
+      state.sessionQuestions = list;
+      state.currentIndex = 0;
+      state.sessionResults = [];
+      state.view = 'quiz';
+      resetQuestionInteractionState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuestionInteractionState() {
+      state.currentAttemptWrong = false;
+      state.wrongExplanationText = '';
+      state.isRetryMode = false;
+      state.solvedCurrentQuestion = false;
+      state.selectedOptionIdx = null;
+      state.shortInputValue = '';
+      state.showHint = false;
+    }
+
+    function getActiveQuestionObj() {
+      const baseQ = state.sessionQuestions[state.currentIndex];
+      if (!baseQ) return null;
+      if (state.isRetryMode && baseQ.retryQuestion) {
+        // 재도전 문제 객체 구성
+        return {
+          ...baseQ,
+          prompt: baseQ.retryQuestion.prompt,
+          options: baseQ.retryQuestion.options,
+          answerIndex: baseQ.retryQuestion.answerIndex,
+          wrongExplanations: baseQ.retryQuestion.wrongExplanations,
+          coreConceptSummary: baseQ.retryQuestion.coreConceptSummary || baseQ.coreConceptSummary,
+          type: 'choice'
+        };
+      }
+      return baseQ;
+    }
+
+    function handleChoiceSelect(idx) {
+      if (state.solvedCurrentQuestion) return;
+      const q = getActiveQuestionObj();
+      if (!q) return;
+
+      state.selectedOptionIdx = idx;
+      state.totalAnswered += 1;
+
+      if (idx === q.answerIndex) {
+        // 정답 처리!
+        state.solvedCurrentQuestion = true;
+        state.currentAttemptWrong = false;
+        state.wrongExplanationText = '';
+        state.totalCorrect += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        const earnedXp = state.isRetryMode ? 25 : q.difficulty === '심화' ? 30 : 20;
+        state.xp += earnedXp;
+
+        recordSessionResult(q, true, state.isRetryMode);
+        saveState();
+        updateHeaderStats();
+        renderApp();
+        showToast(`정답이에요! +${earnedXp} XP 획득 🎉`, 'success');
+      } else {
+        // 오답 처리: 틀린 이유와 핵심 개념을 즉시 보여주고 다시 풀 수 있게 함
+        state.currentAttemptWrong = true;
+        state.streak = 0;
+        const specificReason =
+          (q.wrongExplanations && q.wrongExplanations[idx]) ||
+          (q.wrongExplanations && q.wrongExplanations.default) ||
+          '선택한 보기에는 개념상 맞지 않는 부분이 있어요. 핵심 개념을 읽고 다시 도전해 보세요!';
+        state.wrongExplanationText = specificReason;
+
+        addMissedConcept(state.sessionQuestions[state.currentIndex]);
+        saveState();
+        updateHeaderStats();
+        renderApp();
+        showToast('아쉽지만 다시 한번 생각해 봐요! 💡', 'warn');
+      }
+    }
+
+    function handleShortAnswerSubmit(e) {
+      e.preventDefault();
+      if (state.solvedCurrentQuestion) return;
+      const q = getActiveQuestionObj();
+      if (!q) return;
+
+      const raw = (state.shortInputValue || '').trim();
+      if (!raw) {
+        showToast('답을 먼저 입력해 주세요!', 'warn');
+        return;
+      }
+
+      state.totalAnswered += 1;
+      const normalized = raw.replace(/\s+/g, '').toLowerCase();
+      const accepted = (q.acceptedAnswers || []).map((ans) =>
+        String(ans).replace(/\s+/g, '').toLowerCase()
+      );
+
+      if (accepted.includes(normalized)) {
+        state.solvedCurrentQuestion = true;
+        state.currentAttemptWrong = false;
+        state.wrongExplanationText = '';
+        state.totalCorrect += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        const earnedXp = q.difficulty === '심화' ? 35 : 25;
+        state.xp += earnedXp;
+
+        recordSessionResult(q, true, false);
+        saveState();
+        updateHeaderStats();
+        renderApp();
+        showToast(`완벽해요! +${earnedXp} XP 획득 🎯`, 'success');
+      } else {
+        state.currentAttemptWrong = true;
+        state.streak = 0;
+        state.wrongExplanationText =
+          (q.wrongExplanations && q.wrongExplanations.default) ||
+          '입력한 답과 조금 달라요. 아래 개념 설명을 보고 다시 입력해 보세요!';
+
+        addMissedConcept(state.sessionQuestions[state.currentIndex]);
+        saveState();
+        updateHeaderStats();
+        renderApp();
+        showToast('오답 이유를 확인하고 다시 적어 보세요!', 'warn');
+      }
+    }
+
+    function startSimilarRetry() {
+      const baseQ = state.sessionQuestions[state.currentIndex];
+      if (!baseQ) return;
+
+      if (baseQ.retryQuestion) {
+        // 비슷한 개념 재도전 문제로 전환
+        state.isRetryMode = true;
+        state.solvedCurrentQuestion = false;
+        state.currentAttemptWrong = false;
+        state.wrongExplanationText = '';
+        state.selectedOptionIdx = null;
+        state.shortInputValue = '';
+        renderApp();
+        showToast('비슷한 유형으로 다시 도전해요! 💪', 'info');
+      } else {
+        // 같은 문제 다시 풀어보기
+        state.solvedCurrentQuestion = false;
+        state.currentAttemptWrong = false;
+        state.wrongExplanationText = '';
+        state.selectedOptionIdx = null;
+        state.shortInputValue = '';
+        renderApp();
+        showToast('개념을 떠올리며 다시 풀어 보세요!', 'info');
+      }
+    }
+
+    function moveToNextOrSummary() {
+      // 정답을 못 맞춘 채 넘어가는 경우 세션 기록에 오답 남김
+      const currentBaseQ = state.sessionQuestions[state.currentIndex];
+      const alreadyRecorded = state.sessionResults.some(
+        (r) => r.questionId === currentBaseQ.id
+      );
+      if (!alreadyRecorded) {
+        recordSessionResult(currentBaseQ, false, false);
+      }
+
+      if (state.currentIndex + 1 < state.sessionQuestions.length) {
+        state.currentIndex += 1;
+        resetQuestionInteractionState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        state.view = 'summary';
+        saveState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function recordSessionResult(q, isCorrect, wasRetrySolved) {
+      const idx = state.sessionResults.findIndex((r) => r.questionId === q.id);
+      const entry = {
+        questionId: q.id,
+        subject: q.subject,
+        topic: q.topic,
+        prompt: q.prompt,
+        isCorrect,
+        wasRetrySolved,
+        coreConceptTitle: q.coreConceptTitle,
+        coreConceptSummary: q.coreConceptSummary
+      };
+      if (idx >= 0) {
+        state.sessionResults[idx] = entry;
+      } else {
+        state.sessionResults.push(entry);
+      }
+    }
+
+    function addMissedConcept(q) {
+      if (!q) return;
+      const exists = state.missedConcepts.some((m) => m.id === q.id);
+      if (!exists) {
+        state.missedConcepts.push({
+          id: q.id,
+          subject: q.subject,
+          topic: q.topic,
+          prompt: q.prompt,
+          coreConceptTitle: q.coreConceptTitle,
+          coreConceptSummary: q.coreConceptSummary,
+          memoryTip: q.memoryTip || ''
+        });
+      }
+    }
+
+    function retryMissedOnly() {
+      const missedIds = state.sessionResults
+        .filter((r) => !r.isCorrect)
+        .map((r) => r.questionId);
+      const allPool = [...QUESTION_BANK, ...generateDynamicQuestions()];
+      const targets = missedIds
+        .map((id) => allPool.find((q) => q.id === id))
+        .filter(Boolean);
+
+      if (targets.length === 0) {
+        showToast('이번 세트에서 틀린 문제가 없어요! 🎉', 'success');
+        return;
+      }
+      startSession(targets);
+    }
+
+    // -------------------------------
+    // 4. 화면 렌더링 함수들
+    // -------------------------------
+    function renderApp() {
+      updateHeaderStats();
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+
+      if (state.view === 'quiz') {
+        root.innerHTML = renderQuizView();
+        bindQuizEvents();
+      } else if (state.view === 'summary') {
+        root.innerHTML = renderSummaryView();
+        bindSummaryEvents();
+      } else {
+        root.innerHTML = renderLobbyView();
+        bindLobbyEvents();
+      }
+    }
+
+    function getSubjectBadgeStyle(subject) {
+      switch (subject) {
+        case '국어':
+          return 'bg-rose-100 text-rose-700 border-rose-200';
+        case '영어':
+          return 'bg-sky-100 text-sky-700 border-sky-200';
+        case '수학':
+          return 'bg-violet-100 text-violet-700 border-violet-200';
+        default:
+          return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+      }
+    }
+
+    // ---- [화면 1] 로비 (과목·모드·난이도 선택 + 오답 노트) ----
+    function renderLobbyView() {
+      const subjects = ['전체', '국어', '영어', '수학'];
+      const difficulties = ['전체', '기본', '심화'];
+
+      return `
+        <div class="space-y-6 animate-pop-in">
+          <!-- 히어로 배너 -->
+          <section class="rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white p-6 sm:p-8 shadow-soft relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold mb-3">
+                <span>🎒</span>
+                <span>중학교 3학년 국·영·수 맞춤형 연습장</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug mb-2">
+                학교 숙제도, 모의고사 감각도<br class="hidden sm:inline" />
+                틀린 이유까지 잡으면 확실해져요!
+              </h1>
+              <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                문제를 풀다가 틀려도 바로 다음으로 넘어가지 않아요. <strong>왜 틀렸는지</strong> 짚어 주고,
+                <strong>핵심 개념</strong>을 머리에 쏙쏙 남긴 뒤 다시 도전할 수 있어요.
+              </p>
+            </div>
+            <div class="hidden lg:flex flex-col items-end justify-center gap-2 text-right">
+              <div class="px-4 py-3 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20">
+                <div class="text-xs text-indigo-100">최고 연속 정답</div>
+                <div class="text-2xl font-black">🔥 ${state.bestStreak}문제</div>
+              </div>
+              <div class="px-4 py-3 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20">
+                <div class="text-xs text-indigo-100">복습할 오답 개념</div>
+                <div class="text-2xl font-black">📘 ${state.missedConcepts.length}개</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 숙제 / 모의고사 모드 선택 + 세부 필터 -->
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- 좌측 2칸: 모드 & 과목 & 난이도 설정 -->
+            <div class="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card space-y-5">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-3">1. 오늘의 학습 모드 고르기</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    data-mode="homework"
+                    class="mode-btn p-4 rounded-2xl border-2 text-left transition-all ${
+                      state.mode === 'homework'
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-sm'
+                        : 'border-slate-200 hover:border-indigo-300 bg-white'
+                    }"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xl">📝</span>
+                      <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                        state.mode === 'homework'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 text-slate-600'
+                      }">5문제</span>
+                    </div>
+                    <div class="font-extrabold text-slate-900 text-base">학교 숙제 모드</div>
+                    <p class="text-xs text-slate-500 mt-0.5">부담 없이 핵심 개념을 짚고 넘어가는 빠른 연습</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-mode="mock"
+                    class="mode-btn p-4 rounded-2xl border-2 text-left transition-all ${
+                      state.mode === 'mock'
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-sm'
+                        : 'border-slate-200 hover:border-indigo-300 bg-white'
+                    }"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xl">⏱️</span>
+                      <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                        state.mode === 'mock'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 text-slate-600'
+                      }">10문제</span>
+                    </div>
+                    <div class="font-extrabold text-slate-900 text-base">실전 모의고사 모드</div>
+                    <p class="text-xs text-slate-500 mt-0.5">국·영·수 혼합 구성으로 시험 감각과 집중력 훈련</p>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 과목 선택 -->
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-700 mb-2.5">2. 과목 선택</h2>
+                <div class="flex flex-wrap gap-2">
+                  ${subjects
+                    .map(
+                      (sub) => `
+                    <button
+                      type="button"
+                      data-subject="${sub}"
+                      class="subject-btn px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
+                        state.selectedSubject === sub
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }"
+                    >
+                      ${sub === '국어' ? '📖 국어' : sub === '영어' ? '🔤 영어' : sub === '수학' ? '📐 수학' : '✨ 전체 과목'}
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <!-- 난이도 선택 -->
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-700 mb-2.5">3. 난이도 선택</h2>
+                <div class="flex flex-wrap gap-2">
+                  ${difficulties
+                    .map(
+                      (diff) => `
+                    <button
+                      type="button"
+                      data-difficulty="${diff}"
+                      class="diff-btn px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
+                        state.selectedDifficulty === diff
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }"
+                    >
+                      ${diff === '전체' ? '모든 난이도' : diff === '기본' ? '🌱 기본 개념' : '🚀 시험 심화'}
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <!-- 시작 & 새 문제 세트 생성 버튼 -->
+              <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                <button
+                  id="startQuizBtn"
+                  type="button"
+                  class="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md transition-all flex items-center justify-center gap-2"
+                >
+                  <span>문제 풀기 시작하기</span>
+                  <span>→</span>
+                </button>
+                <button
+                  id="freshSetBtn"
+                  type="button"
+                  class="py-3.5 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-sm transition-all flex items-center justify-center gap-1.5"
+                >
+                  <span>🔄</span>
+                  <span>새 변형 문제 섞기</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 우측 1칸: 머리에 쏙쏙 오답 개념 보관함 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">💡 내 오답 개념 노트</h2>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600">
+                  ${state.missedConcepts.length}개
+                </span>
+              </div>
+
+              ${
+                state.missedConcepts.length === 0
+                  ? `
+                <div class="flex-1 flex flex-col items-center justify-center text-center py-8 px-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+                  <div class="text-3xl mb-2">🌱</div>
+                  <p class="text-sm font-bold text-slate-700">아직 기록된 오답이 없어요!</p>
+                  <p class="text-xs text-slate-500 mt-1">문제를 풀다 틀린 개념이 여기에 자동으로 쌓여 시험 전 복습용으로 쓰여요.</p>
+                </div>
+              `
+                  : `
+                <div class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1 flex-1">
+                  ${state.missedConcepts
+                    .slice()
+                    .reverse()
+                    .map(
+                      (item) => `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                      <div class="flex items-center gap-1.5 mb-1">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getSubjectBadgeStyle(item.subject)}">
+                          ${item.subject}
+                        </span>
+                        <span class="text-[11px] font-semibold text-slate-500 truncate">${item.topic}</span>
+                      </div>
+                      <div class="text-xs font-extrabold text-slate-800 mb-1">${item.coreConceptTitle}</div>
+                      <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${item.coreConceptSummary}</p>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+                <button
+                  id="practiceMissedLobbyBtn"
+                  type="button"
+                  class="mt-3 w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition-all"
+                >
+                  오답 개념 문제만 다시 풀기 (${state.missedConcepts.length}개)
+                </button>
+              `
+              }
+            </div>
+          </section>
+
+          <!-- 단원 미리보기 카드 -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/70">
+              <div class="text-sm font-extrabold text-rose-700 mb-1">📖 중3 국어</div>
+              <p class="text-xs text-slate-600 leading-relaxed">주체·객체 높임법, 품사와 문장 성분, 시의 감각적 이미지와 성찰, 비문학 요지 파악</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/70">
+              <div class="text-sm font-extrabold text-sky-700 mb-1">🔤 중3 영어</div>
+              <p class="text-xs text-slate-600 leading-relaxed">주격 관계대명사(who/which), 현재완료와 for/since, 수동태(be + p.p.), 글의 요지 찾기</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/70">
+              <div class="text-sm font-extrabold text-violet-700 mb-1">📐 중3 수학</div>
+              <p class="text-xs text-slate-600 leading-relaxed">인수분해를 활용한 이차방정식, 삼각비(sin/cos/tan), 이차함수 꼭짓점, 원주각과 중심각</p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindLobbyEvents() {
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          saveState();
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('.subject-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedSubject = btn.dataset.subject;
+          saveState();
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDifficulty = btn.dataset.difficulty;
+          saveState();
+          renderApp();
+        });
+      });
+
+      const startBtn = document.getElementById('startQuizBtn');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => startSession());
+      }
+
+      const freshBtn = document.getElementById('freshSetBtn');
+      if (freshBtn) {
+        freshBtn.addEventListener('click', () => {
+          const custom = buildQuestionSet();
+          startSession(custom);
+          showToast('새로운 변형 문제 세트를 만들었어요! ✨', 'info');
+        });
+      }
+
+      const missedLobbyBtn = document.getElementById('practiceMissedLobbyBtn');
+      if (missedLobbyBtn) {
+        missedLobbyBtn.addEventListener('click', () => {
+          const allPool = [...QUESTION_BANK, ...generateDynamicQuestions()];
+          const targets = state.missedConcepts
+            .map((m) => allPool.find((q) => q.id === m.id))
+            .filter(Boolean);
+          if (targets.length > 0) {
+            startSession(targets);
+          } else {
+            showToast('연습 가능한 오답 문제를 불러왔어요!', 'info');
+            startSession();
+          }
+        });
+      }
+    }
+
+    // ---- [화면 2] 퀴즈 풀이 & 틀린 이유 + 개념 쏙쏙 피드백 ----
+    function renderQuizView() {
+      const baseQ = state.sessionQuestions[state.currentIndex];
+      const q = getActiveQuestionObj();
+      if (!baseQ || !q) return '';
+
+      const total = state.sessionQuestions.length;
+      const progressPct = Math.round(((state.currentIndex + (state.solvedCurrentQuestion ? 1 : 0.35)) / total) * 100);
+      const isLast = state.currentIndex + 1 === total;
+
+      return `
+        <div class="space-y-5 animate-pop-in">
+          <!-- 진행률 헤더 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-card">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700 mb-2">
+              <div class="flex items-center gap-2">
+                <button id="exitQuizBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                  ← 나가기
+                </button>
+                <span>
+                  ${state.mode === 'mock' ? '모의고사' : '숙제'} · <strong>${state.currentIndex + 1}</strong> / ${total}번
+                </span>
+                ${
+                  state.isRetryMode
+                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">재도전 문제</span>'
+                    : ''
+                }
+              </div>
+              <span class="text-indigo-600 font-extrabold">${Math.min(100, progressPct)}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300"
+                style="width: ${Math.min(100, progressPct)}%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- 문제 본문 카드 -->
+          <article class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-card space-y-5 ${
+            state.currentAttemptWrong ? 'animate-shake' : ''
+          }">
+            <!-- 과목 / 단원 / 난이도 / 힌트 토글 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full border ${getSubjectBadgeStyle(baseQ.subject)}">
+                  ${baseQ.subject}
+                </span>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                  ${baseQ.topic}
+                </span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                  baseQ.difficulty === '심화'
+                    ? 'bg-purple-100 text-purple-700'
+                    : 'bg-emerald-100 text-emerald-700'
+                }">
+                  ${baseQ.difficulty}
+                </span>
+              </div>
+
+              <button
+                id="toggleHintBtn"
+                type="button"
+                class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition"
+              >
+                ${state.showHint ? '힌트 닫기' : '💡 힌트 보기'}
+              </button>
+            </div>
+
+            <!-- 지문 / 보충 설명 박스 -->
+            ${
+              baseQ.context
+                ? `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                ${baseQ.context}
+              </div>
+            `
+                : ''
+            }
+
+            <!-- 힌트 박스 (토글 시 표시) -->
+            ${
+              state.showHint
+                ? `
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 font-medium animate-pop-in">
+                <strong>💡 생각 힌트:</strong> ${baseQ.coreConceptSummary}
+              </div>
+            `
+                : ''
+            }
+
+            <!-- 문제 질문 -->
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+              ${q.prompt}
+            </h2>
+
+            <!-- 객관식 또는 단답형 입력 영역 -->
+            ${
+              q.type === 'choice'
+                ? renderChoiceOptions(q)
+                : renderShortAnswerInput(q)
+            }
+          </article>
+
+          <!-- 오답 시 즉시 나타나는 [틀린 이유 + 머리에 쏙쏙 개념 + 다시 풀기] 피드백 카드 -->
+          ${
+            state.currentAttemptWrong && !state.solvedCurrentQuestion
+              ? renderWrongFeedbackCard(baseQ, q)
+              : ''
+          }
+
+          <!-- 정답 시 나타나는 [정답 축하 + 핵심 정리 + 다음 문제] 카드 -->
+          ${
+            state.solvedCurrentQuestion
+              ? renderCorrectFeedbackCard(baseQ, q, isLast)
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function renderChoiceOptions(q) {
+      const labels = ['①', '②', '③', '④'];
+      return `
+        <div class="space-y-2.5">
+          ${q.options
+            .map((opt, idx) => {
+              let btnStyle =
+                'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+
+              if (state.solvedCurrentQuestion && idx === q.answerIndex) {
+                btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200';
+              } else if (state.selectedOptionIdx === idx && idx !== q.answerIndex) {
+                btnStyle = 'border-rose-400 bg-rose-50/80 text-rose-900';
+              }
+
+              return `
+                <button
+                  type="button"
+                  data-option-idx="${idx}"
+                  ${state.solvedCurrentQuestion ? 'disabled' : ''}
+                  class="choice-opt-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3 ${btnStyle} ${
+                    state.solvedCurrentQuestion ? 'cursor-default' : 'active:scale-[0.99]'
+                  }"
+                >
+                  <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-800 font-extrabold text-sm flex items-center justify-center shrink-0">
+                    ${labels[idx] || idx + 1}
+                  </span>
+                  <span class="text-sm sm:text-base font-bold leading-snug flex-1">${opt}</span>
+                  ${
+                    state.solvedCurrentQuestion && idx === q.answerIndex
+                      ? '<span class="text-emerald-600 font-black text-sm">정답!</span>'
+                      : state.selectedOptionIdx === idx && idx !== q.answerIndex
+                      ? '<span class="text-rose-500 font-bold text-xs">다시 생각!</span>'
+                      : ''
+                  }
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderShortAnswerInput(q) {
+      return `
+        <form id="shortAnswerForm" class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="shortAnswerInput"
+              type="text"
+              value="${escapeHtml(state.shortInputValue)}"
+              placeholder="${escapeHtml(q.placeholder || '정답을 입력하세요')}"
+              ${state.solvedCurrentQuestion ? 'disabled' : ''}
+              class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-600 focus:outline-none text-sm sm:text-base font-bold text-slate-900 bg-slate-50 focus:bg-white transition"
+              autocomplete="off"
+            />
+            <button
+              type="submit"
+              ${state.solvedCurrentQuestion ? 'disabled' : ''}
+              class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-extrabold text-sm sm:text-base transition shadow-sm"
+            >
+              정답 확인
+            </button>
+          </div>
+        </form>
+      `;
+    }
+
+    function renderWrongFeedbackCard(baseQ, q) {
+      return `
+        <section class="rounded-3xl bg-rose-50/90 border-2 border-rose-200 p-5 sm:p-6 space-y-4 animate-pop-in">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-2xl bg-rose-500 text-white flex items-center justify-center font-black shrink-0 mt-0.5">
+              !
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-600">왜 틀렸을까요?</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-rose-950">틀린 이유 짚어 보기</h3>
+              <p class="text-sm text-rose-900 leading-relaxed">${state.wrongExplanationText}</p>
+            </div>
+          </div>
+
+          <!-- 머리에 쏙쏙 개념 카드 -->
+          <div class="rounded-2xl bg-white p-4 sm:p-5 border border-rose-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-700 font-extrabold text-sm">
+              <span>🧠</span>
+              <span>머리에 쏙쏙 핵심 개념 · ${baseQ.coreConceptTitle}</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+              ${q.coreConceptSummary}
+            </p>
+            ${
+              baseQ.memoryTip
+                ? `<div class="pt-1 text-xs sm:text-sm font-bold text-amber-800 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200/70">${baseQ.memoryTip}</div>`
+                : ''
+            }
+          </div>
+
+          <!-- 다시 풀기 / 비슷한 개념 재도전 / 넘어가기 -->
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              id="retrySameOrSimilarBtn"
+              type="button"
+              class="flex-1 py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>🔁</span>
+              <span>${baseQ.retryQuestion && !state.isRetryMode ? '비슷한 문제로 다시 도전하기' : '개념 떠올려 다시 풀어보기'}</span>
+            </button>
+            <button
+              id="skipToNextBtn"
+              type="button"
+              class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition"
+            >
+              오답 노트에 남기고 다음으로 →
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCorrectFeedbackCard(baseQ, q, isLast) {
+      return `
+        <section class="rounded-3xl bg-emerald-50/90 border-2 border-emerald-200 p-5 sm:p-6 space-y-4 animate-pop-in">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black shrink-0 mt-0.5">
+              ✓
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-emerald-700">정답입니다! 훌륭해요 👏</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-emerald-950">핵심 개념 한 줄 정리</h3>
+              <p class="text-sm text-emerald-950/90 leading-relaxed mt-1 whitespace-pre-line">
+                ${q.coreConceptSummary}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              id="nextQuestionBtn"
+              type="button"
+              class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2"
+            >
+              <span>${isLast ? '결과 리포트 보기' : '다음 문제 풀기'}</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindQuizEvents() {
+      const exitBtn = document.getElementById('exitQuizBtn');
+      if (exitBtn) {
+        exitBtn.addEventListener('click', () => {
+          state.view = 'lobby';
+          renderApp();
+        });
+      }
+
+      const hintBtn = document.getElementById('toggleHintBtn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          state.showHint = !state.showHint;
+          renderApp();
+        });
+      }
+
+      document.querySelectorAll('.choice-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.optionIdx);
+          handleChoiceSelect(idx);
+        });
+      });
+
+      const shortForm = document.getElementById('shortAnswerForm');
+      const shortInput = document.getElementById('shortAnswerInput');
+      if (shortInput) {
+        shortInput.addEventListener('input', (e) => {
+          state.shortInputValue = e.target.value;
+        });
+      }
+      if (shortForm) {
+        shortForm.addEventListener('submit', handleShortAnswerSubmit);
+      }
+
+      const retryBtn = document.getElementById('retrySameOrSimilarBtn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', startSimilarRetry);
+      }
+
+      const skipBtn = document.getElementById('skipToNextBtn');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', moveToNextOrSummary);
+      }
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', moveToNextOrSummary);
+      }
+    }
+
+    // ---- [화면 3] 세트 완료 요약 및 틀린 개념 복습 ----
+    function renderSummaryView() {
+      const total = state.sessionResults.length;
+      const correctCount = state.sessionResults.filter((r) => r.isCorrect).length;
+      const wrongItems = state.sessionResults.filter((r) => !r.isCorrect);
+      const scorePct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      let praiseMessage = '오늘도 한 걸음 성장했어요! 틀린 개념만 다시 짚어도 점수가 쑥 올라가요.';
+      if (scorePct >= 90) {
+        praiseMessage = '대박! 중3 핵심 개념을 정말 탄탄하게 이해하고 있어요 🏆';
+      } else if (scorePct >= 70) {
+        praiseMessage = '아주 좋아요! 틀린 이유를 확인했으니 다음엔 거뜬히 맞출 수 있어요 👍';
+      }
+
+      return `
+        <div class="space-y-6 animate-pop-in">
+          <!-- 결과 요약 카드 -->
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-card text-center space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">
+              <span>📊</span>
+              <span>${state.mode === 'mock' ? '모의고사' : '숙제'} 완료 리포트</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900">
+              ${correctCount} / ${total} 문제 정답 (${scorePct}점)
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">${praiseMessage}</p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              ${
+                wrongItems.length > 0
+                  ? `
+                <button
+                  id="retryWrongSetBtn"
+                  type="button"
+                  class="w-full sm:w-auto py-3 px-6 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition"
+                >
+                  🔁 틀린 ${wrongItems.length}문제만 다시 풀기
+                </button>
+              `
+                  : ''
+              }
+              <button
+                id="newSetFromSummaryBtn"
+                type="button"
+                class="w-full sm:w-auto py-3 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition"
+              >
+                ✨ 새 문제 세트 도전하기
+              </button>
+              <button
+                id="backLobbyFromSummaryBtn"
+                type="button"
+                class="w-full sm:w-auto py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition"
+              >
+                홈으로 돌아가기
+              </button>
+            </div>
+          </section>
+
+          <!-- 문항별 결과 및 핵심 개념 복습 리스트 -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card space-y-3">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-2">문항별 복습 노트</h2>
+            ${state.sessionResults
+              .map(
+                (r, idx) => `
+              <div class="p-4 rounded-2xl border ${
+                r.isCorrect
+                  ? 'bg-emerald-50/40 border-emerald-200/70'
+                  : 'bg-rose-50/50 border-rose-200/80'
+              } space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${
+                      r.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                    }">
+                      ${idx + 1}번 · ${r.isCorrect ? '정답' : '복습 필요'}
+                    </span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${getSubjectBadgeStyle(r.subject)}">
+                      ${r.subject}
+                    </span>
+                    <span class="text-xs font-semibold text-slate-500">${r.topic}</span>
+                  </div>
+                  ${
+                    r.wasRetrySolved
+                      ? '<span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">재도전 성공!</span>'
+                      : ''
+                  }
+                </div>
+                <p class="text-sm font-bold text-slate-900">${r.prompt}</p>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <strong class="text-slate-800">핵심 개념:</strong> ${r.coreConceptSummary}
+                </p>
+              </div>
+            `
+              )
+              .join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function bindSummaryEvents() {
+      const retryWrongBtn = document.getElementById('retryWrongSetBtn');
+      if (retryWrongBtn) {
+        retryWrongBtn.addEventListener('click', retryMissedOnly);
+      }
+      const newSetBtn = document.getElementById('newSetFromSummaryBtn');
+      if (newSetBtn) {
+        newSetBtn.addEventListener('click', () => startSession());
+      }
+      const lobbyBtn = document.getElementById('backLobbyFromSummaryBtn');
+      if (lobbyBtn) {
+        lobbyBtn.addEventListener('click', () => {
+          state.view = 'lobby';
+          renderApp();
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // -------------------------------
+    // 5. 앱 초기화
+    // -------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      const homeBtn = document.getElementById('homeBtn');
+      if (homeBtn) {
+        homeBtn.addEventListener('click', () => {
+          state.view = 'lobby';
+          renderApp();
+        });
+      }
+      renderApp();
+    });
+  </script>
+</body>
+</html>
