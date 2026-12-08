@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T01:24:39.974Z",
+  "updatedAt": "2026-12-08T01:31:36.478Z",
   "games": [
     {
       "id": "2203",
@@ -245,6 +245,21 @@
       ]
     },
     {
+      "id": "3309",
+      "studentNo": "3309",
+      "name": "이이든",
+      "title": "Python Sherbet Blocks - 파이썬 기초 객관식 105제",
+      "desc": "스크래치 감성 샤베트 블록 코딩 105제",
+      "category": "study",
+      "file": "3309.html",
+      "driveId": "19iWTmsgedq7bxdey0f2zj1ba_bLyAJ29",
+      "sourceName": "python (2) - 이이든.html",
+      "hash": "a462aa6bd1baaa07",
+      "size": 118781,
+      "addedAt": "2026-12-08T01:31:36.478Z",
+      "updatedAt": "2026-12-08T01:31:36.478Z"
+    },
+    {
       "id": "3311",
       "studentNo": "3311",
       "name": "이대겸",
@@ -291,13 +306,5 @@
     }
   ],
   "hidden": [],
-  "rejected": [
-    {
-      "who": "python (2) - 이이든.html",
-      "reason": "파일명에서 학번·이름을 찾지 못함",
-      "fix": "파일 이름 끝을 '학번이름.html'로 바꿔 주세요. 예) 내앱 - 3115홍길동.html",
-      "driveId": "19iWTmsgedq7bxdey0f2zj1ba_bLyAJ29",
-      "sourceName": "python (2) - 이이든.html"
-    }
-  ]
+  "rejected": []
 }
