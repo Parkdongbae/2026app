@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국어링고 (K-Lingo) - 고1 국어 마스터</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Jua & Noto Sans KR for playful yet readable Korean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --duo-green: #58cc02;
+      --duo-green-dark: #46a302;
+      --duo-green-light: #d7ffb8;
+      --duo-blue: #1cb0f6;
+      --duo-blue-dark: #1899d6;
+      --duo-yellow: #ffc800;
+      --duo-yellow-dark: #e5b400;
+      --duo-red: #ff4b4b;
+      --duo-red-dark: #ea2b2b;
+      --duo-red-light: #ffdfe0;
+      --duo-purple: #ce82ff;
+      --duo-purple-dark: #a568cc;
+      --duo-gray: #e5e5e5;
+      --duo-gray-dark: #afafaf;
+      --duo-text: #4b4b4b;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--duo-text);
+      background-color: #ffffff;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* Duolingo Tactile 3D Button Styles */
+    .btn-3d {
+      transition: transform 0.08s ease, filter 0.1s ease;
+      border-bottom-width: 4px;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+      margin-bottom: 3px;
+    }
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background-color: var(--duo-green);
+      border-color: var(--duo-green-dark);
+      color: white;
+    }
+    .btn-green:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+
+    .btn-blue {
+      background-color: var(--duo-blue);
+      border-color: var(--duo-blue-dark);
+      color: white;
+    }
+
+    .btn-red {
+      background-color: var(--duo-red);
+      border-color: var(--duo-red-dark);
+      color: white;
+    }
+
+    .btn-yellow {
+      background-color: var(--duo-yellow);
+      border-color: var(--duo-yellow-dark);
+      color: #5c4300;
+    }
+
+    .btn-white {
+      background-color: #ffffff;
+      border: 2px solid var(--duo-gray);
+      border-bottom-width: 4px;
+      color: var(--duo-text);
+    }
+    .btn-white:hover:not(:disabled) {
+      background-color: #f7f7f7;
+    }
+
+    .btn-option-selected {
+      background-color: #ddf4ff !important;
+      border-color: var(--duo-blue) !important;
+      color: var(--duo-blue-dark) !important;
+    }
+
+    .btn-match-wrong {
+      background-color: var(--duo-red-light) !important;
+      border-color: var(--duo-red) !important;
+      color: var(--duo-red-dark) !important;
+      animation: shake 0.35s ease-in-out;
+    }
+
+    .btn-match-done {
+      background-color: #f0fdf4 !important;
+      border-color: #bbf7d0 !important;
+      color: #86efac !important;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* Path Node Button */
+    .node-btn {
+      width: 74px;
+      height: 70px;
+      border-radius: 50%;
+      border-bottom-width: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.1s ease;
+    }
+    .node-btn:active:not(.node-locked) {
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white">
+
+  <!-- ==================== HOME VIEW ==================== -->
+  <div id="home-view" class="flex-1 flex flex-col max-w-2xl w-full mx-auto pb-24">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b-2 border-gray-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-[#58cc02] flex items-center justify-center text-white font-display text-xl shadow-sm">
+          한
+        </div>
+        <span class="font-display text-2xl text-[#58cc02] tracking-wide">국어링고</span>
+        <span class="hidden sm:inline-block text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">고1 국어</span>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="flex items-center gap-3 sm:gap-4 font-bold text-sm sm:text-base">
+        <!-- Streak -->
+        <div class="flex items-center gap-1 text-orange-500" title="연속 학습 스트릭">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+          <span id="stat-streak">1</span>
+        </div>
+        <!-- XP -->
+        <div class="flex items-center gap-1 text-yellow-500" title="누적 경험치 (XP)">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          <span id="stat-xp">0</span>
+        </div>
+        <!-- Hearts -->
+        <div class="flex items-center gap-1 text-red-500" title="보유 하트">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span id="stat-hearts">5</span>
+        </div>
+        <!-- Grammar/Spelling Reference Guide Button -->
+        <button id="btn-open-guide" class="p-1.5 px-2.5 rounded-xl border-2 border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-extrabold flex items-center gap-1 transition" title="국립국어원 어문 규정 요약집">
+          <span>📖</span><span class="hidden sm:inline">어문 규정집</span>
+        </button>
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" class="p-1.5 rounded-xl border-2 border-gray-200 text-gray-500 hover:bg-gray-100" title="효과음 켜기/끄기">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Welcome / Mascot Banner -->
+    <div class="mx-4 mt-4 p-4 rounded-2xl bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 flex items-center gap-4">
+      <div class="w-16 h-16 shrink-0 animate-float">
+        <!-- Cute Owl Mascot SVG ("단비 쌤") -->
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="54" r="38" fill="#58cc02"/>
+          <circle cx="50" cy="60" r="26" fill="#89e219"/>
+          <!-- Ears/Tufts -->
+          <path d="M22 28 L34 22 L28 38 Z" fill="#46a302"/>
+          <path d="M78 28 L66 22 L72 38 Z" fill="#46a302"/>
+          <!-- Eyes -->
+          <circle cx="37" cy="46" r="11" fill="white"/>
+          <circle cx="63" cy="46" r="11" fill="white"/>
+          <circle cx="39" cy="46" r="5.5" fill="#2b2b2b"/>
+          <circle cx="61" cy="46" r="5.5" fill="#2b2b2b"/>
+          <circle cx="41" cy="44" r="2" fill="white"/>
+          <circle cx="63" cy="44" r="2" fill="white"/>
+          <!-- Beak -->
+          <path d="M45 54 L55 54 L50 63 Z" fill="#ffc800"/>
+          <!-- Graduation Cap -->
+          <polygon points="50,10 20,22 50,32 80,22" fill="#2b2b2b"/>
+          <rect x="35" y="25" width="30" height="6" rx="2" fill="#3f3f3f"/>
+          <path d="M76 23 L76 35" stroke="#ffc800" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-green-700 uppercase tracking-wider">국립국어원 어문 규정 준수 · 고1 국어</span>
+          <span id="overall-progress-text" class="text-xs font-bold text-gray-500">0 / 12 레슨 완료</span>
+        </div>
+        <h1 class="font-display text-lg sm:text-xl text-gray-800 mt-0.5" id="mascot-greeting">단비 쌤과 함께 정확한 우리말을 익혀 봐요!</h1>
+        <div class="w-full bg-gray-200 h-2.5 rounded-full mt-2 overflow-hidden">
+          <div id="overall-progress-bar" class="bg-[#58cc02] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learning Path Container (Units & Lessons) -->
+    <main id="units-container" class="px-4 mt-6 space-y-10">
+      <!-- Dynamically populated by JS -->
+    </main>
+
+    <!-- Bottom Utility Footer -->
+    <footer class="mt-12 px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400 border-t border-gray-100 pt-6">
+      <p>고1 국어 교육과정 · 한글 맞춤법 · 표준어 및 표준 발음법 반영</p>
+      <div class="flex items-center gap-2">
+        <button id="btn-refill-hearts" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-500 font-bold hover:bg-red-100 transition">
+          ❤️ 하트 무료 충전
+        </button>
+        <button id="btn-reset-progress" class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-500 font-bold hover:bg-gray-200 transition">
+          학습 기록 초기화
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== GRAMMAR & SPELLING GUIDE MODAL ==================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
+      <div class="px-6 py-4 bg-[#1cb0f6] text-white flex items-center justify-between border-b-4 border-[#1899d6]">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-blue-100">국립국어원 어문 규정 핵심 요약</span>
+          <h3 class="font-display text-2xl">고1 필수 맞춤법·발음 백과</h3>
+        </div>
+        <button id="btn-close-guide" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center font-black text-lg">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-gray-700 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-green-50 border-2 border-green-200">
+          <h4 class="font-extrabold text-green-800 text-base mb-1.5">1. 자주 틀리는 필수 어휘 표기</h4>
+          <ul class="space-y-1.5 font-medium">
+            <li>• <strong class="text-green-700">며칠</strong> (O) / <span class="line-through text-red-500">몇 일</span> (X) : 어원이 불분명하여 소리 나는 대로 적음</li>
+            <li>• <strong class="text-green-700">어떡해</strong> (O) : ‘어떻게 해’의 준말 / <strong class="text-green-700">어떻게</strong> (O) : 용언을 꾸미는 부사</li>
+            <li>• <strong class="text-green-700">금세</strong> (O) / <span class="line-through text-red-500">금새</span> (X) : ‘금시에’가 줄어든 말</li>
+            <li>• <strong class="text-green-700">설거지</strong> (O) / <span class="line-through text-red-500">설겆이</span> (X), <strong class="text-green-700">우레</strong> (O) / <span class="line-through text-red-500">우뢰</span> (X)</li>
+            <li>• <strong class="text-green-700">깨끗이</strong> (O) : ‘ㅅ’ 받침 뒤는 ‘-이’ / <strong class="text-green-700">일찍이</strong> (O) : ‘ㄱ’ 받침 뒤는 ‘-이’</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-blue-50 border-2 border-blue-200">
+          <h4 class="font-extrabold text-blue-800 text-base mb-1.5">2. 뜻에 따라 구별하는 단어와 띄어쓰기</h4>
+          <ul class="space-y-1.5 font-medium">
+            <li>• <strong class="text-blue-700">-로서</strong>(자격·지위: 학생으로서) vs <strong class="text-blue-700">-로써</strong>(수단·도구: 대화로써)</li>
+            <li>• <strong class="text-blue-700">가르치다</strong>(지식·기술 전달) vs <strong class="text-blue-700">가리키다</strong>(손가락 등으로 방향·대상 지시)</li>
+            <li>• <strong class="text-blue-700">-던지</strong>(과거 회상: 얼마나 춥던지) vs <strong class="text-blue-700">-든지</strong>(선택·무관: 가든지 말든지)</li>
+            <li>• <strong class="text-blue-700">의존 명사 띄어쓰기</strong> : 할 <strong>수</strong> 있다, 떠난 <strong>지</strong> 사흘, 아는 <strong>대로</strong>(의존 명사) vs 나<strong>만큼</strong>(조사)</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-200">
+          <h4 class="font-extrabold text-purple-800 text-base mb-1.5">3. 사이시옷 규정과 표준 발음법</h4>
+          <ul class="space-y-1.5 font-medium">
+            <li>• <strong class="text-purple-700">사이시옷 표기</strong> : 고유어 결합(나뭇잎, 뒷일, 촛불, 전셋집, 최댓값) / 한자어+한자어는 <strong>곳간, 셋방, 숫자, 찻간, 툇간, 횟수</strong> 6개만 허용! (<span class="line-through text-red-500">초점, 개수, 대가</span>는 사이시옷 X)</li>
+            <li>• <strong class="text-purple-700">표준 발음</strong> : 꽃잎[꼰닙], 값없다[가법따], 늙지[늑찌], 넓죽하다[넙쭈카다], 한여름[한녀름]</li>
+          </ul>
+        </div>
+      </div>
+      <div class="p-4 border-t border-gray-200 bg-gray-50">
+        <button id="btn-confirm-guide" class="w-full py-3 rounded-2xl font-extrabold text-base btn-3d btn-blue">
+          확인했어요!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LESSON / QUIZ VIEW ==================== -->
+  <div id="lesson-view" class="hidden fixed inset-0 z-40 bg-white flex flex-col">
+    <!-- Top Progress & Hearts Header -->
+    <div class="max-w-3xl w-full mx-auto px-4 pt-4 pb-2 flex items-center gap-4">
+      <button id="btn-quit-lesson" class="text-gray-400 hover:text-gray-600 p-1 rounded-xl" title="학습 나가기">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Progress Bar -->
+      <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden relative">
+        <div id="lesson-progress-bar" class="h-full bg-[#58cc02] rounded-full transition-all duration-300 relative" style="width: 0%">
+          <div class="absolute top-1 left-2 right-2 h-1 bg-white/30 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Streak Badge (visible when combo >= 2) -->
+      <div id="lesson-combo-badge" class="hidden items-center gap-1 bg-orange-100 text-orange-600 px-2.5 py-1 rounded-full text-xs font-black animate-pop">
+        🔥 <span id="lesson-combo-count">2</span>연속!
+      </div>
+
+      <!-- Hearts -->
+      <div class="flex items-center gap-1 text-red-500 font-black text-lg">
+        <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span id="lesson-hearts">5</span>
+      </div>
+    </div>
+
+    <!-- Main Question Scroll Area -->
+    <div class="flex-1 overflow-y-auto px-4 py-4 flex flex-col justify-center max-w-2xl w-full mx-auto">
+      <!-- Question Category & Difficulty Pill -->
+      <div class="flex items-center gap-2 mb-2">
+        <span id="q-category-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700">문법</span>
+        <span id="q-review-badge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700">🔁 오답 복습 문제</span>
+      </div>
+
+      <!-- Question Prompt -->
+      <h2 id="q-prompt" class="text-xl sm:text-2xl font-extrabold text-gray-800 leading-snug mb-4">
+        문제 질문이 여기에 표시됩니다.
+      </h2>
+
+      <!-- Optional Passage / Context Box (e.g., Poem excerpt, Medieval Korean text) -->
+      <div id="q-passage-box" class="hidden mb-5 p-4 rounded-2xl bg-gray-50 border-2 border-gray-200 text-gray-800 text-base sm:text-lg leading-relaxed whitespace-pre-line font-medium">
+      </div>
+
+      <!-- Interactive Answer Area -->
+      <div id="q-interactive-area" class="w-full">
+        <!-- Rendered dynamically per question type -->
+      </div>
+    </div>
+
+    <!-- Bottom Action / Feedback Footer -->
+    <div id="lesson-footer" class="border-t-2 border-gray-200 bg-white px-4 py-4 transition-colors duration-200">
+      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Feedback Content (Hidden before check) -->
+        <div id="feedback-box" class="hidden flex-1 flex items-start gap-3 w-full">
+          <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white font-bold text-xl">
+            ✓
+          </div>
+          <div class="flex-1">
+            <h3 id="feedback-title" class="font-display text-xl">정답입니다!</h3>
+            <p id="feedback-explanation" class="text-sm font-medium mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Check / Continue Button -->
+        <div class="w-full sm:w-auto sm:ml-auto flex items-center justify-end gap-3">
+          <button id="btn-check-answer" disabled class="w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-base tracking-wide uppercase btn-3d btn-green">
+            확인하기
+          </button>
+          <button id="btn-next-question" class="hidden w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-base tracking-wide uppercase btn-3d btn-green">
+            계속하기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LESSON COMPLETE MODAL ==================== -->
+  <div id="complete-modal" class="hidden fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-6 text-center">
+    <div class="max-w-md w-full animate-pop">
+      <div class="w-28 h-28 mx-auto mb-4">
+        <!-- Trophy / Mascot Celebration SVG -->
+        <svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="54" fill="#fff8d6"/>
+          <path d="M40 35 H80 V58 C80 72 71 80 60 80 C49 80 40 72 40 58 Z" fill="#ffc800"/>
+          <path d="M40 42 H28 C28 56 34 62 42 62" fill="none" stroke="#e5b400" stroke-width="6" stroke-linecap="round"/>
+          <path d="M80 42 H92 C92 56 86 62 78 62" fill="none" stroke="#e5b400" stroke-width="6" stroke-linecap="round"/>
+          <rect x="54" y="80" width="12" height="14" fill="#e5b400"/>
+          <rect x="42" y="92" width="36" height="8" rx="4" fill="#58cc02"/>
+          <polygon points="60,44 63,52 72,52 65,57 67,65 60,60 53,65 55,57 48,52 57,52" fill="#ffffff"/>
+        </svg>
+      </div>
+      <h2 class="font-display text-3xl text-[#ffc800] drop-shadow-sm">레슨 완료!</h2>
+      <p id="complete-subtitle" class="text-gray-600 font-bold mt-1">고1 국어 실력이 한 단계 성장했어요!</p>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 gap-4 my-6">
+        <div class="p-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50">
+          <div class="text-xs font-extrabold text-yellow-700 uppercase">획득 경험치</div>
+          <div class="text-2xl font-black text-yellow-500 mt-1">+<span id="complete-xp">20</span> XP</div>
+        </div>
+        <div class="p-4 rounded-2xl border-2 border-green-300 bg-green-50">
+          <div class="text-xs font-extrabold text-green-700 uppercase">정답 정확도</div>
+          <div class="text-2xl font-black text-[#58cc02] mt-1"><span id="complete-accuracy">100</span>%</div>
+        </div>
+      </div>
+
+      <button id="btn-finish-complete" class="w-full py-4 rounded-2xl font-extrabold text-lg btn-3d btn-green">
+        학습 맵으로 돌아가기
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== OUT OF HEARTS / CUSTOM DIALOG MODAL ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+      <div id="modal-emoji" class="text-5xl mb-3">💔</div>
+      <h3 id="modal-title" class="font-display text-2xl text-gray-800">하트를 모두 사용했어요!</h3>
+      <p id="modal-desc" class="text-sm text-gray-600 font-medium mt-2 leading-relaxed">
+        실수는 배움의 과정이에요! 하트를 무료로 충전하고 다시 도전해 볼까요?
+      </p>
+      <div id="modal-actions" class="mt-6 flex flex-col gap-2.5">
+        <!-- Buttons injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /**
+     * Web Audio API Sound Synthesizer (No external audio URLs required)
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, startTimeOffset = 0, volume = 0.15) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + startTimeOffset);
+
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime + startTimeOffset);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTimeOffset + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(this.ctx.currentTime + startTimeOffset);
+          osc.stop(this.ctx.currentTime + startTimeOffset + duration);
+        } catch (e) {
+          // Ignore audio context errors on restricted browsers
+        }
+      }
+
+      click() {
+        this.playTone(520, 'sine', 0.06, 0, 0.08);
+      }
+
+      correct() {
+        // Cheerful ascending major triad chime
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.18);    // C5
+        this.playTone(659.25, 'triangle', 0.14, 0.09, 0.18); // E5
+        this.playTone(783.99, 'triangle', 0.28, 0.18, 0.2);  // G5
+      }
+
+      wrong() {
+        // Low descending buzz
+        this.playTone(220, 'sawtooth', 0.18, 0, 0.12);
+        this.playTone(175, 'sawtooth', 0.28, 0.14, 0.12);
+      }
+
+      complete() {
+        // Victory fanfare
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', i === 3 ? 0.45 : 0.14, i * 0.11, 0.2);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * High School 1st Grade Korean Curriculum Data
+     * Rigorously verified against National Institute of Korean Language (국립국어원)
+     * Hangul Orthography (한글 맞춤법), Standard Language (표준어 규정),
+     * and Standard Pronunciation (표준 발음법).
+     *
+     * 4 Units -> 3 Lessons each (12 Lessons total)
+     */
+    const CURRICULUM = [
+      {
+        id: 'unit-1',
+        unitNumber: 1,
+        title: 'Unit 1. 한글 맞춤법과 기초 표현 (입문)',
+        subtitle: '국립국어원 필수 맞춤법, 띄어쓰기 원리, 시의 기초 표현법',
+        difficulty: '입문 · 쉬움',
+        color: '#58cc02',
+        darkColor: '#46a302',
+        lessons: [
+          {
+            id: 'u1-l1',
+            title: '필수 한글 맞춤법 완전 정복',
+            xp: 15,
+            questions: [
+              {
+                type: 'ox',
+                category: '한글 맞춤법 · 입문',
+                prompt: '다음 문장의 밑줄 친 단어 표기는 한글 맞춤법에 맞을까요?',
+                passage: '“벌써 시간이 이렇게 됐네. 금세 어두워질 테니 어서 집에 가자.”\n(밑줄: 금세)',
+                answer: 'O',
+                explanation: '‘금시에(今時에)’가 줄어든 말이므로 ‘금세’로 적는 것이 올바른 표준어 표기입니다. (‘금새’는 잘못된 표기입니다.)'
+              },
+              {
+                type: 'mcq',
+                category: '한글 맞춤법 · 어휘 구별',
+                prompt: '다음 괄호 안에 들어갈 알맞은 말을 순서대로 고른 것은?\n“이런 상황에서 내가 ( 어떡해 / 어떻게 ) 해야 할지 모르겠어. 감기가 다 ( 낳아서 / 나아서 ) 정말 다행이야.”',
+                options: [
+                  '어떡해 - 낳아서',
+                  '어떻게 - 나아서',
+                  '어떡해 - 나아서',
+                  '어떻게 - 낳아서'
+                ],
+                answer: 1,
+                explanation: '뒤의 용언(‘해야 할지’)을 꾸미는 부사는 ‘어떻게’(‘어떡해’는 ‘어떻게 해’의 준말)이며, 병이 회복되는 것은 ‘낫다(나아서)’입니다.'
+              },
+              {
+                type: 'blocks',
+                category: '한글 맞춤법 · 문장 조합',
+                prompt: '한글 맞춤법과 띄어쓰기에 맞게 올바른 문장을 완성하세요.',
+                bank: ['않았다.', '설거지를', '나는', '안', '했고', '청소도', '오늘', '했다.'],
+                answer: ['오늘', '나는', '설거지를', '안', '했고', '청소도', '않았다.'],
+                explanation: '‘설거지’(‘설겆이’ X)가 표준어이며, 부정 부사 ‘안(아니)’은 용언 앞에 띄어 쓰고, 보조 용언 ‘않다(아니하다)’는 본용언 뒤에 씁니다.'
+              },
+              {
+                type: 'mcq',
+                category: '한글 맞춤법 · 의미 구별',
+                prompt: '다음 중 밑줄 친 단어의 쓰임이 어문 규정에 맞지 않는 문장은?',
+                options: [
+                  '학생으로서 본분을 다해야 한다.',
+                  '대화로써 갈등을 해결하려고 노력했다.',
+                  '선생님께서 손가락으로 칠판을 가르키셨다.',
+                  '어제 밤하늘에 천둥과 우레가 요란하게 쳤다.'
+                ],
+                answer: 2,
+                explanation: '손가락 등으로 방향이나 대상을 지시할 때는 ‘가리키다’를 써야 합니다. ‘가르치다’는 지식이나 기술을 익히게 할 때 씁니다. (‘우레’는 표준어입니다.)'
+              }
+            ]
+          },
+          {
+            id: 'u1-l2',
+            title: '띄어쓰기와 사이시옷 규정',
+            xp: 20,
+            questions: [
+              {
+                type: 'mcq',
+                category: '한글 맞춤법 · 띄어쓰기',
+                prompt: '다음 중 띄어쓰기가 모두 올바른 문장을 고르세요.',
+                options: [
+                  '그가 고향을 떠난지 벌써 삼 년이 지났다.',
+                  '너만큼 열심히 공부하는 사람은 찾기 어렵다.',
+                  '네가 아는대로 모든 사실을 솔직하게 말해라.',
+                  '나는 할수 있는 최선을 다해 시험을 치렀다.'
+                ],
+                answer: 1,
+                explanation: '‘너만큼’의 ‘만큼’은 체언 뒤에 붙는 조사이므로 붙여 씁니다. 반면 시간 경과의 ‘떠난 지’, 의존 명사 ‘아는 대로’, ‘할 수’는 모두 띄어 써야 합니다.'
+              },
+              {
+                type: 'match',
+                category: '한글 맞춤법 · 사이시옷',
+                prompt: '국립국어원 사이시옷 규정에 맞는 올바른 표기끼리 연결하세요.',
+                pairs: [
+                  { left: '고유어 + 고유어 (뒷부분)', right: '뒷일 · 나뭇잎' },
+                  { left: '고유어 + 한자어 (전세)', right: '전셋집 · 촛불' },
+                  { left: '한자어 + 한자어 (예외 6개)', right: '곳간 · 셋방 · 횟수' },
+                  { left: '사이시옷을 적지 않는 한자어', right: '초점 · 개수 · 대가' }
+                ],
+                explanation: '한자어와 한자어의 결합에서는 ‘곳간, 셋방, 숫자, 찻간, 툇간, 횟수’ 단 6개 단어에만 사이시옷을 받쳐 적습니다.'
+              },
+              {
+                type: 'ox',
+                category: '한글 맞춤법 · 부사화 접미사',
+                prompt: '‘깨끗이’와 ‘일찍이’는 어근의 끝받침이 각각 ‘ㅅ’과 ‘ㄱ’이므로 둘 다 부사화 접미사 ‘-이’를 붙여 적는다.',
+                answer: 'O',
+                explanation: '한글 맞춤법 제51항에 따라 ‘ㅅ’ 받침 뒤(깨끗이, 버젓이)와 ‘ㄱ’ 받침 뒤(일찍이, 큼직이)에는 부사화 접미사 ‘-이’를 적습니다.'
+              },
+              {
+                type: 'blocks',
+                category: '한글 맞춤법 · 선택과 회상',
+                prompt: '‘-던지’(회상)와 ‘-든지’(선택)를 구별하여 자연스러운 문장을 완성하세요.',
+                bank: ['사과든지', '먹든지', '얼마나', '배든지', '맛있던지', '마음대로', '골라라.'],
+                answer: ['얼마나', '맛있던지', '사과든지', '배든지', '마음대로', '골라라.'],
+                explanation: '과거에 경험한 사실을 회상할 때는 ‘-던지(맛있던지)’, 어느 것이든 선택해도 상관이 없을 때는 ‘-든지(사과든지 배든지)’를 씁니다.'
+              }
+            ]
+          },
+          {
+            id: 'u1-l3',
+            title: '현대시의 표현법과 단어의 짜임',
+            xp: 20,
+            questions: [
+              {
+                type: 'match',
+                category: '문학 · 표현법',
+                prompt: '시의 표현법(수사법)과 그 설명을 알맞게 연결하세요.',
+                pairs: [
+                  { left: '직유법', right: '‘~처럼, ~같이’ 등으로 직접 빗댐' },
+                  { left: '은유법', right: '‘A는 B이다’ 형태로 원관념과 보조관념을 동일시함' },
+                  { left: '의인법', right: '사람이 아닌 대상을 사람처럼 표현함' },
+                  { left: '역설법', right: '겉으로는 모순되지만 그 속에 깊은 진리를 담음' }
+                ],
+                explanation: '비유법(직유·은유·의인)과 강조법(역설·반어 등)은 현대시 감상의 가장 기본이 되는 표현 기법입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '현대시 · 표현법',
+                prompt: '다음 시구에 사용된 주된 표현법으로 가장 적절한 것은?',
+                passage: '“돌담에 속삭이는 햇발같이 / 풀 아래 웃음짓는 샘물같이”\n- 김영랑, 〈돌담에 속삭이는 햇발〉',
+                options: [
+                  '의인법과 직유법',
+                  '반어법과 설의법',
+                  '도치법과 과장법',
+                  '대조법과 풍자법'
+                ],
+                answer: 0,
+                explanation: '햇발이 ‘속삭인다’, 샘물이 ‘웃음짓는다’에서 의인법이 쓰였고, ‘~같이’를 통해 직유법이 사용되었습니다.'
+              },
+              {
+                type: 'mcq',
+                category: '문법 · 단어의 짜임',
+                prompt: '다음 중 ‘접사 + 어근’으로 이루어진 파생어는 무엇인가요?',
+                options: [
+                  '밤낮 (밤 + 낮)',
+                  '풋사과 (풋- + 사과)',
+                  '손발 (손 + 발)',
+                  '돌다리 (돌 + 다리)'
+                ],
+                answer: 1,
+                explanation: '‘풋사과’는 ‘덜 익은’이라는 뜻을 더하는 접두사 ‘풋-’과 어근 ‘사과’가 결합한 파생어입니다. 나머지는 어근끼리 결합한 합성어입니다.'
+              },
+              {
+                type: 'blocks',
+                category: '현대시 · 개념 정리',
+                prompt: '현대시에서 ‘반어법’의 개념을 바르게 조합하세요.',
+                bank: ['표현하는', '반대로', '속마음과', '수사법이다.', '실제', '말을'],
+                answer: ['실제', '속마음과', '반대로', '말을', '표현하는', '수사법이다.'],
+                explanation: '반어법은 실제 의도와 정반대로 진술하여 의미를 강조하는 표현법입니다. (예: 김소월 〈진달래꽃〉의 “죽어도 아니 눈물 흘리우리다”)'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-2',
+        unitNumber: 2,
+        title: 'Unit 2. 음운 변동과 갈래의 이해 (초급)',
+        subtitle: '표준 발음법과 음운 교체, 소설의 시점, 고전 시조 입문',
+        difficulty: '초급 · 보통',
+        color: '#1cb0f6',
+        darkColor: '#1899d6',
+        lessons: [
+          {
+            id: 'u2-l1',
+            title: '음운 변동의 기초 (교체와 표준 발음)',
+            xp: 20,
+            questions: [
+              {
+                type: 'match',
+                category: '문법 · 음운 변동',
+                prompt: '음운 변동 현상과 표준 발음 예시를 알맞게 연결하세요.',
+                pairs: [
+                  { left: '비음화', right: '국물 → [궁물]' },
+                  { left: '유음화', right: '신라 → [실라]' },
+                  { left: '구개음화', right: '굳이 → [구지]' },
+                  { left: '된소리되기', right: '학교 → [학꾜]' }
+                ],
+                explanation: '비음화, 유음화, 구개음화, 된소리되기는 모두 한 음운이 다른 음운으로 바뀌는 ‘교체’ 현상입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '문법 · 표준 발음법',
+                prompt: '다음 단어의 표준 발음 표기가 잘못된 것은 무엇인가요?',
+                options: [
+                  '같이 → [가치]',
+                  '밥물 → [밤물]',
+                  '늙지 → [늘찌]',
+                  '넓죽하다 → [넙쭈카다]'
+                ],
+                answer: 2,
+                explanation: '‘늙지’는 겹받침 ‘ㄺ’이 자음 ‘ㅈ’ 앞에서 [ㄱ]으로 발음된 뒤 된소리되기가 일어나 [늑찌]로 발음하는 것이 표준 발음입니다.'
+              },
+              {
+                type: 'ox',
+                category: '문법 · 구개음화',
+                prompt: '‘밭이랑’이 [반니랑]으로 발음되는 이유는 뒤의 ‘이랑’이 실질 형태소여서 구개음화가 일어나지 않고 ‘ㄴ’ 첨가와 비음화가 일어났기 때문이다.',
+                answer: 'O',
+                explanation: '구개음화는 ‘ㄷ, ㅌ’이 모음 ‘ㅣ’나 반모음 ‘ㅣ̌’로 시작하는 형식 형태소와 만날 때만 일어납니다. ‘이랑(논밭의 두둑)’은 실질 형태소이므로 구개음화가 일어나지 않습니다.'
+              },
+              {
+                type: 'blocks',
+                category: '문법 · 유음화 원리',
+                prompt: '유음화 현상의 원리를 문장으로 완성하세요.',
+                bank: ['바뀌는', '‘ㄴ’이', '유음 ‘ㄹ’을', '‘ㄹ’로', '현상이다.', '만나'],
+                answer: ['‘ㄴ’이', '유음 ‘ㄹ’을', '만나', '‘ㄹ’로', '바뀌는', '현상이다.'],
+                explanation: '유음화는 ‘ㄴ’이 앞이나 뒤에 오는 ‘ㄹ’의 영향을 받아 유음 [ㄹ]로 발음되는 동화 현상입니다. (예: 칼날[칼랄], 대관령[대괄령])'
+              }
+            ]
+          },
+          {
+            id: 'u2-l2',
+            title: '소설의 시점과 서술상 특징',
+            xp: 25,
+            questions: [
+              {
+                type: 'match',
+                category: '문학 · 소설',
+                prompt: '소설의 4가지 시점과 특징을 정확히 연결하세요.',
+                pairs: [
+                  { left: '1인칭 주인공 시점', right: '주인공 ‘나’가 자신의 이야기를 서술함' },
+                  { left: '1인칭 관찰자 시점', right: '부수적 인물 ‘나’가 주인공을 관찰함' },
+                  { left: '작가 관찰자 시점', right: '외부 서술자가 객관적 사실만 묘사함' },
+                  { left: '전지적 작가 시점', right: '서술자가 인물의 내면 심리까지 모두 서술함' }
+                ],
+                explanation: '서술자가 작품 안에 등장하면 1인칭(‘나’ 서술), 작품 밖에 위치하면 3인칭 시점입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '문학 · 소설 시점',
+                prompt: '다음 소설 지문의 시점으로 가장 적절한 것은?',
+                passage: '“사랑손님과 어머니는 마주 앉아 아무 말도 하지 않았다. 나는 그저 어머니의 얼굴만 빤히 쳐다보았다. 어머니의 볼이 발그레해지는 것을 나는 똑똑히 보았다.”\n- 주요섭, 〈사랑손님과 어머니〉',
+                options: [
+                  '1인칭 주인공 시점',
+                  '1인칭 관찰자 시점',
+                  '3인칭 관찰자 시점',
+                  '전지적 작가 시점'
+                ],
+                answer: 1,
+                explanation: '〈사랑손님과 어머니〉는 어린 딸 ‘옥희(나)’가 어머니와 사랑손님의 관계를 관찰하여 전달하는 1인칭 관찰자 시점의 작품입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '문학 · 서술 기법',
+                prompt: '소설에서 인물의 성격이나 사건을 서술자가 직접 요약하여 설명해 주는 제시 방법은?',
+                options: [
+                  '말하기 (직접 제시 · 요약적 제시)',
+                  '보여주기 (간접 제시 · 극적 제시)',
+                  '의식의 흐름 기법',
+                  '액자식 구성'
+                ],
+                answer: 0,
+                explanation: '‘말하기(telling)’는 서술자가 인물의 심리와 성격을 직접 알려 주는 방식이며, ‘보여주기(showing)’는 대화와 행동을 통해 독자가 추측하게 하는 방식입니다.'
+              },
+              {
+                type: 'ox',
+                category: '문학 · 소설 구성',
+                prompt: '소설의 3요소는 ‘주제, 구성, 문체’이며, 소설 구성의 3요소는 ‘인물, 사건, 배경’이다.',
+                answer: 'O',
+                explanation: '소설의 3요소는 ‘주제, 구성, 문체’이고, 구성의 3요소는 ‘인물, 사건, 배경’입니다.'
+              }
+            ]
+          },
+          {
+            id: 'u2-l3',
+            title: '고전 시조의 형식과 주제',
+            xp: 25,
+            questions: [
+              {
+                type: 'mcq',
+                category: '고전 시가 · 시조',
+                prompt: '평시조의 기본 형식에 대한 설명으로 적절하지 않은 것은?',
+                options: [
+                  '초장·중장·종장의 3장 구조를 가진다.',
+                  '각 장은 4음보의 율격을 기본으로 한다.',
+                  '종장의 첫 음보는 반드시 3음절로 고정된다.',
+                  '종장의 둘째 음보는 3음절 이하로 짧게 쓴다.'
+                ],
+                answer: 3,
+                explanation: '평시조 종장의 첫 음보는 3음절로 고정되며, 둘째 음보는 5음절 이상으로 길게 뻗어 나가는 것이 특징입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '고전 시가 · 시조 감상',
+                prompt: '다음 시조에 나타난 화자의 태도로 가장 적절한 것은?',
+                passage: '“청산리 벽계수야 수이 감을 자랑 마라\n일도창해하면 다시 오기 어려워라\n명월이 만공산하니 쉬어 간들 어떠리” - 황진이',
+                options: [
+                  '자연 속에서 유유자적하며 삶을 관조하고 있다.',
+                  '인생의 덧없음을 한탄하며 슬픔에 잠겨 있다.',
+                  '상대방에게 머물다 가기를 재치 있게 권유하고 있다.',
+                  '임금에 대한 변함없는 충성심을 맹세하고 있다.'
+                ],
+                answer: 2,
+                explanation: '중의법(‘벽계수’=푸른 시냇물/인물, ‘명월’=밝은 달/화자 자신)을 활용해 상대에게 함께 머물기를 권유하는 시조입니다.'
+              },
+              {
+                type: 'blocks',
+                category: '고전 시가 · 시조 해석',
+                prompt: '정몽주 〈단심가〉의 현대어 풀이를 완성하세요.\n“이 몸이 죽고 죽어 일백 번 고쳐 죽어”',
+                bank: ['백 번', '이 몸이', '다시', '죽고', '죽더라도', '또 죽어'],
+                answer: ['이 몸이', '죽고', '또 죽어', '백 번', '다시', '죽더라도'],
+                explanation: '점층적 반복을 통해 임금(고려 왕조)에 대한 일편단심(충절)을 강조하는 구절입니다.'
+              },
+              {
+                type: 'match',
+                category: '고전 시가 · 핵심 시어',
+                prompt: '고전 시가에 자주 등장하는 소재와 그 관습적 상징 의미를 연결하세요.',
+                pairs: [
+                  { left: '송죽(소나무·대나무)', right: '지조와 절개' },
+                  { left: '강호(강과 호수)', right: '자연 친화 · 은거 공간' },
+                  { left: '속세(홍진)', right: '세속적 욕망과 갈등의 공간' },
+                  { left: '두견새(접동새)', right: '한(恨)과 슬픔의 정서' }
+                ],
+                explanation: '고전 시가의 관습적 상징어를 익혀 두면 처음 보는 작품도 훨씬 쉽게 해석할 수 있습니다.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-3',
+        unitNumber: 3,
+        title: 'Unit 3. 중세 국어와 복합 음운 (중급)',
+        subtitle: '〈세종어제훈민정음〉 해독, 탈락·축약·첨가, 〈관동별곡〉 감상',
+        difficulty: '중급 · 어려움',
+        color: '#ce82ff',
+        darkColor: '#a568cc',
+        lessons: [
+          {
+            id: 'u3-l1',
+            title: '음운 변동의 심화 (탈락·축약·첨가)',
+            xp: 25,
+            questions: [
+              {
+                type: 'mcq',
+                category: '문법 · 음운 변동',
+                prompt: '다음 단어 중 ‘자음군 단순화(탈락)’가 일어나는 것은 무엇인가요?',
+                options: [
+                  '값 [갑]',
+                  '놓고 [노코]',
+                  '솜이불 [솜니불]',
+                  '신라 [실라]'
+                ],
+                answer: 0,
+                explanation: '‘값[갑]’은 겹받침 ‘ㅄ’ 중 ‘ㅅ’이 탈락하는 자음군 단순화입니다. ‘놓고[노코]’는 거센소리되기(축약), ‘솜이불[솜니불]’은 ‘ㄴ’ 첨가입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '문법 · 복합 음운 변동',
+                prompt: '‘꽃잎’의 표준 발음 [꼰닙]이 형성되는 음운 변동의 순서로 옳은 것은?',
+                options: [
+                  '음절의 끝소리 규칙 → ‘ㄴ’ 첨가 → 비음화',
+                  '‘ㄴ’ 첨가 → 구개음화 → 유음화',
+                  '거센소리되기 → 음절의 끝소리 규칙 → 비음화',
+                  '비음화 → ‘ㄴ’ 첨가 → 된소리되기'
+                ],
+                answer: 0,
+                explanation: '꽃잎 → 꼳잎(음절의 끝소리 규칙) → 꼳닊(‘ㄴ’ 첨가) → [꼰닙](비음화)의 세 단계를 거칩니다.'
+              },
+              {
+                type: 'match',
+                category: '문법 · 음운 유형',
+                prompt: '단어와 그 단어에서 일어나는 핵심 음운 변동을 연결하세요.',
+                pairs: [
+                  { left: '축하 → [추카]', right: '자음 축약 (거센소리되기)' },
+                  { left: '써 (쓰- + -어)', right: '모음 탈락 (‘ㅡ’ 탈락)' },
+                  { left: '맨입 → [맨닙]', right: '음운 첨가 (‘ㄴ’ 첨가)' },
+                  { left: '부엌 → [부억]', right: '음운 교체 (음절의 끝소리)' }
+                ],
+                explanation: '음운의 개수가 줄어들면 탈락·축약, 늘어나면 첨가, 그대로이면 교체 현상입니다.'
+              },
+              {
+                type: 'ox',
+                category: '문법 · 음운 개수',
+                prompt: '‘좋아[조아]’에서는 ‘ㅎ’ 탈락이 일어나므로 발음할 때 음운의 개수가 1개 줄어든다.',
+                answer: 'O',
+                explanation: '모음으로 시작하는 형식 형태소 앞에서 어간 끝소리 ‘ㅎ’이 탈락하여 음운 개수가 1개 줄어듭니다.'
+              }
+            ]
+          },
+          {
+            id: 'u3-l2',
+            title: '〈세종어제훈민정음〉 완전 정복',
+            xp: 30,
+            questions: [
+              {
+                type: 'mcq',
+                category: '중세 국어 · 어휘',
+                prompt: '중세 국어 ‘나랏말ᄊᆞ미 듕귁에 달아’에서 밑줄 친 부분의 현대어 뜻으로 옳은 것은?',
+                passage: '“나랏말ᄊᆞ미 듕귁에 달아 문자와로 서르 ᄉᆞᄆᆞᆺ디 아니ᄒᆞᆯᄊᆡ”',
+                options: [
+                  '중국과 달라 / 서로 통하지 아니하므로',
+                  '중국에 달하여 / 서로 사랑하지 아니하므로',
+                  '중국에서 와서 / 서로 맞서지 아니하므로',
+                  '중국보다 넓어 / 서로 알지 못하므로'
+                ],
+                answer: 0,
+                explanation: '‘듕귁에’의 ‘에’는 비교 부사격 조사(‘~와/과’)이며, ‘ᄉᆞᄆᆞᆺ디’는 ‘통하다(통하지)’라는 뜻입니다.'
+              },
+              {
+                type: 'match',
+                category: '중세 국어 · 표기법',
+                prompt: '중세 국어의 특징적 용어와 그 예시를 연결하세요.',
+                pairs: [
+                  { left: '이어적기 (연철)', right: '말ᄊᆞᆷ + 이 → 말ᄊᆞ미' },
+                  { left: '동국정운식 한자음', right: '듕귁, 便뼌安ᅙᅡᆫ' },
+                  { left: '어두자음군', right: 'ᄠᅳᆮ (뜻), ᄡᅳ다 (쓰다)' },
+                  { left: '의미의 축소', right: '어린 (어리석은 → 나이가 적은)' }
+                ],
+                explanation: '중세 국어는 소리 나는 대로 적는 이어적기를 사용했고, 훈민정음 창제 정신에는 자주·애민·창제·실용 정신이 담겨 있습니다.'
+              },
+              {
+                type: 'blocks',
+                category: '중세 국어 · 현대어 풀이',
+                prompt: '‘이런 젼ᄎᆞ로 어린 ᄇᆡᆨ셩이 니르고져 호ᇙ 배 이셔도’의 현대어 풀이를 완성하세요.',
+                bank: ['이르고자', '어리석은', '있어도', '백성이', '까닭으로', '이런', '할 바가'],
+                answer: ['이런', '까닭으로', '어리석은', '백성이', '이르고자', '할 바가', '있어도'],
+                explanation: '‘젼ᄎᆞ’는 까닭·이유, ‘어린’은 어리석은, ‘니르고져’는 말하고자(두음 법칙 미적용)라는 뜻입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '중세 국어 · 창제 정신',
+                prompt: '‘내 이를 위ᄒᆞ야 어엿비 너겨 새로 스믈여듧 자ᄅᆞᆯ ᄆᆡᆼᄀᆞ노니’에 드러난 세종의 창제 정신은?',
+                options: [
+                  '애민(愛民) 정신 - 백성을 가엾게 여기는 마음',
+                  '자주(自主) 정신 - 중국과 다른 우리말의 독자성',
+                  '실용(實用) 정신 - 누구나 쉽게 익혀 쓰게 함',
+                  '사대(事大) 정신 - 중국 문자를 본받으려는 태도'
+                ],
+                answer: 0,
+                explanation: '중세 국어 ‘어엿비’는 ‘가엾게, 불쌍하게’라는 뜻(의미의 이동)으로, 백성을 사랑하는 애민 정신이 잘 드러납니다.'
+              }
+            ]
+          },
+          {
+            id: 'u3-l3',
+            title: '고전 가사 〈관동별곡〉과 문학 감상',
+            xp: 30,
+            questions: [
+              {
+                type: 'mcq',
+                category: '고전 시가 · 가사',
+                prompt: '정철의 〈관동별곡〉에 대한 설명으로 가장 적절한 것은?',
+                options: [
+                  '강원도 관찰사로 부임하여 금강산과 관동 팔경을 유람하며 쓴 기행 가사이다.',
+                  '임진왜란의 참상을 사실적으로 고발한 전쟁 가사이다.',
+                  '유배지에서 임금에 대한 원망을 직설적으로 드러낸 유배 가사이다.',
+                  '평민 여성이 시집살이의 고달픔을 노래한 내방 가사이다.'
+                ],
+                answer: 0,
+                explanation: '〈관동별곡〉은 조선 시대 가사 문학의 백미로, 자연미에 대한 감탄과 연군지정, 애민 정신이 어우러진 기행 가사입니다.'
+              },
+              {
+                type: 'mcq',
+                category: '고전 시가 · 심리 갈등',
+                prompt: '〈관동별곡〉의 결사 부분에서 화자가 겪는 내적 갈등의 두 축으로 옳은 것은?',
+                passage: '“왕정이 유한하고 풍경이 못 슬믜니 / 유회도 하도 할샤 객수도 둘 듸 업다”',
+                options: [
+                  '공적 책무(선정·애민)와 개인적 욕망(자연 속 풍류)',
+                  '과거에 대한 후회와 미래에 대한 불안감',
+                  '가족에 대한 그리움과 벗과의 우정',
+                  '부귀영화에 대한 집착과 가난에 대한 두려움'
+                ],
+                answer: 0,
+                explanation: '관찰사로서 백성을 돌보아야 하는 공적 책무와 자연을 더 즐기고 싶은 개인적 욕망 사이에서 갈등하다가 꿈을 통해 해소합니다.'
+              },
+              {
+                type: 'ox',
+                category: '고전 시가 · 갈래 특징',
+                prompt: '가사(歌辭)는 3·4조 또는 4·4조의 4음보 연속체 율격을 지니며, 정격 가사의 마지막 행은 시조의 종장과 유사한 율격을 보인다.',
+                answer: 'O',
+                explanation: '정격 가사는 마지막 행의 첫 음보가 3음절로 시작하는 등 시조 종장의 형식을 취합니다.'
+              },
+              {
+                type: 'blocks',
+                category: '문학 · 감상 관점',
+                prompt: '작품 자체의 내재적 요소(표현법, 구조, 운율)만을 중심으로 감상하는 비평 관점을 조합하세요.',
+                bank: ['비평이다.', '관점의', '절대론적', '내재적', '중심으로 보는', '작품 자체만을'],
+                answer: ['작품 자체만을', '중심으로 보는', '절대론적', '관점의', '내재적', '비평이다.'],
+                explanation: '문학 비평에는 내재적 관점(절대론적)과 외재적 관점(표현론적·반영론적·효용론적)이 있습니다.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-4',
+        unitNumber: 4,
+        title: 'Unit 4. 수능형 심화 추론 마스터 (심화)',
+        subtitle: '고난도 문법 요소, 중세 문법 분석, 독서 논증·담화 추론',
+        difficulty: '심화 · 매우 어려움',
+        color: '#ffc800',
+        darkColor: '#e5b400',
+        lessons: [
+          {
+            id: 'u4-l1',
+            title: '문법 요소 (높임·피동·사동·시간)',
+            xp: 35,
+            questions: [
+              {
+                type: 'mcq',
+                category: '문법 · 높임 표현',
+                prompt: '다음 문장의 높임 표현이 어법에 가장 알맞은 것은?',
+                options: [
+                  '할아버지께서는 아직 진지가 안 계십니다.',
+                  '어머니께서는 오늘 모임에 안 가셨습니다.',
+                  '손님, 주문하신 커피 나오셨습니다.',
+                  '선생님께서 철수에게 나 좀 보자고 말씀하셨다.'
+                ],
+                answer: 1,
+                explanation: '1번은 간접 높임이므로 ‘없으십니다’, 3번은 사물 높임 오류(‘나왔습니다’), 4번은 말하는 이(‘나’)를 스스로 높인 오류입니다. 2번은 주체 높임 선어말 어미 ‘-시-’와 조사 ‘께서’가 바르게 쓰였습니다.'
+              },
+              {
+                type: 'mcq',
+                category: '문법 · 피동과 사동',
+                prompt: '다음 중 ‘사동 표현’이 쓰인 문장을 고르세요.',
+                options: [
+                  '날씨가 풀리면서 강물이 녹았다.',
+                  '엄마가 아기에게 따뜻한 우유를 먹였다.',
+                  '사냥꾼에게 쫓기던 토끼가 굴로 숨었다.',
+                  '바람에 문이 저절로 닫혔다.'
+                ],
+                answer: 1,
+                explanation: '‘먹였다(먹- + -이- + -었- + -다)’는 주체(엄마)가 다른 대상(아기)에게 동작을 하도록 시키는 사동 표현입니다. 나머지는 모두 피동 표현입니다.'
+              },
+              {
+                type: 'match',
+                category: '문법 · 시제와 동작상',
+                prompt: '예문과 그에 쓰인 문법 요소를 알맞게 연결하세요.',
+                pairs: [
+                  { left: '아이가 밥을 먹는다.', right: '현재 시제 선어말 어미 ‘-는-’' },
+                  { left: '어제 비가 많이 왔다.', right: '과거 시제 선어말 어미 ‘-았-’' },
+                  { left: '내일은 꼭 일찍 오겠다.', right: '미래 시제 및 의지 ‘-겠-’' },
+                  { left: '의자에 그림이 걸려 있다.', right: '완료상 (‘-어 있다’)' }
+                ],
+                explanation: '시제(과거·현재·미래)와 동작상(진행상 ‘-고 있다’, 완료상 ‘-어 있다’)을 정확히 구별해야 합니다.'
+              },
+              {
+                type: 'ox',
+                category: '문법 · 이중 피동',
+                prompt: '“이 문제는 쉽게 풀려진다.”는 피동 접미사 ‘-리-’와 ‘-어지다’가 겹친 불필요한 이중 피동 표현이다.',
+                answer: 'O',
+                explanation: '‘풀리다’만으로도 피동의 의미가 충분하므로 ‘풀린다’로 고쳐 쓰는 것이 자연스럽습니다.'
+              }
+            ]
+          },
+          {
+            id: 'u4-l2',
+            title: '고난도 중세 국어 문법 분석',
+            xp: 35,
+            questions: [
+              {
+                type: 'mcq',
+                category: '중세 국어 · 주격 조사',
+                prompt: '중세 국어에서 주격 조사 ‘이/ㅣ/∅(영형태)’가 결합한 형태로 옳지 않은 것은?',
+                options: [
+                  '말ᄊᆞᆷ + 이 → 말ᄊᆞ미 (자음 뒤)',
+                  '불휘 + ∅ → 불휘 (‘ㅣ’ 모음 뒤, 영형태)',
+                  '부텨 + ㅣ → 부톄 (‘ㅣ’ 이외 모음 뒤)',
+                  '공ᄌᆞ + 이 → 공ᄌᆞ이 (‘ㅣ’ 이외 모음 뒤)'
+                ],
+                answer: 3,
+                explanation: '중세 국어에서 ‘ㅣ’ 이외의 모음 뒤에는 주격 조사 ‘ㅣ’가 결합하므로 ‘공ᄌᆞ + ㅣ → 공ᄌᆡ’로 표기했습니다.'
+              },
+              {
+                type: 'mcq',
+                category: '중세 국어 · 관형격 조사',
+                prompt: '중세 국어 ‘나랏말ᄊᆞ미’에 쓰인 관형격 조사 ‘ㅅ’이 사용된 조건으로 옳은 것은?',
+                options: [
+                  '앞 체언이 무정 명사(나라)이거나 높임의 유정 명사일 때',
+                  '앞 체언이 평칭의 유정 명사(사람·동물)이고 양성 모음일 때',
+                  '앞 체언이 음성 모음으로 끝나는 1인칭 대명사일 때',
+                  '뒤에 오는 체언이 반드시 모음으로 시작할 때'
+                ],
+                answer: 0,
+                explanation: '중세 국어 관형격 조사는 평칭 유정 명사 뒤에는 ‘ᄋᆡ/의’, 무정 명사나 높임의 유정 명사 뒤에는 ‘ㅅ’을 썼습니다.'
+              },
+              {
+                type: 'blocks',
+                category: '중세 국어 · 모음 조화',
+                prompt: '중세 국어 ‘모음 조화’의 핵심 원리를 문장으로 조합하세요.',
+                bank: ['음성 모음끼리', '어울리는', '양성 모음은', '음성 모음은', '양성 모음끼리', '현상이다.'],
+                answer: ['양성 모음은', '양성 모음끼리', '음성 모음은', '음성 모음끼리', '어울리는', '현상이다.'],
+                explanation: '중세 국어에서는 양성 모음(ㆍ, ㅗ, ㅏ)과 음성 모음(ㅡ, ㅜ, ㅓ)의 모음 조화가 현대 국어보다 훨씬 엄격하게 지켜졌습니다.'
+              },
+              {
+                type: 'ox',
+                category: '중세 국어 · 객체 높임',
+                prompt: '중세 국어에서는 객체(목적어나 부사어)를 높이기 위해 선어말 어미 ‘-ᄉᆞᆸ-/-ᄌᆞᆸ-/-ᅀᆞᆸ-’을 사용하였다.',
+                answer: 'O',
+                explanation: '현대 국어는 객체 높임을 특수 어휘(드리다, 모시다 등)와 조사 ‘께’로만 실현하지만, 중세 국어는 객체 높임 선어말 어미가 발달해 있었습니다.'
+              }
+            ]
+          },
+          {
+            id: 'u4-l3',
+            title: '독서 논증 추론 & 화법과 작문',
+            xp: 40,
+            questions: [
+              {
+                type: 'match',
+                category: '독서 · 논증 방식',
+                prompt: '논증 방식(추론)과 그 핵심 특징을 정확하게 연결하세요.',
+                pairs: [
+                  { left: '연역 논증', right: '일반적 원리에서 구체적 결론을 도출함' },
+                  { left: '귀납 논증', right: '구체적 사례들을 모아 일반화를 도출함' },
+                  { left: '유비 논증', right: '두 대상의 유사성을 바탕으로 추론함' },
+                  { left: '삼단 논법', right: '대전제 · 소전제 · 결론의 연역 구조' }
+                ],
+                explanation: '연역은 전제가 참이면 결론이 필연적으로 참이며, 귀납과 유비는 개연적 지식을 확장하는 데 유용합니다.'
+              },
+              {
+                type: 'mcq',
+                category: '화법 · 담화 표지',
+                prompt: '발표나 토의에서 “지금까지 ~을 살펴보았습니다. 다음으로는 ~을 알아보겠습니다.”와 같은 담화 표지의 기능은?',
+                options: [
+                  '앞선 내용을 요약하고 화제의 전환을 안내하여 청자의 이해를 돕는다.',
+                  '상대방의 주장에 감정적으로 반박하며 대화를 종료한다.',
+                  '자신의 주장의 근거가 부족함을 간접적으로 인정한다.',
+                  '청자의 질문을 차단하여 일방적인 소통을 유지한다.'
+                ],
+                answer: 0,
+                explanation: '담화 표지는 이야기의 흐름, 화제 전환, 요약·강조 등을 명시적으로 드러내어 청자가 담화 구조를 쉽게 파악하게 합니다.'
+              },
+              {
+                type: 'mcq',
+                category: '작문 · 고쳐쓰기',
+                prompt: '다음 문장을 문맥과 호응에 맞게 고쳐 쓸 때 가장 적절한 방안은?\n“내가 가장 강조하고 싶은 점은 꾸준한 독서 습관이 중요하다.”',
+                options: [
+                  '주어(‘점은’)와 서술어(‘중요하다’)의 호응을 맞추어 ‘~중요하다는 것이다.’로 고친다.',
+                  '‘내가’를 삭제하여 피동 문장으로 바꾼다.',
+                  '‘꾸준한’을 ‘갑작스러운’으로 바꾸어 의미를 강조한다.',
+                  '문장 성분의 호응이 완벽하므로 고칠 필요가 없다.'
+                ],
+                answer: 0,
+                explanation: '주어 ‘강조하고 싶은 점은’에 호응하는 서술어는 ‘~것이다’가 되어야 문법적으로 올바른 문장이 됩니다.'
+              },
+              {
+                type: 'blocks',
+                category: '독서 · 비판적 읽기',
+                prompt: '비판적 읽기의 태도를 설명하는 핵심 문장을 완성하세요.',
+                bank: ['타당성과', '글쓴이의', '관점을', '신뢰성을', '판단하며', '주장과', '읽는다.'],
+                answer: ['글쓴이의', '주장과', '관점을', '타당성과', '신뢰성을', '판단하며', '읽는다.'],
+                explanation: '비판적 읽기는 글의 내용을 무조건 수용하지 않고, 근거의 적절성과 관점의 공정성을 따져 보며 읽는 독서 방법입니다.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * Application State Management (with localStorage persistence)
+     */
+    const STORAGE_KEY = 'k_lingo_g1_state_v2';
+
+    const defaultState = {
+      xp: 0,
+      streak: 1,
+      lastStudyDate: new Date().toDateString(),
+      hearts: 5,
+      completedLessons: [], // Array of lesson IDs e.g., ['u1-l1']
+      soundEnabled: true
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        // Check daily streak continuity
+        const today = new Date().toDateString();
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (parsed.lastStudyDate && parsed.lastStudyDate !== today && parsed.lastStudyDate !== yesterday) {
+          parsed.streak = 1;
+        }
+        return { ...defaultState, ...parsed };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    /**
+     * Active Lesson Session State
+     */
+    let session = {
+      lesson: null,
+      queue: [],          // Array of question objects (with isReview flag)
+      totalInitial: 0,
+      completedCount: 0,
+      correctFirstTry: 0,
+      combo: 0,
+      currentQuestion: null,
+      answered: false,
+      // Per-question user input state
+      selectedOption: null,
+      selectedBlocks: [],
+      matchLeftSelected: null,
+      matchedPairsCount: 0,
+      matchShuffledLeft: [],
+      matchShuffledRight: []
+    };
+
+    /**
+     * DOM Elements Cache
+     */
+    const els = {
+      homeView: document.getElementById('home-view'),
+      lessonView: document.getElementById('lesson-view'),
+      completeModal: document.getElementById('complete-modal'),
+      customModal: document.getElementById('custom-modal'),
+      guideModal: document.getElementById('guide-modal'),
+
+      btnOpenGuide: document.getElementById('btn-open-guide'),
+      btnCloseGuide: document.getElementById('btn-close-guide'),
+      btnConfirmGuide: document.getElementById('btn-confirm-guide'),
+
+      statStreak: document.getElementById('stat-streak'),
+      statXp: document.getElementById('stat-xp'),
+      statHearts: document.getElementById('stat-hearts'),
+      overallProgressText: document.getElementById('overall-progress-text'),
+      overallProgressBar: document.getElementById('overall-progress-bar'),
+      mascotGreeting: document.getElementById('mascot-greeting'),
+      unitsContainer: document.getElementById('units-container'),
+
+      btnSoundToggle: document.getElementById('btn-sound-toggle'),
+      iconSoundOn: document.getElementById('icon-sound-on'),
+      iconSoundOff: document.getElementById('icon-sound-off'),
+      btnRefillHearts: document.getElementById('btn-refill-hearts'),
+      btnResetProgress: document.getElementById('btn-reset-progress'),
+
+      btnQuitLesson: document.getElementById('btn-quit-lesson'),
+      lessonProgressBar: document.getElementById('lesson-progress-bar'),
+      lessonComboBadge: document.getElementById('lesson-combo-badge'),
+      lessonComboCount: document.getElementById('lesson-combo-count'),
+      lessonHearts: document.getElementById('lesson-hearts'),
+
+      qCategoryBadge: document.getElementById('q-category-badge'),
+      qReviewBadge: document.getElementById('q-review-badge'),
+      qPrompt: document.getElementById('q-prompt'),
+      qPassageBox: document.getElementById('q-passage-box'),
+      qInteractiveArea: document.getElementById('q-interactive-area'),
+
+      lessonFooter: document.getElementById('lesson-footer'),
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackExplanation: document.getElementById('feedback-explanation'),
+      btnCheckAnswer: document.getElementById('btn-check-answer'),
+      btnNextQuestion: document.getElementById('btn-next-question'),
+
+      completeSubtitle: document.getElementById('complete-subtitle'),
+      completeXp: document.getElementById('complete-xp'),
+      completeAccuracy: document.getElementById('complete-accuracy'),
+      btnFinishComplete: document.getElementById('btn-finish-complete'),
+
+      modalEmoji: document.getElementById('modal-emoji'),
+      modalTitle: document.getElementById('modal-title'),
+      modalDesc: document.getElementById('modal-desc'),
+      modalActions: document.getElementById('modal-actions')
+    };
+
+    /**
+     * Utility: Shuffle Array (Fisher-Yates)
+     */
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Custom Modal Helper (Replaces native alert/confirm)
+     */
+    function showModal({ emoji, title, desc, buttons }) {
+      els.modalEmoji.textContent = emoji;
+      els.modalTitle.textContent = title;
+      els.modalDesc.textContent = desc;
+      els.modalActions.innerHTML = '';
+
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.className = `w-full py-3 px-5 rounded-2xl font-extrabold text-base btn-3d ${btn.className || 'btn-green'}`;
+        b.textContent = btn.label;
+        b.onclick = () => {
+          sfx.click();
+          hideModal();
+          if (btn.onClick) btn.onClick();
+        };
+        els.modalActions.appendChild(b);
+      });
+
+      els.customModal.classList.remove('hidden');
+    }
+
+    function hideModal() {
+      els.customModal.classList.add('hidden');
+    }
+
+    /**
+     * Render Home Screen (Stats + Duolingo Winding Lesson Path)
+     */
+    function renderHome() {
+      sfx.enabled = appState.soundEnabled;
+      els.iconSoundOn.classList.toggle('hidden', !appState.soundEnabled);
+      els.iconSoundOff.classList.toggle('hidden', appState.soundEnabled);
+
+      els.statStreak.textContent = appState.streak;
+      els.statXp.textContent = appState.xp;
+      els.statHearts.textContent = appState.hearts;
+
+      const allLessons = CURRICULUM.flatMap(u => u.lessons);
+      const completedCount = appState.completedLessons.length;
+      const pct = Math.round((completedCount / allLessons.length) * 100);
+
+      els.overallProgressText.textContent = `${completedCount} / ${allLessons.length} 레슨 완료`;
+      els.overallProgressBar.style.width = `${pct}%`;
+
+      if (completedCount === 0) {
+        els.mascotGreeting.textContent = '안녕! Unit 1부터 차근차근 시작해 볼까?';
+      } else if (completedCount < allLessons.length) {
+        els.mascotGreeting.textContent = `대단해! 벌써 ${completedCount}개 레슨을 정복했어!`;
+      } else {
+        els.mascotGreeting.textContent = '축하해! 고1 국어 전 과정을 마스터했어! 🏆';
+      }
+
+      // Build Units & Path Nodes
+      els.unitsContainer.innerHTML = '';
+      let globalLessonIndex = 0;
+
+      CURRICULUM.forEach((unit) => {
+        const unitSection = document.createElement('section');
+        unitSection.className = 'space-y-6';
+
+        // Unit Banner Header
+        const header = document.createElement('div');
+        header.className = 'p-5 rounded-2xl text-white shadow-sm flex items-center justify-between';
+        header.style.backgroundColor = unit.color;
+        header.style.borderBottom = `4px solid ${unit.darkColor}`;
+
+        header.innerHTML = `
+          <div>
+            <div class="inline-block text-xs font-black px-2.5 py-0.5 rounded-full bg-black/15 mb-1.5">
+              ${unit.difficulty}
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl tracking-wide">${unit.title}</h2>
+            <p class="text-xs sm:text-sm font-medium text-white/90 mt-0.5">${unit.subtitle}</p>
+          </div>
+          <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-white/20 items-center justify-center font-display text-2xl">
+            ${unit.unitNumber}
+          </div>
+        `;
+        unitSection.appendChild(header);
+
+        // Winding Path Nodes
+        const pathWrapper = document.createElement('div');
+        pathWrapper.className = 'flex flex-col items-center space-y-5 py-2 relative';
+
+        // Horizontal offset pattern for Duolingo snake path
+        const offsets = [0, -48, 0, 48];
+
+        unit.lessons.forEach((lesson) => {
+          const isCompleted = appState.completedLessons.includes(lesson.id);
+          // Unlocked if it's the very first lesson OR the previous lesson is completed
+          const prevLesson = globalLessonIndex > 0 ? allLessons[globalLessonIndex - 1] : null;
+          const isUnlocked = globalLessonIndex === 0 || (prevLesson && appState.completedLessons.includes(prevLesson.id));
+          const isCurrent = isUnlocked && !isCompleted;
+
+          const offsetX = offsets[globalLessonIndex % offsets.length];
+          globalLessonIndex++;
+
+          const nodeContainer = document.createElement('div');
+          nodeContainer.className = 'flex flex-col items-center relative';
+          nodeContainer.style.transform = `translateX(${offsetX}px)`;
+
+          // "START" floating callout badge on current active lesson
+          if (isCurrent) {
+            const startBadge = document.createElement('div');
+            startBadge.className = 'mb-2 px-3 py-1 rounded-xl bg-white border-2 border-gray-200 shadow-sm text-xs font-black tracking-wider animate-bounce';
+            startBadge.style.color = unit.color;
+            startBadge.textContent = '시작하기!';
+            nodeContainer.appendChild(startBadge);
+          }
+
+          const btn = document.createElement('button');
+          btn.className = `node-btn shadow-md ${!isUnlocked ? 'node-locked cursor-not-allowed' : 'cursor-pointer'}`;
+
+          if (isCompleted) {
+            btn.style.backgroundColor = '#ffc800';
+            btn.style.borderColor = '#e5b400';
+            btn.innerHTML = `
+              <svg class="w-9 h-9 text-white fill-current" viewBox="0 0 24 24">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            `;
+          } else if (isUnlocked) {
+            btn.style.backgroundColor = unit.color;
+            btn.style.borderColor = unit.darkColor;
+            btn.innerHTML = `
+              <svg class="w-9 h-9 text-white fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            `;
+          } else {
+            btn.style.backgroundColor = '#e5e5e5';
+            btn.style.borderColor = '#afafaf';
+            btn.innerHTML = `
+              <svg class="w-8 h-8 text-gray-400 fill-current" viewBox="0 0 24 24">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+              </svg>
+            `;
+          }
+
+          btn.onclick = () => {
+            if (!isUnlocked) {
+              sfx.wrong();
+              showModal({
+                emoji: '🔒',
+                title: '아직 잠겨 있어요!',
+                desc: '이전 단계의 레슨을 먼저 완료하면 이 레슨이 열립니다.',
+                buttons: [{ label: '알겠어요', className: 'btn-blue' }]
+              });
+              return;
+            }
+            sfx.click();
+            startLesson(lesson);
+          };
+
+          const label = document.createElement('span');
+          label.className = `mt-2 text-xs sm:text-sm font-extrabold text-center max-w-[150px] leading-tight ${isUnlocked ? 'text-gray-700' : 'text-gray-400'}`;
+          label.textContent = lesson.title;
+
+          nodeContainer.appendChild(btn);
+          nodeContainer.appendChild(label);
+          pathWrapper.appendChild(nodeContainer);
+        });
+
+        unitSection.appendChild(pathWrapper);
+        els.unitsContainer.appendChild(unitSection);
+      });
+    }
+
+    /**
+     * Start a Lesson Session
+     */
+    function startLesson(lesson) {
+      if (appState.hearts <= 0) {
+        showModal({
+          emoji: '💔',
+          title: '하트가 부족해요!',
+          desc: '학습을 시작하려면 하트가 최소 1개 필요합니다. 지금 무료로 충전할까요?',
+          buttons: [
+            {
+              label: '❤️ 하트 5개 무료 충전',
+              className: 'btn-green',
+              onClick: () => {
+                appState.hearts = 5;
+                saveState();
+                renderHome();
+                startLesson(lesson);
+              }
+            },
+            { label: '나중에 할게요', className: 'btn-white' }
+          ]
+        });
+        return;
+      }
+
+      session = {
+        lesson,
+        queue: lesson.questions.map(q => ({ ...q, isReview: false })),
+        totalInitial: lesson.questions.length,
+        completedCount: 0,
+        correctFirstTry: 0,
+        combo: 0,
+        currentQuestion: null,
+        answered: false,
+        selectedOption: null,
+        selectedBlocks: [],
+        matchLeftSelected: null,
+        matchedPairsCount: 0,
+        matchShuffledLeft: [],
+        matchShuffledRight: []
+      };
+
+      els.homeView.classList.add('hidden');
+      els.completeModal.classList.add('hidden');
+      els.lessonView.classList.remove('hidden');
+
+      updateLessonHeader();
+      loadNextQuestion();
+    }
+
+    /**
+     * Update Progress Bar, Combo, and Hearts in Lesson View
+     */
+    function updateLessonHeader() {
+      const progressPct = Math.min(100, Math.round((session.completedCount / session.totalInitial) * 100));
+      els.lessonProgressBar.style.width = `${progressPct}%`;
+      els.lessonHearts.textContent = appState.hearts;
+
+      if (session.combo >= 2) {
+        els.lessonComboBadge.classList.remove('hidden');
+        els.lessonComboBadge.classList.add('flex');
+        els.lessonComboCount.textContent = session.combo;
+      } else {
+        els.lessonComboBadge.classList.add('hidden');
+        els.lessonComboBadge.classList.remove('flex');
+      }
+    }
+
+    /**
+     * Load Next Question from Queue
+     */
+    function loadNextQuestion() {
+      if (session.queue.length === 0) {
+        finishLesson();
+        return;
+      }
+
+      const q = session.queue.shift();
+      session.currentQuestion = q;
+      session.answered = false;
+      session.selectedOption = null;
+      session.selectedBlocks = [];
+      session.matchLeftSelected = null;
+      session.matchedPairsCount = 0;
+
+      // Reset Footer UI
+      els.lessonFooter.className = 'border-t-2 border-gray-200 bg-white px-4 py-4 transition-colors duration-200';
+      els.feedbackBox.classList.add('hidden');
+      els.btnNextQuestion.classList.add('hidden');
+      els.btnCheckAnswer.classList.remove('hidden');
+      els.btnCheckAnswer.disabled = true;
+      els.btnCheckAnswer.className = 'w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-base tracking-wide uppercase btn-3d btn-green';
+
+      // Set Question Header & Prompt
+      els.qCategoryBadge.textContent = q.category;
+      els.qReviewBadge.classList.toggle('hidden', !q.isReview);
+      els.qPrompt.textContent = q.prompt;
+
+      if (q.passage) {
+        els.qPassageBox.textContent = q.passage;
+        els.qPassageBox.classList.remove('hidden');
+      } else {
+        els.qPassageBox.classList.add('hidden');
+      }
+
+      // Render Question Type UI
+      els.qInteractiveArea.innerHTML = '';
+
+      if (q.type === 'mcq') {
+        renderMCQ(q);
+      } else if (q.type === 'ox') {
+        renderOX(q);
+      } else if (q.type === 'blocks') {
+        renderBlocks(q);
+      } else if (q.type === 'match') {
+        renderMatch(q);
+      }
+    }
+
+    /**
+     * Render 1: Multiple Choice (4 Options + Keyboard 1~4)
+     */
+    function renderMCQ(q) {
+      const list = document.createElement('div');
+      list.className = 'space-y-3';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.optionIdx = idx;
+        btn.className = 'mcq-option w-full p-4 rounded-2xl text-left font-bold text-base sm:text-lg btn-3d btn-white flex items-center gap-3.5';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl border-2 border-gray-300 flex items-center justify-center text-sm font-black text-gray-400 shrink-0 option-num">
+            ${idx + 1}
+          </span>
+          <span class="flex-1 leading-snug">${optText}</span>
+        `;
+
+        btn.onclick = () => {
+          if (session.answered) return;
+          sfx.click();
+          session.selectedOption = idx;
+          document.querySelectorAll('.mcq-option').forEach((el, i) => {
+            el.classList.toggle('btn-option-selected', i === idx);
+          });
+          els.btnCheckAnswer.disabled = false;
+        };
+
+        list.appendChild(btn);
+      });
+
+      els.qInteractiveArea.appendChild(list);
+    }
+
+    /**
+     * Render 2: O / X Quiz
+     */
+    function renderOX(q) {
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 gap-4 mt-2';
+
+      ['O', 'X'].forEach((val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ox-option py-8 px-4 rounded-3xl flex flex-col items-center justify-center gap-2 btn-3d btn-white';
+        const isO = val === 'O';
+        btn.innerHTML = `
+          <span class="text-5xl font-black ${isO ? 'text-[#1cb0f6]' : 'text-[#ff4b4b]'}">${val}</span>
+          <span class="text-sm font-extrabold text-gray-500">${isO ? '맞다 (O)' : '틀리다 (X)'}</span>
+        `;
+
+        btn.onclick = () => {
+          if (session.answered) return;
+          sfx.click();
+          session.selectedOption = val;
+          document.querySelectorAll('.ox-option').forEach(el => {
+            el.classList.remove('btn-option-selected');
+          });
+          btn.classList.add('btn-option-selected');
+          els.btnCheckAnswer.disabled = false;
+        };
+
+        grid.appendChild(btn);
+      });
+
+      els.qInteractiveArea.appendChild(grid);
+    }
+
+    /**
+     * Render 3: Duolingo Word Bank Sentence / Translation Builder
+     */
+    function renderBlocks(q) {
+      const shuffledBank = shuffle(q.bank.map((word, id) => ({ id, word })));
+      session.selectedBlocks = [];
+
+      const container = document.createElement('div');
+      container.className = 'space-y-6';
+
+      // Answer Drop Slot Area
+      const answerZone = document.createElement('div');
+      answerZone.id = 'blocks-answer-zone';
+      answerZone.className = 'min-h-[84px] p-3.5 rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50/70 flex flex-wrap gap-2 items-center content-start';
+
+      const placeholder = document.createElement('span');
+      placeholder.id = 'blocks-placeholder';
+      placeholder.className = 'text-sm font-bold text-gray-400 px-2';
+      placeholder.textContent = '아래 단어 블록을 순서대로 눌러 문장을 완성하세요';
+      answerZone.appendChild(placeholder);
+
+      // Word Bank Pool Area
+      const bankZone = document.createElement('div');
+      bankZone.id = 'blocks-bank-zone';
+      bankZone.className = 'flex flex-wrap gap-2.5 justify-center pt-2';
+
+      function syncBlocksUI() {
+        answerZone.innerHTML = '';
+        if (session.selectedBlocks.length === 0) {
+          answerZone.appendChild(placeholder);
+        } else {
+          session.selectedBlocks.forEach((item) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'px-3.5 py-2 rounded-xl font-bold text-base btn-3d btn-white animate-pop';
+            chip.textContent = item.word;
+            chip.onclick = () => {
+              if (session.answered) return;
+              sfx.click();
+              session.selectedBlocks = session.selectedBlocks.filter(b => b.id !== item.id);
+              syncBlocksUI();
+            };
+            answerZone.appendChild(chip);
+          });
+        }
+
+        // Update bank buttons visibility/placeholder state
+        bankZone.querySelectorAll('button').forEach((bankBtn) => {
+          const itemId = Number(bankBtn.dataset.itemId);
+          const isUsed = session.selectedBlocks.some(b => b.id === itemId);
+          if (isUsed) {
+            bankBtn.disabled = true;
+            bankBtn.className = 'px-3.5 py-2 rounded-xl font-bold text-base bg-gray-200 text-transparent border-2 border-gray-200 cursor-default';
+          } else {
+            bankBtn.disabled = false;
+            bankBtn.className = 'px-3.5 py-2 rounded-xl font-bold text-base btn-3d btn-white';
+          }
+        });
+
+        els.btnCheckAnswer.disabled = session.selectedBlocks.length === 0;
+      }
+
+      shuffledBank.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.itemId = item.id;
+        btn.className = 'px-3.5 py-2 rounded-xl font-bold text-base btn-3d btn-white';
+        btn.textContent = item.word;
+        btn.onclick = () => {
+          if (session.answered) return;
+          sfx.click();
+          session.selectedBlocks.push(item);
+          syncBlocksUI();
+        };
+        bankZone.appendChild(btn);
+      });
+
+      container.appendChild(answerZone);
+      container.appendChild(bankZone);
+      els.qInteractiveArea.appendChild(container);
+    }
+
+    /**
+     * Render 4: Matching Pairs (Instant Pair Validation)
+     */
+    function renderMatch(q) {
+      // Hide standard check button because matching validates each pair immediately
+      els.btnCheckAnswer.classList.add('hidden');
+
+      const leftItems = shuffle(q.pairs.map((p, idx) => ({ pairId: idx, text: p.left })));
+      const rightItems = shuffle(q.pairs.map((p, idx) => ({ pairId: idx, text: p.right })));
+
+      session.matchLeftSelected = null;
+      session.matchedPairsCount = 0;
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 gap-3 sm:gap-4 mt-2';
+
+      const leftCol = document.createElement('div');
+      leftCol.className = 'space-y-3';
+
+      const rightCol = document.createElement('div');
+      rightCol.className = 'space-y-3';
+
+      let selectedLeftBtn = null;
+      let selectedRightBtn = null;
+
+      function tryEvaluatePair() {
+        if (!selectedLeftBtn || !selectedRightBtn) return;
+
+        const leftId = Number(selectedLeftBtn.dataset.pairId);
+        const rightId = Number(selectedRightBtn.dataset.pairId);
+        const lBtn = selectedLeftBtn;
+        const rBtn = selectedRightBtn;
+
+        selectedLeftBtn = null;
+        selectedRightBtn = null;
+
+        if (leftId === rightId) {
+          // Matched!
+          sfx.correct();
+          lBtn.classList.remove('btn-option-selected');
+          rBtn.classList.remove('btn-option-selected');
+          lBtn.classList.add('btn-match-done');
+          rBtn.classList.add('btn-match-done');
+          session.matchedPairsCount++;
+
+          if (session.matchedPairsCount === q.pairs.length) {
+            // All pairs matched -> Trigger question success
+            handleAnswerResult(true);
+          }
+        } else {
+          // Mismatch!
+          sfx.wrong();
+          lBtn.classList.remove('btn-option-selected');
+          rBtn.classList.remove('btn-option-selected');
+          lBtn.classList.add('btn-match-wrong');
+          rBtn.classList.add('btn-match-wrong');
+
+          // Deduct 1 heart on matching mistake
+          deductHeart();
+
+          setTimeout(() => {
+            lBtn.classList.remove('btn-match-wrong');
+            rBtn.classList.remove('btn-match-wrong');
+          }, 450);
+        }
+      }
+
+      leftItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.pairId = item.pairId;
+        btn.className = 'w-full min-h-[64px] p-3 rounded-2xl font-extrabold text-sm sm:text-base btn-3d btn-white flex items-center justify-center text-center leading-snug';
+        btn.textContent = item.text;
+        btn.onclick = () => {
+          if (session.answered || btn.classList.contains('btn-match-done')) return;
+          sfx.click();
+          leftCol.querySelectorAll('button').forEach(b => b.classList.remove('btn-option-selected'));
+          btn.classList.add('btn-option-selected');
+          selectedLeftBtn = btn;
+          tryEvaluatePair();
+        };
+        leftCol.appendChild(btn);
+      });
+
+      rightItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.pairId = item.pairId;
+        btn.className = 'w-full min-h-[64px] p-3 rounded-2xl font-bold text-xs sm:text-sm btn-3d btn-white flex items-center justify-center text-center leading-snug';
+        btn.textContent = item.text;
+        btn.onclick = () => {
+          if (session.answered || btn.classList.contains('btn-match-done')) return;
+          sfx.click();
+          rightCol.querySelectorAll('button').forEach(b => b.classList.remove('btn-option-selected'));
+          btn.classList.add('btn-option-selected');
+          selectedRightBtn = btn;
+          tryEvaluatePair();
+        };
+        rightCol.appendChild(btn);
+      });
+
+      grid.appendChild(leftCol);
+      grid.appendChild(rightCol);
+      els.qInteractiveArea.appendChild(grid);
+    }
+
+    /**
+     * Check User's Submitted Answer
+     */
+    function checkAnswer() {
+      if (session.answered) return;
+      const q = session.currentQuestion;
+      let isCorrect = false;
+      let correctAnswerDisplay = '';
+
+      if (q.type === 'mcq') {
+        isCorrect = session.selectedOption === q.answer;
+        correctAnswerDisplay = q.options[q.answer];
+      } else if (q.type === 'ox') {
+        isCorrect = session.selectedOption === q.answer;
+        correctAnswerDisplay = q.answer === 'O' ? '맞다 (O)' : '틀리다 (X)';
+      } else if (q.type === 'blocks') {
+        const userSentence = session.selectedBlocks.map(b => b.word).join(' ');
+        const targetSentence = q.answer.join(' ');
+        isCorrect = userSentence === targetSentence;
+        correctAnswerDisplay = targetSentence;
+      }
+
+      handleAnswerResult(isCorrect, correctAnswerDisplay);
+    }
+
+    /**
+     * Deduct Heart & Check Game Over
+     */
+    function deductHeart() {
+      appState.hearts = Math.max(0, appState.hearts - 1);
+      saveState();
+      updateLessonHeader();
+
+      if (appState.hearts === 0) {
+        setTimeout(() => {
+          showModal({
+            emoji: '💔',
+            title: '하트를 모두 사용했어요!',
+            desc: '하트를 무료로 충전해서 이어서 풀거나, 홈 화면으로 돌아갈 수 있어요.',
+            buttons: [
+              {
+                label: '❤️ 하트 충전하고 계속하기',
+                className: 'btn-green',
+                onClick: () => {
+                  appState.hearts = 5;
+                  saveState();
+                  updateLessonHeader();
+                }
+              },
+              {
+                label: '홈으로 돌아가기',
+                className: 'btn-white',
+                onClick: () => {
+                  quitLessonToHome();
+                }
+              }
+            ]
+          });
+        }, 400);
+      }
+    }
+
+    /**
+     * Show Feedback Banner & Update Session Progress
+     */
+    function handleAnswerResult(isCorrect, correctAnswerDisplay = '') {
+      session.answered = true;
+      const q = session.currentQuestion;
+
+      els.btnCheckAnswer.classList.add('hidden');
+      els.btnNextQuestion.classList.remove('hidden');
+      els.feedbackBox.classList.remove('hidden');
+      els.feedbackBox.classList.add('animate-slide-up');
+
+      if (isCorrect) {
+        sfx.correct();
+        session.completedCount++;
+        session.combo++;
+        if (!q.isReview) {
+          session.correctFirstTry++;
+        }
+
+        els.lessonFooter.className = 'border-t-2 border-green-300 bg-[#d7ffb8] px-4 py-4 transition-colors duration-200';
+        els.feedbackIcon.className = 'w-10 h-10 rounded-full bg-[#58cc02] flex items-center justify-center shrink-0 mt-0.5 text-white font-black text-xl';
+        els.feedbackIcon.textContent = '✓';
+        els.feedbackTitle.className = 'font-display text-xl text-[#46a302]';
+        els.feedbackTitle.textContent = session.combo >= 3 ? `완벽해요! (${session.combo}연속 정답 🔥)` : '정답입니다!';
+        els.feedbackExplanation.className = 'text-sm font-bold text-[#46a302] mt-0.5 leading-relaxed';
+        els.feedbackExplanation.textContent = q.explanation;
+
+        els.btnNextQuestion.className = 'w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-base tracking-wide uppercase btn-3d btn-green';
+      } else {
+        sfx.wrong();
+        session.combo = 0;
+
+        // Push wrong question back into the queue for spaced repetition review
+        session.queue.push({ ...q, isReview: true });
+
+        els.lessonFooter.className = 'border-t-2 border-red-300 bg-[#ffdfe0] px-4 py-4 transition-colors duration-200';
+        els.feedbackIcon.className = 'w-10 h-10 rounded-full bg-[#ff4b4b] flex items-center justify-center shrink-0 mt-0.5 text-white font-black text-xl';
+        els.feedbackIcon.textContent = '✕';
+        els.feedbackTitle.className = 'font-display text-xl text-[#ea2b2b]';
+        els.feedbackTitle.textContent = '아쉬워요! 다시 한번 살펴볼까요?';
+        els.feedbackExplanation.className = 'text-sm font-bold text-[#ea2b2b] mt-0.5 leading-relaxed';
+        els.feedbackExplanation.innerHTML = `
+          ${correctAnswerDisplay ? `<span class="block mb-1 underline">정답: ${correctAnswerDisplay}</span>` : ''}
+          <span>${q.explanation}</span>
+        `;
+
+        els.btnNextQuestion.className = 'w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-base tracking-wide uppercase btn-3d btn-red';
+
+        deductHeart();
+      }
+
+      updateLessonHeader();
+    }
+
+    /**
+     * Complete Lesson & Award XP
+     */
+    function finishLesson() {
+      sfx.complete();
+      els.lessonProgressBar.style.width = '100%';
+
+      const earnedXp = session.lesson.xp + (session.correctFirstTry * 2);
+      const accuracy = Math.round((session.correctFirstTry / session.totalInitial) * 100);
+
+      appState.xp += earnedXp;
+      appState.lastStudyDate = new Date().toDateString();
+      if (!appState.completedLessons.includes(session.lesson.id)) {
+        appState.completedLessons.push(session.lesson.id);
+      }
+      saveState();
+
+      els.completeSubtitle.textContent = `‘${session.lesson.title}’ 레슨을 성공적으로 마쳤어요!`;
+      els.completeXp.textContent = earnedXp;
+      els.completeAccuracy.textContent = accuracy;
+
+      els.lessonView.classList.add('hidden');
+      els.completeModal.classList.remove('hidden');
+    }
+
+    function quitLessonToHome() {
+      els.lessonView.classList.add('hidden');
+      els.completeModal.classList.add('hidden');
+      els.homeView.classList.remove('hidden');
+      renderHome();
+    }
+
+    /**
+     * Event Listeners
+     */
+    els.btnCheckAnswer.addEventListener('click', checkAnswer);
+    els.btnNextQuestion.addEventListener('click', () => {
+      sfx.click();
+      loadNextQuestion();
+    });
+
+    els.btnFinishComplete.addEventListener('click', () => {
+      sfx.click();
+      quitLessonToHome();
+    });
+
+    els.btnQuitLesson.addEventListener('click', () => {
+      sfx.click();
+      showModal({
+        emoji: '🦉',
+        title: '정말 학습을 그만둘까요?',
+        desc: '지금 나가면 현재 레슨의 진행 상황이 저장되지 않습니다.',
+        buttons: [
+          { label: '계속 학습하기', className: 'btn-green' },
+          {
+            label: '나가기',
+            className: 'btn-red',
+            onClick: quitLessonToHome
+          }
+        ]
+      });
+    });
+
+    els.btnSoundToggle.addEventListener('click', () => {
+      appState.soundEnabled = !appState.soundEnabled;
+      sfx.enabled = appState.soundEnabled;
+      if (appState.soundEnabled) sfx.click();
+      saveState();
+      renderHome();
+    });
+
+    els.btnOpenGuide.addEventListener('click', () => {
+      sfx.click();
+      els.guideModal.classList.remove('hidden');
+    });
+
+    els.btnCloseGuide.addEventListener('click', () => {
+      sfx.click();
+      els.guideModal.classList.add('hidden');
+    });
+
+    els.btnConfirmGuide.addEventListener('click', () => {
+      sfx.click();
+      els.guideModal.classList.add('hidden');
+    });
+
+    els.btnRefillHearts.addEventListener('click', () => {
+      sfx.correct();
+      appState.hearts = 5;
+      saveState();
+      renderHome();
+      showModal({
+        emoji: '❤️',
+        title: '하트 충전 완료!',
+        desc: '하트 5개가 가득 채워졌습니다. 즐겁게 국어 공부를 이어가세요!',
+        buttons: [{ label: '좋아요!', className: 'btn-green' }]
+      });
+    });
+
+    els.btnResetProgress.addEventListener('click', () => {
+      sfx.click();
+      showModal({
+        emoji: '⚠️',
+        title: '학습 기록을 초기화할까요?',
+        desc: '완료한 레슨, 누적 XP, 스트릭이 모두 처음 상태로 돌아갑니다.',
+        buttons: [
+          { label: '취소', className: 'btn-white' },
+          {
+            label: '초기화하기',
+            className: 'btn-red',
+            onClick: () => {
+              appState = { ...defaultState };
+              saveState();
+              renderHome();
+            }
+          }
+        ]
+      });
+    });
+
+    // Keyboard Shortcuts (1~4 for MCQ options, Enter to Check/Continue)
+    document.addEventListener('keydown', (e) => {
+      if (els.lessonView.classList.contains('hidden')) return;
+      if (!els.customModal.classList.contains('hidden')) return;
+
+      const q = session.currentQuestion;
+      if (!q) return;
+
+      if (!session.answered && q.type === 'mcq' && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('.mcq-option');
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'Enter') {
+        if (!session.answered && !els.btnCheckAnswer.disabled && !els.btnCheckAnswer.classList.contains('hidden')) {
+          checkAnswer();
+        } else if (session.answered && !els.btnNextQuestion.classList.contains('hidden')) {
+          sfx.click();
+          loadNextQuestion();
+        }
+      }
+    });
+
+    // Initial Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHome();
+    });
+  </script>
+</body>
+</html>
