@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T00:36:16.587Z",
+  "updatedAt": "2026-12-08T00:54:25.718Z",
   "games": [
     {
       "id": "2203",
@@ -180,6 +180,21 @@
       "size": 146224,
       "addedAt": "2026-12-08T00:25:04.764Z",
       "updatedAt": "2026-12-08T00:25:04.764Z"
+    },
+    {
+      "id": "3312",
+      "studentNo": "3312",
+      "name": "전다온",
+      "title": "동신중학교 영단어 마스터 (Dongshin Vocab Master)",
+      "desc": "총 10문제 가 출제됩니다. 연속 정답(콤보)을 이어가면 점수가 폭발적으로 증가합니다!",
+      "category": "study",
+      "file": "3312.html",
+      "driveId": "1OkKcMZVVzcBg2VLQ_Gg5m9A0g1v-vr52",
+      "sourceName": "code_artifact - 3312전다온.html",
+      "hash": "e07e098a45959c63",
+      "size": 78620,
+      "addedAt": "2026-12-08T00:54:25.718Z",
+      "updatedAt": "2026-12-08T00:54:25.718Z"
     }
   ],
   "hidden": [],
