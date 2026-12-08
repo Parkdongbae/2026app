@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEAM MATE AI | 조별과제 매니저</title>
+<style>
+:root{--navy:#142b45;--teal:#12b8a6;--mint:#e8f8f5;--bg:#f4f7fb;--text:#183047;--muted:#718096;--line:#e3eaf1;--white:#fff;--orange:#f4a340}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,"Noto Sans KR",Arial,sans-serif;color:var(--text)}
+header{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1180px)/2));position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:850;letter-spacing:-.6px}.logo{width:38px;height:38px;border-radius:12px;background:var(--teal);color:white;display:grid;place-items:center;font-size:20px}
+.pill{font-size:12px;background:var(--mint);color:#078c80;padding:7px 11px;border-radius:99px;font-weight:750}
+.layout{max-width:1180px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:225px 1fr;gap:22px}
+aside{background:var(--navy);border-radius:20px;padding:18px;height:max-content;color:#fff;position:sticky;top:90px}
+.side-title{font-size:11px;color:#9eb4c8;font-weight:800;letter-spacing:1.3px;margin:8px 10px 14px}
+.nav{width:100%;border:0;background:transparent;color:#d6e3ef;text-align:left;padding:13px 12px;border-radius:11px;font-size:14px;font-weight:650;cursor:pointer;margin:3px 0}
+.nav.active,.nav:hover{background:#24445f;color:white}.nav span{display:inline-block;width:25px}
+.aside-note{margin-top:26px;background:#203d59;border-radius:13px;padding:13px;font-size:12px;color:#d1dfeb;line-height:1.6}
+main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin:4px 0 22px}.welcome h1{margin:0 0 7px;font-size:27px;letter-spacing:-1px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer}.primary{border:0;background:var(--teal);color:white;padding:11px 16px;border-radius:11px;font-weight:750}.primary:hover{background:#079c8e}.secondary{border:1px solid var(--line);background:white;color:var(--text);padding:10px 13px;border-radius:10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:17px}.stat,.card{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 4px 14px #203c5610}
+.stat .label{font-size:12px;color:var(--muted);font-weight:700}.stat strong{display:block;font-size:27px;margin:8px 0 2px}.stat small{color:var(--muted)}
+.card{margin-bottom:16px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.card h2{font-size:17px;margin:0;letter-spacing:-.4px}.muted{color:var(--muted);font-size:13px}
+.progress{height:9px;background:#edf1f5;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--teal);border-radius:20px;transition:width .2s}
+.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #eff2f6}.task:first-of-type{border-top:0}.task input{accent-color:var(--teal);width:17px;height:17px}.task-name{flex:1;font-size:14px;font-weight:700}.task.done .task-name{text-decoration:line-through;color:#99a5b2}.owner{font-size:12px;color:var(--muted);background:#f2f5f8;padding:6px 9px;border-radius:8px}.tag{font-size:11px;font-weight:800;padding:5px 8px;border-radius:8px;background:#fff4e5;color:#b87519}.tag.done{background:var(--mint);color:#078c80}
+.row{display:flex;gap:9px;align-items:center}.field{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;outline:none;background:white}.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px #12b8a61a}label{display:block;font-size:12px;font-weight:750;margin:12px 0 6px;color:#53677b}
+.form-grid{display:grid;grid-template-columns:1.5fr .7fr .9fr;gap:12px}.member{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #eff2f6}.avatar{width:34px;height:34px;border-radius:11px;background:var(--mint);color:#078c80;display:grid;place-items:center;font-weight:800;margin-right:10px}.member-info{display:flex;align-items:center}.member small{display:block;color:var(--muted);margin-top:3px}.chatbox{background:#f7fafc;border-radius:14px;padding:14px;min-height:190px;max-height:340px;overflow:auto}.bubble{max-width:90%;padding:11px 13px;border-radius:13px;background:white;border:1px solid var(--line);font-size:13px;line-height:1.65;margin:8px 0;white-space:pre-wrap}.bubble.user{margin-left:auto;background:var(--mint);border-color:#d1f0e9}.quick{border:1px solid #d8eee9;color:#078c80;background:white;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:700;margin:4px 3px 0 0}
+.view{display:none}.view.active{display:block}.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:11px 17px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+footer{text-align:center;color:#98a5b2;font-size:11px;padding:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr;margin:15px auto;gap:13px}aside{position:static;padding:10px;display:flex;overflow:auto;gap:4px}.side-title,.aside-note{display:none}.nav{white-space:nowrap;width:auto;padding:10px}.nav span{width:auto;margin-right:5px}.grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.welcome h1{font-size:22px}header{padding:0 16px}.welcome{align-items:center}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.owner{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✦</div> TEAM MATE AI</div><div class="pill">학생 프로젝트 매니저</div></header>
+<div class="layout">
+<aside>
+<div class="side-title">WORKSPACE</div>
+<button class="nav active" data-view="dashboard"><span>⌂</span>대시보드</button>
+<button class="nav" data-view="tasks"><span>☑</span>업무 관리</button>
+<button class="nav" data-view="members"><span>♧</span>조원 관리</button>
+<button class="nav" data-view="schedule"><span>▦</span>일정 관리</button>
+<button class="nav" data-view="assistant"><span>✧</span>AI 도우미</button>
+<div class="aside-note">💡 <b>TEAM TIP</b><br>업무를 작게 나누고 담당자와 마감일을 정하면 조별과제가 훨씬 수월해져요.</div>
+</aside>
+<main>
+<section class="view active" id="dashboard">
+<div class="welcome"><div><h1>우리 조 프로젝트 👋</h1><p>조별과제의 모든 과정을 한곳에서 관리하세요.</p></div><button class="primary" onclick="go('assistant')">✧ AI 계획 만들기</button></div>
+<div class="grid">
+<div class="stat"><div class="label">전체 진행률</div><strong id="percent">0%</strong><small>완료한 업무 비율</small></div>
+<div class="stat"><div class="label">남은 업무</div><strong id="remaining">5개</strong><small>아직 완료되지 않은 업무</small></div>
+<div class="stat"><div class="label">우리 조원</div><strong id="memberCount">4명</strong><small>함께하는 팀원</small></div>
+</div>
+<div class="card">
+<div class="card-head"><h2>프로젝트 정보</h2><span class="pill" id="projectStatus">진행 중</span></div>
+<div class="form-grid">
+<div><label>프로젝트 이름</label><input class="field" id="projectName" placeholder="프로젝트 이름을 입력하세요"></div>
+<div><label>조원 수</label><select class="field" id="teamSize"><option value="0" selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><label>제출 날짜</label><input class="field" id="deadline" type="date"></div>
+</div>
+<div style="display:flex;justify-content:flex-end;margin-top:13px"><button class="secondary" onclick="saveProject()">프로젝트 정보 저장</button></div>
+</div>
+<div class="card">
+<div class="card-head"><h2>전체 진행 상황</h2><span class="muted" id="taskCount">0 / 5 완료</span></div>
+<div class="progress"><i id="bar" style="width:0%"></i></div>
+<div id="dashboardTasks" style="margin-top:10px"></div>
+</div>
+</section>
+<section class="view" id="tasks">
+<div class="welcome"><div><h1>업무 관리</h1><p>할 일을 추가하고 완료 상태를 체크하세요.</p></div></div>
+<div class="card"><div class="card-head"><h2>새 업무 추가</h2></div><div class="row"><input class="field" id="newTask" placeholder="예: 발표 자료 만들기"><button class="primary" onclick="addTask()">추가</button></div></div>
+<div class="card"><div class="card-head"><h2>우리 조 할 일</h2><span class="muted">체크하면 진행률에 반영돼요</span></div><div id="taskList"></div></div>
+</section>
+<section class="view" id="members">
+<div class="welcome"><div><h1>조원 관리</h1><p>팀원을 추가하고 맡은 역할을 정해 보세요.</p></div></div>
+<div class="card"><div class="card-head"><h2>조원 추가</h2></div><div class="row"><input class="field" id="memberName" placeholder="조원 이름"><input class="field" id="memberRole" placeholder="희망 역할"><button class="primary" onclick="addMember()">추가</button></div></div>
+<div class="card"><div class="card-head"><h2>팀원 목록</h2><span class="muted" id="memberTotal"></span></div><div id="memberList"></div><button class="secondary" style="margin-top:12px" onclick="autoAssign()">✧ AI 역할 추천</button></div>
+</section>
+<section class="view" id="schedule">
+<div class="welcome"><div><h1>일정 관리</h1><p>중요한 날짜를 등록하고 마감일을 놓치지 마세요.</p></div></div>
+<div class="card"><div class="card-head"><h2>일정 추가</h2></div><label>일정 이름</label><input class="field" id="eventName" placeholder="예: 자료 조사 마감"><label>날짜</label><input class="field" id="eventDate" type="date"><button class="primary" style="margin-top:12px" onclick="addEvent()">일정 등록</button></div>
+<div class="card"><div class="card-head"><h2>프로젝트 일정</h2></div><div id="eventList"></div></div>
+</section>
+<section class="view" id="assistant">
+<div class="welcome"><div><h1>AI 과제 도우미 ✨</h1><p>과제 정보를 바탕으로 역할과 일정을 제안해요.</p></div></div>
+<div class="card"><div class="card-head"><h2>AI 프로젝트 플래너</h2><span class="pill">스마트 도우미</span></div><label>과제 주제</label><input class="field" id="aiTopic" placeholder="과제 주제를 입력하세요"><label>조원들의 이름 (쉼표로 구분)</label><input class="field" id="aiMembers" placeholder="조원 이름을 입력하세요"><label>제출 날짜</label><input class="field" id="aiDeadline" type="date"><button class="primary" style="margin-top:13px" onclick="generatePlan()">✧ 역할과 일정 추천받기</button><div id="planResult" style="margin-top:16px"></div></div>
+<div class="card"><div class="card-head"><h2>AI에게 질문하기</h2></div><div class="chatbox" id="chat"><div class="bubble">안녕하세요! 과제 주제 정하기, 역할 분배, 발표 구성 등을 도와드릴게요. 아래 질문 예시를 눌러보세요.</div></div><div style="margin:10px 0"><button class="quick" onclick="askQuick('발표 목차를 만들어 줘')">발표 목차 만들기</button><button class="quick" onclick="askQuick('조별과제 역할을 공평하게 나눠 줘')">역할 공평하게 나누기</button><button class="quick" onclick="askQuick('발표 준비 체크리스트를 만들어 줘')">발표 체크리스트</button></div><div class="row"><input class="field" id="chatInput" placeholder="궁금한 내용을 입력하세요" onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">전송</button></div><p class="muted">안내: 현재 AI 도우미는 내장된 예시 규칙으로 답변하는 시제품입니다. 실제 생성형 AI 연결은 별도 API 설정이 필요합니다.</p></div>
+</section>
+</main>
+</div>
+<footer>TEAM MATE AI · 함께 만드는 더 나은 팀워크</footer><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let tasks=[];
+let members=[];
+let events=[];
+function toast(msg){let t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===id));}
+document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>go(n.dataset.view)));
+function saveProject(){ $("memberCount").textContent=$("teamSize").value+"명";toast("프로젝트 정보가 저장됐어요.");render()}
+function render(){
+let done=tasks.filter(t=>t.done).length,p=tasks.length?Math.round(done/tasks.length*100):0;
+$("percent").textContent=p+"%";$("remaining").textContent=(tasks.length-done)+"개";$("taskCount").textContent=done+" / "+tasks.length+" 완료";$("bar").style.width=p+"%";$("memberCount").textContent=$("teamSize").value+"명";$("projectStatus").textContent=p===100?"완료":"진행 중";
+$("dashboardTasks").innerHTML=tasks.slice(0,4).map(t=>`<div class="task ${t.done?'done':''}"><span>${t.done?'✓':'○'}</span><div class="task-name">${esc(t.name)}</div><span class="owner">${esc(t.owner)}</span></div>`).join("")||'<div class="empty">등록된 업무가 없습니다.</div>';
+$("taskList").innerHTML=tasks.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><div class="task-name">${esc(t.name)}</div><span class="owner">${esc(t.owner)}</span><button class="secondary" style="padding:6px 9px" onclick="removeTask(${t.id})">삭제</button></div>`).join("")||'<div class="empty">업무를 추가해 주세요.</div>';
+$("memberTotal").textContent=members.length+"명";$("memberList").innerHTML=members.map((m,i)=>`<div class="member"><div class="member-info"><div class="avatar">${esc(m.name.slice(0,1))}</div><div><b>${esc(m.name)}</b><small>${esc(m.role)}</small></div></div><button class="secondary" style="padding:6px 9px" onclick="removeMember(${i})">삭제</button></div>`).join("");
+$("eventList").innerHTML=events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="member"><div><b>${esc(e.name)}</b><small>${e.date}</small></div><span class="tag">예정</span></div>`).join("")||'<div class="empty">등록된 일정이 없습니다.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addTask(){let v=$("newTask").value.trim();if(!v)return;tasks.push({id:Date.now(),name:v,owner:"전체 조원",done:false});$("newTask").value="";render();toast("업무가 추가됐어요.")}
+function toggleTask(id){let t=tasks.find(x=>x.id===id);if(t)t.done=!t.done;render()}
+function removeTask(id){tasks=tasks.filter(t=>t.id!==id);render()}
+function addMember(){let n=$("memberName").value.trim(),r=$("memberRole").value.trim()||"역할 미정";if(!n)return;members.push({name:n,role:r});$("memberName").value="";$("memberRole").value="";render();toast("조원이 추가됐어요.")}
+function removeMember(i){members.splice(i,1);render()}
+function addEvent(){let n=$("eventName").value.trim(),d=$("eventDate").value;if(!n||!d){toast("일정 이름과 날짜를 입력해 주세요.");return}events.push({name:n,date:d});$("eventName").value="";render();toast("일정이 등록됐어요.")}
+function autoAssign(){if(!members.length){toast("먼저 조원을 추가해 주세요.");return}let roles=["자료 조사","자료 분석","발표 자료 제작","발표 및 정리","사례 조사","최종 검토"];members.forEach((m,i)=>m.role=roles[i%roles.length]);render();toast("역할을 균등하게 추천했어요.")}
+function generatePlan(){
+let topic=$("aiTopic").value.trim()||"조별과제",names=$("aiMembers").value.split(",").map(x=>x.trim()).filter(Boolean),date=$("aiDeadline").value;
+if(!names.length){toast("조원 이름을 입력해 주세요.");return}
+let roles=["주제 및 기초 자료 조사","문제점과 원인 분석","해결 방안 및 사례 조사","발표 자료 제작 및 발표"],steps=["과제 요구사항 확인 및 자료 조사","조사 내용 공유와 핵심 내용 선정","해결 방안 정리 및 발표 자료 제작","최종 검토와 발표 연습"];
+let out=`<div class="card" style="background:#f5fbfa;border-color:#d6eee9"><b>✧ ${esc(topic)} 프로젝트 추천 계획</b><p class="muted">총 ${names.length}명 기준 · ${date?`제출일 ${date}`:"제출일 미설정"}</p><h3 style="font-size:14px">역할 분배</h3>${names.map((n,i)=>`<div class="member"><b>${esc(n)}</b><span class="owner">${roles[i%roles.length]}</span></div>`).join("")}<h3 style="font-size:14px;margin-top:18px">진행 순서</h3><ol style="font-size:13px;line-height:2">${steps.map(s=>`<li>${s}</li>`).join("")}</ol><p class="muted">실제 조원의 희망과 강점을 확인해 역할을 조정하세요.</p><button class="primary" onclick="applyPlan()">이 계획을 업무 목록에 적용</button></div>`;
+$("planResult").innerHTML=out;window.pendingPlan={topic,names,roles,steps};}
+function applyPlan(){if(!window.pendingPlan)return;let p=window.pendingPlan;tasks=p.names.map((n,i)=>({id:Date.now()+i,name:p.roles[i%p.roles.length],owner:n,done:false}));$("projectName").value=p.topic;$("teamSize").value=String(p.names.length);render();go("tasks");toast("추천 계획을 업무 목록에 적용했어요.")}
+function addBubble(txt,who){let d=document.createElement("div");d.className="bubble "+(who==="user"?"user":"");d.textContent=txt;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
+function answer(q){
+let s=q.toLowerCase(),topic=$("projectName").value||"우리 과제";
+if(s.includes("목차"))return `「${topic}」 발표 목차 추천\n1. 주제 소개와 선정 이유\n2. 현재 상황 및 핵심 문제\n3. 문제의 원인\n4. 해결 방법과 기대 효과\n5. 결론 및 느낀 점`;
+if(s.includes("역할"))return `역할은 조원들의 희망과 강점을 고려해 나누는 것이 좋아요.\n• 자료 조사 담당\n• 자료 분석 및 내용 정리 담당\n• PPT 디자인 담당\n• 발표 대본 및 발표 담당\n조원 수가 많다면 각 업무를 더 세분화하고, 최종 검토는 모두 함께 해보세요.`;
+if(s.includes("체크")||s.includes("준비"))return `발표 준비 체크리스트\n□ 발표 주제와 핵심 내용 확정\n□ 자료 출처 확인\n□ PPT 제작 완료\n□ 발표 대본 작성\n□ 발표 시간 확인\n□ 예상 질문 준비\n□ 최종 리허설`;
+if(s.includes("일정"))return `추천 일정\n1단계: 전체 과제 확인 및 자료 조사\n2단계: 조사 내용 공유 및 정리\n3단계: 결과물 제작\n4단계: 피드백 및 수정\n5단계: 최종 점검과 발표 연습\n제출일을 기준으로 각 단계의 마감일을 정해 보세요.`;
+return `좋은 질문이에요!\n「${topic}」 과제라면 먼저 해야 할 일을 작은 단위로 나누고 담당자와 마감일을 정하는 것이 좋아요.\n질문을 조금 더 구체적으로 적어 주면 역할 분배, 발표 구성, 일정 계획에 맞춰 도움을 드릴게요.`;
+}
+function sendChat(){let q=$("chatInput").value.trim();if(!q)return;addBubble(q,"user");$("chatInput").value="";setTimeout(()=>addBubble(answer(q),"ai"),180)}
+function askQuick(q){addBubble(q,"user");setTimeout(()=>addBubble(answer(q),"ai"),180)}
+let today=new Date(),local=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$("deadline").value=local;$("aiDeadline").value=local;$("teamSize").value="0";
+render();
+</script>
+</body>
+</html>

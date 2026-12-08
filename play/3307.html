@@ -1,0 +1,3290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스쿨 헌터즈 RPG: 중1~고3 국영수사과 마스터 배틀</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .font-game {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 네온 카드 및 글래스모피즘 */
+        .neon-card {
+            background: rgba(17, 25, 40, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
+        }
+
+        /* 피버 모드 불꽃 테두리 효과 */
+        .fever-active {
+            border: 2px solid #f59e0b !important;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.45), inset 0 0 15px rgba(239, 68, 68, 0.25) !important;
+            animation: feverPulse 1.2s infinite alternate;
+        }
+        @keyframes feverPulse {
+            from { box-shadow: 0 0 18px rgba(245, 158, 11, 0.4); }
+            to { box-shadow: 0 0 35px rgba(239, 68, 68, 0.75); }
+        }
+
+        /* 보스 아우라 효과 */
+        .boss-aura {
+            border-color: #f43f5e !important;
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.55), inset 0 0 14px rgba(244, 63, 94, 0.35) !important;
+        }
+
+        /* 몬스터 부유 애니메이션 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.03); }
+        }
+        .animate-float {
+            animation: float 2.8s ease-in-out infinite;
+        }
+
+        /* 화면 흔들림 (피격) */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* 몬스터 피격 반짝임 */
+        @keyframes hitEffect {
+            0% { transform: scale(1); filter: brightness(1); }
+            40% { transform: scale(0.88) rotate(-6deg); filter: brightness(2.5) sepia(1) hue-rotate(-50deg) saturate(6); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        .animate-hit {
+            animation: hitEffect 0.35s ease-out;
+        }
+
+        /* 데미지 팝업 떠오름 */
+        @keyframes popUp {
+            0% { opacity: 0; transform: translateY(15px) scale(0.7); }
+            40% { opacity: 1; transform: translateY(-15px) scale(1.15); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1); }
+        }
+        .damage-text {
+            animation: popUp 0.95s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* 3D 아케이드 버튼 */
+        .btn-game {
+            transition: all 0.14s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+        }
+        .btn-game:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+        }
+        .btn-game:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-slate-900 to-black">
+
+    <!-- 상단 상태 헤더 -->
+    <header class="w-full max-w-5xl mx-auto p-3 sm:p-4 flex flex-wrap justify-between items-center gap-2 z-20">
+        <!-- 로고 & 홈 복귀 -->
+        <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goHome()">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition">
+                <span class="font-game text-white text-lg">RPG</span>
+            </div>
+            <div>
+                <h1 class="font-game text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 tracking-wide">스쿨 헌터즈</h1>
+                <p class="text-[11px] text-slate-400 hidden sm:block">중1 ~ 고3 10-WAVE 보스 원정대</p>
+            </div>
+        </div>
+
+        <!-- 플레이어 성장 프로필 요약 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- 레벨 & 칭호 뱃지 -->
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <span id="headerLevel" class="px-2 py-0.5 rounded-md bg-indigo-500 text-white font-game text-xs">Lv.1</span>
+                <span id="headerTitle" class="text-xs font-bold text-cyan-300">새내기 헌터</span>
+            </div>
+
+            <!-- 골드 표시 -->
+            <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-coins text-amber-400"></i>
+                <span id="headerGold">0</span>G
+            </div>
+
+            <!-- 상점 / 스탯 업그레이드 버튼 -->
+            <button onclick="openShopModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 transition text-xs sm:text-sm font-bold flex items-center gap-1.5" title="장비 강화 및 아이템 상점">
+                <i class="fa-solid fa-store"></i>
+                <span class="hidden sm:inline">상점·인벤토리</span>
+            </button>
+
+            <!-- 오답노트 버튼 -->
+            <button onclick="openWrongNotesModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 transition text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-book-skull"></i>
+                <span>오답노트</span>
+                <span id="headerWrongCount" class="bg-rose-500 text-white text-[11px] px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+
+            <!-- 사운드 토글 -->
+            <button onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 text-cyan-400 hover:bg-slate-700 transition" title="효과음 켜기/끄기">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-4 w-full max-w-5xl mx-auto">
+
+        <!-- ==========================================
+             1. 메인 로비 화면 (학년 선택 + 과목 선택)
+             ========================================== -->
+        <section id="lobbyScreen" class="w-full neon-card rounded-3xl p-5 sm:p-8 transition-all duration-300">
+            <!-- 상단 히어로 배너 -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pb-6 mb-6 border-b border-slate-700/70">
+                <div class="text-center sm:text-left">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-fire text-amber-400"></i> 10 WAVE 보스 러시 & 전리품 아이템 시스템
+                    </div>
+                    <h2 class="font-game text-2xl sm:text-4xl text-white mb-1">학년과 던전을 선택하세요!</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Wave 3·6·9 중간보스와 Wave 10 최종 대마왕을 격파하고 희귀 전리품을 획득하세요!</p>
+                </div>
+
+                <!-- 경험치 바 카드 -->
+                <div class="w-full sm:w-64 bg-slate-800/90 p-3.5 rounded-2xl border border-slate-700">
+                    <div class="flex justify-between items-center mb-1">
+                        <span id="lobbyLevelBadge" class="font-game text-indigo-300 text-base">Lv.1 새내기 헌터</span>
+                        <span id="lobbyExpText" class="text-[11px] text-slate-400">0 / 100 EXP</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                        <div id="lobbyExpBar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                        <span>공격력 보너스: <b id="statAtkDisplay" class="text-amber-400">+0</b></span>
+                        <span>최대 체력: <b id="statHpDisplay" class="text-emerald-400">100</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 1: 학년 선택 (중1~고3) -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-game text-lg text-cyan-300 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-cyan-500 text-slate-900 text-xs flex items-center justify-center font-black">1</span>
+                        나의 학년 레벨 선택
+                    </h3>
+                    <span id="selectedGradeDesc" class="text-xs text-slate-400">중학교 3학년 핵심 과정</span>
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3" id="gradeSelectorGrid">
+                    <button onclick="selectGrade('m1')" data-grade="m1" class="grade-btn btn-game py-3 px-2 rounded-2xl border font-game text-lg transition flex flex-col items-center">
+                        <span>중1</span>
+                        <span class="text-[10px] font-sans opacity-75">기초 다지기</span>
+                    </button>
+                    <button onclick="selectGrade('m2')" data-grade="m2" class="grade-btn btn-game py-3 px-2 rounded-2xl border font-game text-lg transition flex flex-col items-center">
+                        <span>중2</span>
+                        <span class="text-[10px] font-sans opacity-75">개념 확장</span>
+                    </button>
+                    <button onclick="selectGrade('m3')" data-grade="m3" class="grade-btn btn-game py-3 px-2 rounded-2xl border font-game text-lg transition flex flex-col items-center">
+                        <span>중3</span>
+                        <span class="text-[10px] font-sans opacity-75">고등 도약</span>
+                    </button>
+                    <button onclick="selectGrade('h1')" data-grade="h1" class="grade-btn btn-game py-3 px-2 rounded-2xl border font-game text-lg transition flex flex-col items-center">
+                        <span>고1</span>
+                        <span class="text-[10px] font-sans opacity-75">통합 내신</span>
+                    </button>
+                    <button onclick="selectGrade('h2')" data-grade="h2" class="grade-btn btn-game py-3 px-2 rounded-2xl border font-game text-lg transition flex flex-col items-center">
+                        <span>고2</span>
+                        <span class="text-[10px] font-sans opacity-75">심화 탐구</span>
+                    </button>
+                    <button onclick="selectGrade('h3')" data-grade="h3" class="grade-btn btn-game py-3 px-2 rounded-2xl border font-game text-lg transition flex flex-col items-center">
+                        <span>고3</span>
+                        <span class="text-[10px] font-sans opacity-75">수능 파이널</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: 과목 선택 (국·영·수·사·과 + 종합) -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-game text-lg text-amber-300 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 text-xs flex items-center justify-center font-black">2</span>
+                        출전 과목 던전 선택 (총 10 WAVE)
+                    </h3>
+                    <span class="text-xs text-slate-400 hidden sm:inline">키보드 1~4번 빠른 선택 지원</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- 국어 -->
+                    <button onclick="startGame('korean')" class="btn-game group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-rose-500/20 to-pink-600/20 border border-rose-500/40 hover:border-rose-400 text-left flex flex-col justify-between h-32">
+                        <div class="flex justify-between items-start w-full">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/30 text-rose-300 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-feather-pointed"></i>
+                            </div>
+                            <span class="text-[11px] text-rose-300/80 font-bold">문법·문학·독해</span>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl text-white">국어 던전</div>
+                            <div class="text-xs text-rose-200/70">어휘력 & 작품 분석</div>
+                        </div>
+                    </button>
+
+                    <!-- 영어 -->
+                    <button onclick="startGame('english')" class="btn-game group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-500/40 hover:border-amber-400 text-left flex flex-col justify-between h-32">
+                        <div class="flex justify-between items-start w-full">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/30 text-amber-300 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-language"></i>
+                            </div>
+                            <span class="text-[11px] text-amber-300/80 font-bold">구문·어법·어휘</span>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl text-white">영어 던전</div>
+                            <div class="text-xs text-amber-200/70">핵심 문법 & 영영풀이</div>
+                        </div>
+                    </button>
+
+                    <!-- 수학 -->
+                    <button onclick="startGame('math')" class="btn-game group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-sky-500/20 to-blue-600/20 border border-sky-500/40 hover:border-sky-400 text-left flex flex-col justify-between h-32">
+                        <div class="flex justify-between items-start w-full">
+                            <div class="w-10 h-10 rounded-xl bg-sky-500/30 text-sky-300 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-square-root-variable"></i>
+                            </div>
+                            <span class="text-[11px] text-sky-300/80 font-bold">대수·기하·함수</span>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl text-white">수학 던전</div>
+                            <div class="text-xs text-sky-200/70">논리 연산 & 공식 마스터</div>
+                        </div>
+                    </button>
+
+                    <!-- 사회 -->
+                    <button onclick="startGame('social')" class="btn-game group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border border-purple-500/40 hover:border-purple-400 text-left flex flex-col justify-between h-32">
+                        <div class="flex justify-between items-start w-full">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/30 text-purple-300 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-landmark"></i>
+                            </div>
+                            <span class="text-[11px] text-purple-300/80 font-bold">역사·지리·일사</span>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl text-white">사회 던전</div>
+                            <div class="text-xs text-purple-200/70">한국사·세계사·법·경제</div>
+                        </div>
+                    </button>
+
+                    <!-- 과학 -->
+                    <button onclick="startGame('science')" class="btn-game group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-500/40 hover:border-emerald-400 text-left flex flex-col justify-between h-32">
+                        <div class="flex justify-between items-start w-full">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/30 text-emerald-300 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-flask"></i>
+                            </div>
+                            <span class="text-[11px] text-emerald-300/80 font-bold">물·화·생·지</span>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl text-white">과학 던전</div>
+                            <div class="text-xs text-emerald-200/70">자연 원리 & 실험 탐구</div>
+                        </div>
+                    </button>
+
+                    <!-- 전과목 종합 보스 러시 -->
+                    <button onclick="startGame('all')" class="btn-game group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-cyan-500/30 via-blue-600/30 to-indigo-600/30 border-2 border-cyan-400/70 hover:border-cyan-300 text-left flex flex-col justify-between h-32 shadow-lg shadow-cyan-500/20">
+                        <div class="flex justify-between items-start w-full">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-400 text-slate-900 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <span class="px-2 py-0.5 bg-amber-400 text-slate-900 text-[10px] font-black rounded-md">보상 1.5배</span>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl text-cyan-200">전과목 종합</div>
+                            <div class="text-xs text-cyan-100/80">모의고사 올인원 챌린지!</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. 배틀 게임 화면
+             ========================================== -->
+        <section id="battleScreen" class="hidden w-full flex flex-col gap-3 sm:gap-4">
+            
+            <!-- 상단 배틀 스테이지 -->
+            <div id="battleStage" class="neon-card rounded-3xl p-4 sm:p-6 relative overflow-hidden transition-all duration-300">
+                <!-- 피버 모드 배너 -->
+                <div id="feverBanner" class="hidden absolute top-0 left-0 right-0 bg-gradient-to-r from-amber-500 via-red-500 to-amber-500 text-white text-center text-xs font-black py-1 tracking-widest animate-pulse">
+                    🔥 FEVER TIME! 점수 & 골드 2배 획득 중! 🔥
+                </div>
+
+                <!-- 스테이지 & 콤보 & 점수 -->
+                <div class="flex flex-wrap justify-between items-center mt-2 mb-3 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="battleGradeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-xs font-black">중3</span>
+                        <span id="subjectBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold">전과목</span>
+                        <span id="stageText" class="font-game text-base sm:text-lg text-white">WAVE 1 / 10</span>
+                        <span id="bossBadge" class="hidden px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-black animate-bounce">👑 BOSS</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div id="comboBox" class="hidden px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 text-white font-game text-xs sm:text-sm shadow-lg">
+                            <span id="comboCount">0</span> COMBO! 🔥
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400 leading-none">SCORE</div>
+                            <div id="scoreText" class="font-game text-lg sm:text-xl text-amber-400">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 몬스터 & 데미지 팝업 영역 -->
+                <div class="flex flex-col items-center justify-center my-1 relative">
+                    <div id="damagePopupContainer" class="absolute inset-0 flex items-center justify-center pointer-events-none z-20"></div>
+                    
+                    <div class="mb-1.5 text-center flex items-center gap-1.5">
+                        <span id="monsterLevel" class="text-xs font-black text-rose-400 bg-rose-950/90 px-2 py-0.5 rounded border border-rose-500/40">Lv.1</span>
+                        <span id="monsterName" class="font-game text-base sm:text-lg text-slate-100">오개념 슬라임</span>
+                    </div>
+
+                    <!-- 몬스터 아바타 -->
+                    <div id="monsterAvatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-800/90 border-2 border-slate-600 flex items-center justify-center text-5xl sm:text-6xl shadow-inner animate-float relative">
+                        👾
+                    </div>
+
+                    <!-- 몬스터 HP 바 -->
+                    <div class="w-full max-w-xs mt-2.5">
+                        <div class="flex justify-between text-[11px] mb-1 font-bold">
+                            <span class="text-rose-400">MONSTER HP</span>
+                            <span id="monsterHpText" class="text-slate-300">100 / 100</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                            <div id="monsterHpBar" class="h-full bg-gradient-to-r from-rose-600 to-pink-500 transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 플레이어 상태 (HP / 마나 / 타이머) -->
+                <div class="mt-4 pt-3 border-t border-slate-700/70 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                    <!-- 플레이어 HP -->
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1 font-bold">
+                            <span class="text-emerald-400 flex items-center gap-1">
+                                <i class="fa-solid fa-heart"></i>내 체력
+                                <span id="shieldStatusBadge" class="hidden px-1.5 py-0.2 rounded bg-sky-500 text-slate-950 text-[10px] font-black">🛡️ 방어막 ON</span>
+                            </span>
+                            <span id="playerHpText" class="text-slate-200">100 / 100</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                            <div id="playerHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 스킬 마나 (MP) -->
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1 font-bold">
+                            <span class="text-purple-400"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>스킬 에너지</span>
+                            <span id="playerMpText" class="text-purple-200">50 / 100</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                            <div id="playerMpBar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-300" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 제한 시간 타이머 -->
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1 font-bold">
+                            <span class="text-cyan-400"><i class="fa-solid fa-stopwatch mr-1"></i>제한 시간</span>
+                            <span id="timerText" class="text-cyan-300">25.0초</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                            <div id="timerBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-100" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 액티브 배틀 스킬 & 전투 인벤토리 바 -->
+                <div class="mt-3 pt-3 border-t border-slate-700/50 flex flex-col gap-2.5">
+                    <!-- 1줄: MP 소모 스킬 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400 font-bold"><i class="fa-solid fa-bolt text-amber-400 mr-1"></i>MP 스킬:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button id="skill5050Btn" onclick="useSkill('5050')" class="btn-game px-2.5 py-1 rounded-xl bg-indigo-600/40 hover:bg-indigo-600/60 border border-indigo-400/50 text-xs font-bold text-indigo-100 flex items-center gap-1" title="오답 2개를 지웁니다 (MP 30)">
+                                <span>✂️ 50/50</span>
+                                <span class="text-[10px] bg-indigo-950 px-1.5 py-0.2 rounded text-indigo-300">30MP</span>
+                            </button>
+                            <button id="skillTimeBtn" onclick="useSkill('time')" class="btn-game px-2.5 py-1 rounded-xl bg-cyan-600/40 hover:bg-cyan-600/60 border border-cyan-400/50 text-xs font-bold text-cyan-100 flex items-center gap-1" title="제한시간 +10초 추가 (MP 25)">
+                                <span>⏳ 시간정지</span>
+                                <span class="text-[10px] bg-cyan-950 px-1.5 py-0.2 rounded text-cyan-300">25MP</span>
+                            </button>
+                            <button id="skillPowerBtn" onclick="useSkill('power')" class="btn-game px-2.5 py-1 rounded-xl bg-amber-600/40 hover:bg-amber-600/60 border border-amber-400/50 text-xs font-bold text-amber-100 flex items-center gap-1" title="이번 문제 정답 시 데미지 2.5배! (MP 40)">
+                                <span>⚡ 벼락치기</span>
+                                <span class="text-[10px] bg-amber-950 px-1.5 py-0.2 rounded text-amber-300">40MP</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2줄: 보유 아이템 인벤토리 (5종) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] text-emerald-300 font-bold"><i class="fa-solid fa-briefcase-medical mr-1"></i>보유 아이템:</span>
+                        <div class="flex flex-wrap gap-1.5" id="battleInventoryBar">
+                            <button id="itemBtn_potion" onclick="useItem('potion')" class="btn-game px-2.5 py-1 rounded-xl bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-400/50 text-xs font-bold text-emerald-100 flex items-center gap-1" title="체력 +40 즉시 회복">
+                                <span>🧪 HP포션</span>
+                                <span id="itemCount_potion" class="text-[11px] bg-slate-950 px-1.5 rounded text-emerald-300 font-black">0</span>
+                            </button>
+                            <button id="itemBtn_elixir" onclick="useItem('elixir')" class="btn-game px-2.5 py-1 rounded-xl bg-purple-600/35 hover:bg-purple-600/55 border border-purple-400/50 text-xs font-bold text-purple-100 flex items-center gap-1" title="스킬 에너지 +50 즉시 회복">
+                                <span>💧 엘릭서</span>
+                                <span id="itemCount_elixir" class="text-[11px] bg-slate-950 px-1.5 rounded text-purple-300 font-black">0</span>
+                            </button>
+                            <button id="itemBtn_shield" onclick="useItem('shield')" class="btn-game px-2.5 py-1 rounded-xl bg-sky-600/35 hover:bg-sky-600/55 border border-sky-400/50 text-xs font-bold text-sky-100 flex items-center gap-1" title="오답/시간초과 피해 1회 완전 방어">
+                                <span>🛡️ 수호방패</span>
+                                <span id="itemCount_shield" class="text-[11px] bg-slate-950 px-1.5 rounded text-sky-300 font-black">0</span>
+                            </button>
+                            <button id="itemBtn_scroll" onclick="useItem('scroll')" class="btn-game px-2.5 py-1 rounded-xl bg-amber-600/35 hover:bg-amber-600/55 border border-amber-400/50 text-xs font-bold text-amber-100 flex items-center gap-1" title="현재 문제 핵심 힌트 열람">
+                                <span>📜 힌트두루마리</span>
+                                <span id="itemCount_scroll" class="text-[11px] bg-slate-950 px-1.5 rounded text-amber-300 font-black">0</span>
+                            </button>
+                            <button id="itemBtn_bomb" onclick="useItem('bomb')" class="btn-game px-2.5 py-1 rounded-xl bg-rose-600/35 hover:bg-rose-600/55 border border-rose-400/50 text-xs font-bold text-rose-100 flex items-center gap-1" title="몬스터에게 즉시 80 고정 폭발 피해!">
+                                <span>💣 메테오폭탄</span>
+                                <span id="itemCount_bomb" class="text-[11px] bg-slate-950 px-1.5 rounded text-rose-300 font-black">0</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 문제 및 4지선다 카드 -->
+            <div id="questionCard" class="neon-card rounded-3xl p-5 sm:p-6">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <div class="flex items-center gap-1.5">
+                        <span id="qStrictSubjectBadge" class="px-2.5 py-0.5 rounded-md bg-cyan-500/25 text-cyan-200 text-xs font-black border border-cyan-400/50">[중3 · 국어 전용]</span>
+                        <span id="qCategoryTag" class="px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-500/30">과목 · 단원</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="powerActiveBadge" class="hidden px-2 py-0.5 rounded bg-amber-500 text-slate-900 text-[11px] font-black animate-pulse">⚡ 2.5배 일격 장전됨!</span>
+                        <span class="text-xs text-slate-400 font-bold" id="qProgressText">1 / 10</span>
+                    </div>
+                </div>
+
+                <!-- 지혜의 두루마리 힌트 배너 -->
+                <div id="scrollHintBox" class="hidden mb-3 p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs sm:text-sm flex items-start gap-2">
+                    <span class="text-base">📜</span>
+                    <div>
+                        <span class="font-bold text-amber-300">[지혜의 두루마리 힌트]</span>
+                        <span id="scrollHintText" class="ml-1"></span>
+                    </div>
+                </div>
+                
+                <!-- 문제 본문 -->
+                <h3 id="questionText" class="text-base sm:text-xl font-bold text-white leading-relaxed mb-5 whitespace-pre-line">
+                    문제가 여기에 표시됩니다.
+                </h3>
+
+                <!-- 보기 버튼 4개 -->
+                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                    <!-- JS 동적 생성 -->
+                </div>
+
+                <!-- 즉각 해설 피드백 영역 -->
+                <div id="feedbackBox" class="hidden mt-4 p-4 rounded-2xl border transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedbackIcon" class="text-2xl mt-0.5"></div>
+                        <div class="flex-grow">
+                            <h4 id="feedbackTitle" class="font-bold text-sm sm:text-base mb-1"></h4>
+                            <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex justify-end">
+                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-game px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm hover:from-cyan-400 hover:to-blue-500 flex items-center gap-2">
+                            <span>다음 문제로</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. 결과 리포트 화면
+             ========================================== -->
+        <section id="resultScreen" class="hidden w-full neon-card rounded-3xl p-6 sm:p-8 text-center">
+            <div id="resultBadge" class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl text-white shadow-lg shadow-amber-500/30 mb-3">
+                🏆
+            </div>
+            <h2 id="resultTitle" class="font-game text-3xl sm:text-4xl text-white mb-1">10 WAVE 원정 클리어!</h2>
+            <p id="resultSubtitle" class="text-slate-400 text-sm mb-6">오늘의 학습 전투 리포트입니다.</p>
+
+            <!-- 획득 보상 요약 -->
+            <div class="inline-flex items-center gap-4 px-5 py-2.5 rounded-2xl bg-slate-800/90 border border-slate-700 mb-6">
+                <div class="text-sm font-bold text-indigo-300">
+                    <i class="fa-solid fa-angles-up mr-1"></i>획득 EXP: <span id="earnedExpText" class="text-white">+0</span>
+                </div>
+                <div class="w-px h-4 bg-slate-600"></div>
+                <div class="text-sm font-bold text-amber-300">
+                    <i class="fa-solid fa-coins mr-1"></i>획득 골드: <span id="earnedGoldText" class="text-white">+0G</span>
+                </div>
+            </div>
+
+            <!-- 4대 핵심 지표 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                    <div class="text-xs text-slate-400 mb-1">최종 점수</div>
+                    <div id="finalScore" class="font-game text-2xl text-amber-400">0</div>
+                </div>
+                <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                    <div class="text-xs text-slate-400 mb-1">처치 몬스터</div>
+                    <div id="finalMonsters" class="font-game text-2xl text-rose-400">0마리</div>
+                </div>
+                <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                    <div class="text-xs text-slate-400 mb-1">정답률</div>
+                    <div id="finalAccuracy" class="font-game text-2xl text-emerald-400">0%</div>
+                </div>
+                <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                    <div class="text-xs text-slate-400 mb-1">최대 콤보</div>
+                    <div id="finalMaxCombo" class="font-game text-2xl text-cyan-400">0</div>
+                </div>
+            </div>
+
+            <!-- 하단 액션 버튼 -->
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button onclick="openWrongNotesModal()" class="btn-game px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>오답노트 확인 (<span id="resultWrongCount">0</span>)</span>
+                </button>
+                <button onclick="startGame(currentSubject)" class="btn-game px-6 py-3.5 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>같은 던전 재도전</span>
+                </button>
+                <button onclick="goHome()" class="btn-game px-6 py-3.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span>로비로 이동</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         모달 1: 강화 상점 & 소모품 아이템 구매
+         ========================================== -->
+    <div id="shopModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex justify-between items-center bg-slate-800/40">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-store text-emerald-400 text-xl"></i>
+                    <h3 class="font-game text-2xl text-white">헌터 보급 상점</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-bold text-amber-400"><i class="fa-solid fa-coins mr-1"></i><span id="shopGoldDisplay">0</span>G</span>
+                    <button onclick="closeShopModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 상점 탭 메뉴 -->
+            <div class="grid grid-cols-2 border-b border-slate-800 bg-slate-950/50">
+                <button id="shopTabItems" onclick="switchShopTab('items')" class="py-3 font-game text-base text-cyan-300 border-b-2 border-cyan-400 bg-slate-800/40">
+                    🎒 전투 아이템 구매
+                </button>
+                <button id="shopTabStats" onclick="switchShopTab('stats')" class="py-3 font-game text-base text-slate-400 hover:text-white">
+                    ⚔️ 영구 능력치 강화
+                </button>
+            </div>
+
+            <!-- 탭 1: 아이템 구매 목록 -->
+            <div id="shopItemsPanel" class="p-5 overflow-y-auto space-y-3 flex-grow">
+                <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center gap-2">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>🧪 HP 회복 포션</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">보유: <b id="shopInv_potion">0</b>개</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">전투 중 체력을 +40 즉시 회복합니다.</p>
+                    </div>
+                    <button onclick="buyItem('potion', 40)" class="btn-game px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs whitespace-nowrap">
+                        40G 구매
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center gap-2">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>💧 마나 엘릭서</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">보유: <b id="shopInv_elixir">0</b>개</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">스킬 에너지(MP)를 +50 즉시 충전합니다.</p>
+                    </div>
+                    <button onclick="buyItem('elixir', 45)" class="btn-game px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs whitespace-nowrap">
+                        45G 구매
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center gap-2">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>🛡️ 수호 방패</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">보유: <b id="shopInv_shield">0</b>개</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">오답/시간초과로 받는 몬스터 공격을 1회 무효화합니다.</p>
+                    </div>
+                    <button onclick="buyItem('shield', 60)" class="btn-game px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs whitespace-nowrap">
+                        60G 구매
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center gap-2">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>📜 지혜의 두루마리</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">보유: <b id="shopInv_scroll">0</b>개</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">풀기 어려운 문제의 핵심 힌트를 미리 확인합니다.</p>
+                    </div>
+                    <button onclick="buyItem('scroll', 50)" class="btn-game px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs whitespace-nowrap">
+                        50G 구매
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center gap-2">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>💣 메테오 폭탄</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">보유: <b id="shopInv_bomb">0</b>개</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">보스나 몬스터에게 즉시 80의 강력한 고정 피해를 입힙니다.</p>
+                    </div>
+                    <button onclick="buyItem('bomb', 75)" class="btn-game px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs whitespace-nowrap">
+                        75G 구매
+                    </button>
+                </div>
+            </div>
+
+            <!-- 탭 2: 영구 능력치 강화 목록 -->
+            <div id="shopStatsPanel" class="hidden p-5 overflow-y-auto space-y-4 flex-grow">
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>🗡️ 샤프심 연마 (공격력 증가)</span>
+                            <span id="shopAtkLv" class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Lv.0</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">정답 시 몬스터에게 입히는 기본 데미지가 +8 증가합니다.</p>
+                    </div>
+                    <button id="buyAtkBtn" onclick="upgradeStat('atk')" class="btn-game px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-xs whitespace-nowrap">
+                        100G 강화
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>❤️ 홍삼 스틱 섭취 (최대 HP 증가)</span>
+                            <span id="shopHpLv" class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Lv.0</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">전투 시작 시 최대 체력이 +20 증가합니다.</p>
+                    </div>
+                    <button id="buyHpBtn" onclick="upgradeStat('hp')" class="btn-game px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black text-xs whitespace-nowrap">
+                        100G 강화
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-white flex items-center gap-2">
+                            <span>🔮 포도당 캔디 (시작 MP 증가)</span>
+                            <span id="shopMpLv" class="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">Lv.0</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">전투 시작 시 보유 스킬 에너지가 +15 증가합니다.</p>
+                    </div>
+                    <button id="buyMpBtn" onclick="upgradeStat('mp')" class="btn-game px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs whitespace-nowrap">
+                        100G 강화
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 text-right bg-slate-900/60">
+                <button onclick="closeShopModal()" class="px-5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         모달 2: 오답 노트 & 오답 복습 배틀
+         ========================================== -->
+    <div id="wrongNotesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-book-skull text-rose-400 text-xl"></i>
+                    <h3 class="font-game text-2xl text-white">나만의 오답 노트</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="startWrongBattleBtn" onclick="startWrongReviewBattle()" class="btn-game px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-fire"></i> 오답 복습 배틀 시작!
+                    </button>
+                    <button onclick="closeWrongNotesModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="wrongNotesList" class="p-5 overflow-y-auto flex-grow space-y-3">
+                <!-- JS 동적 렌더링 -->
+            </div>
+
+            <div class="p-4 border-t border-slate-800 flex justify-between items-center bg-slate-900/50 rounded-b-3xl">
+                <button onclick="clearWrongNotes()" class="text-xs text-slate-400 hover:text-rose-400 underline">전체 초기화</button>
+                <button onclick="closeWrongNotesModal()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 푸터 -->
+    <footer class="text-center p-3 text-xs text-slate-500">
+        중1~고3 10-WAVE 보스 러시 • 몬스터를 처치하면 확률적으로 전리품 아이템이 드롭됩니다!
+    </footer>
+
+    <script>
+        /**
+         * ==========================================
+         * 1. 효과음 신디사이저 (Web Audio API)
+         * ==========================================
+         */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            } else if (type === 'attack') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(720, now + 0.12);
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'critical') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(587, now + 0.06);
+                osc.frequency.setValueAtTime(880, now + 0.12);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'skill' || type === 'item') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(580, now);
+                osc.frequency.exponentialRampToValueAtTime(1180, now + 0.2);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                osc.start(now);
+                osc.stop(now + 0.22);
+            } else if (type === 'bomb') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'damage') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(65, now + 0.25);
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            } else if (type === 'victory') {
+                osc.type = 'square';
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    osc.frequency.setValueAtTime(f, now + i * 0.08);
+                });
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').className = soundEnabled
+                ? 'fa-solid fa-volume-high'
+                : 'fa-solid fa-volume-xmark text-slate-500';
+        }
+
+        /**
+         * ==========================================
+         * 2. 중1 ~ 고3 학년별 x 5대 과목 핵심 문제 은행
+         * (총 180문항 수록 - 학년별/과목별 6문항씩 엄격 분리)
+         * ==========================================
+         */
+        const QUESTION_BANK = [
+            // ================= [중학교 1학년: m1] =================
+            // 중1 국어 (6문항)
+            {
+                id: 'm1_kor_1', grade: 'm1', subject: 'korean', tag: '중1 국어 · 품사의 분류',
+                q: '다음 중 체언(명사, 대명사, 수사)을 꾸며 주는 역할을 하는 품사는 무엇인가요?',
+                options: ['부사', '관형사', '감탄사', '조사'],
+                answer: 1,
+                explanation: '"새 책", "헌 옷"의 "새", "헌"처럼 체언 앞에서 체언의 뜻을 꾸며 주는 품사는 "관형사"입니다.'
+            },
+            {
+                id: 'm1_kor_2', grade: 'm1', subject: 'korean', tag: '중1 국어 · 비유의 표현',
+                q: '"내 마음은 호수요, 그대 노 저어 오오."에 사용된 주된 비유법은?',
+                options: ['직유법', '은유법', '의인법', '대유법'],
+                answer: 1,
+                explanation: '원관념(내 마음)을 보조관념(호수)에 직접 빗대어 "A는 B이다" 형태로 표현하는 비유법은 "은유법"입니다.'
+            },
+            {
+                id: 'm1_kor_3', grade: 'm1', subject: 'korean', tag: '중1 국어 · 단어의 형성',
+                q: '다음 중 둘 이상의 어근이 직접 결합하여 만들어진 "합성어"는 어느 것인가요?',
+                options: ['맨손', '햇과일', '밤낮', '짓밟다'],
+                answer: 2,
+                explanation: '"밤낮"은 어근 "밤"과 어근 "낮"이 결합한 합성어입니다. 나머지는 접두사(맨-, 햇-, 짓-)가 붙은 파생어입니다.'
+            },
+            {
+                id: 'm1_kor_4', grade: 'm1', subject: 'korean', tag: '중1 국어 · 자음 체계',
+                q: '국어의 자음 중 발음할 때 목청(성대)이 울리는 "유성음(울림소리)"에 해당하는 것은?',
+                options: ['ㄱ, ㄷ, ㅂ', 'ㄴ, ㄹ, ㅁ, ㅇ', 'ㅅ, ㅈ, ㅊ', 'ㅋ, ㅌ, ㅍ'],
+                answer: 1,
+                explanation: '국어 자음 중 비음(ㄴ, ㅁ, ㅇ)과 유음(ㄹ)은 발음 시 목청이 울리는 울림소리입니다.'
+            },
+            {
+                id: 'm1_kor_5', grade: 'm1', subject: 'korean', tag: '중1 국어 · 품사의 분류',
+                q: '"철수가 아주 빠르게 달린다."에서 "아주"와 "빠르게"가 주로 꾸며 주는 문장 성분은?',
+                options: ['체언(명사)', '용언(동사·형용사)', '조사', '감탄사'],
+                answer: 1,
+                explanation: '부사("아주")와 부사어("빠르게")는 주로 용언(동사, 형용사)이나 다른 부사를 수식합니다.'
+            },
+            {
+                id: 'm1_kor_6', grade: 'm1', subject: 'korean', tag: '중1 국어 · 시의 운율',
+                q: '소월의 시 <엄마야 누나야>에서 "엄마야 누나야 강변 살자"와 같이 같은 소리나 시어를 반복하여 얻는 효과는?',
+                options: ['운율(리듬감) 형성과 의미 강조', '사건의 극적 반전', '객관적 사실 전달', '비판적 어조 강화'],
+                answer: 0,
+                explanation: '시에서 유사한 음운, 시어, 통사 구조를 반복하면 음악적 리듬감(운율)이 형성되고 화자의 정서가 강조됩니다.'
+            },
+
+            // 중1 영어 (6문항)
+            {
+                id: 'm1_eng_1', grade: 'm1', subject: 'english', tag: '중1 영어 · be동사와 일반동사',
+                q: '다음 대화의 빈칸에 들어갈 가장 알맞은 말은?\nA: ______ your brother play soccer well?\nB: Yes, he does.',
+                options: ['Is', 'Are', 'Do', 'Does'],
+                answer: 3,
+                explanation: '주어(your brother)가 3인칭 단수이고 일반동사(play)가 쓰인 현재시제 의문문이므로 문장 맨 앞에 "Does"를 씁니다.'
+            },
+            {
+                id: 'm1_eng_2', grade: 'm1', subject: 'english', tag: '중1 영어 · 셀 수 없는 명사',
+                q: '다음 중 어법상 옳은 표현은 무엇인가요?',
+                options: ['two waters', 'a bread', 'three pieces of paper', 'many moneys'],
+                answer: 2,
+                explanation: 'paper(종이), water, bread, money는 셀 수 없는 명사이므로 단위 명사를 사용하여 "three pieces of paper"로 표현합니다.'
+            },
+            {
+                id: 'm1_eng_3', grade: 'm1', subject: 'english', tag: '중1 영어 · 현재진행형',
+                q: '빈칸에 들어갈 알맞은 형태는?\n"Look! The babies ______ on the bed right now."',
+                options: ['sleep', 'sleeps', 'are sleeping', 'is sleeping'],
+                answer: 2,
+                explanation: '복수 주어(The babies)와 "right now(지금)"가 함께 쓰였으므로 현재진행형 "are sleeping"이 알맞습니다.'
+            },
+            {
+                id: 'm1_eng_4', grade: 'm1', subject: 'english', tag: '중1 영어 · 인칭대명사 격변화',
+                q: '다음 문장의 빈칸에 알맞은 대명사는?\n"This is not my umbrella. ______ is blue."',
+                options: ['I', 'My', 'Me', 'Mine'],
+                answer: 3,
+                explanation: '"나의 것"이라는 의미의 소유대명사 "Mine(= my umbrella)"이 주어 자리에 와야 합니다.'
+            },
+            {
+                id: 'm1_eng_5', grade: 'm1', subject: 'english', tag: '중1 영어 · 빈도부사 위치',
+                q: '다음 중 빈도부사 "usually"의 위치가 어법상 옳은 문장은?',
+                options: [
+                    'He gets usually up at seven.',
+                    'He usually gets up at seven.',
+                    'Usually he is late never.',
+                    'She is late usually for school.'
+                ],
+                answer: 1,
+                explanation: '빈도부사(always, usually, often, sometimes, never)는 일반동사 앞, be동사·조동사 뒤에 위치합니다.'
+            },
+            {
+                id: 'm1_eng_6', grade: 'm1', subject: 'english', tag: '중1 영어 · 조동사 can',
+                q: '다음 중 어법상 어색한 문장은?',
+                options: [
+                    'Can you swim fast?',
+                    'She can plays the piano.',
+                    'He cannot speak French.',
+                    'They can help us today.'
+                ],
+                answer: 1,
+                explanation: '조동사 can 뒤에는 주어의 인칭·수와 관계없이 반드시 동사원형(play)이 와야 합니다.'
+            },
+
+            // 중1 수학 (6문항)
+            {
+                id: 'm1_math_1', grade: 'm1', subject: 'math', tag: '중1 수학 · 소인수분해',
+                q: '자연수 72를 소인수분해한 결과로 옳은 것은?',
+                options: ['2² × 3³', '2³ × 3²', '2⁴ × 3', '2 × 3² × 4'],
+                answer: 1,
+                explanation: '72 = 8 × 9 = 2³ × 3² 입니다. 소인수는 소수여야 하므로 4는 소인수가 아닙니다.'
+            },
+            {
+                id: 'm1_math_2', grade: 'm1', subject: 'math', tag: '중1 수학 · 일차방정식',
+                q: '일차방정식 3(x - 2) = x + 4 의 해는 무엇인가요?',
+                options: ['x = 2', 'x = 3', 'x = 5', 'x = 10'],
+                answer: 2,
+                explanation: '괄호를 풀면 3x - 6 = x + 4 이고, 이항하면 2x = 10 이므로 x = 5 입니다.'
+            },
+            {
+                id: 'm1_math_3', grade: 'm1', subject: 'math', tag: '중1 수학 · 정수와 유리수 계산',
+                q: '(-3)² - (-2) × 4 의 계산 결과는 얼마인가요?',
+                options: ['1', '14', '17', '-17'],
+                answer: 2,
+                explanation: '(-3)² = 9 이고, (-2) × 4 = -8 이므로 9 - (-8) = 9 + 8 = 17 입니다.'
+            },
+            {
+                id: 'm1_math_4', grade: 'm1', subject: 'math', tag: '중1 수학 · 최대공약수와 최소공배수',
+                q: '두 자연수 24와 36의 최대공약수와 최소공배수의 합은?',
+                options: ['60', '72', '84', '96'],
+                answer: 2,
+                explanation: '24 = 2³×3, 36 = 2²×3² 이므로 최대공약수는 12, 최소공배수는 72입니다. 합은 12 + 72 = 84 입니다.'
+            },
+            {
+                id: 'm1_math_5', grade: 'm1', subject: 'math', tag: '중1 수학 · 정비례와 반비례',
+                q: 'y가 x에 반비례하고 x = 3 일 때 y = 4 이다. x = -6 일 때 y의 값은?',
+                options: ['-8', '-2', '2', '8'],
+                answer: 1,
+                explanation: '반비례 관계식 y = a/x 에서 a = xy = 3 × 4 = 12 입니다. 따라서 x = -6 이면 y = 12 / (-6) = -2 입니다.'
+            },
+            {
+                id: 'm1_math_6', grade: 'm1', subject: 'math', tag: '중1 수학 · 다각형의 내각',
+                q: '정팔각형의 한 내각의 크기는 몇 도인가요?',
+                options: ['108°', '120°', '135°', '144°'],
+                answer: 2,
+                explanation: '정팔각형의 한 외각은 360° ÷ 8 = 45° 이므로 한 내각의 크기는 180° - 45° = 135° 입니다.'
+            },
+
+            // 중1 사회 (6문항)
+            {
+                id: 'm1_soc_1', grade: 'm1', subject: 'social', tag: '중1 사회 · 위도와 경도',
+                q: '지구의 기후대(열대, 온대, 한대) 형성에 가장 큰 영향을 미치는 지리적 요인은?',
+                options: ['경도', '위도', '해발 고도', '수륙 분포'],
+                answer: 1,
+                explanation: '위도에 따라 태양 에너지를 받는 양이 달라지므로 저위도에서 고위도로 갈수록 열대, 온대, 한대 기후가 나타납니다.'
+            },
+            {
+                id: 'm1_soc_2', grade: 'm1', subject: 'social', tag: '중1 사회 · 사회화와 지위',
+                q: '개인의 노력이나 성취와 관계없이 태어나면서부터 자연적으로 갖게 되는 지위는?',
+                options: ['성취 지위', '귀속 지위', '역할 갈등', '사회적 역할'],
+                answer: 1,
+                explanation: '아들, 딸, 왕족 등 선천적으로 주어지는 지위는 "귀속 지위", 학생, 의사 등 노력으로 얻는 지위는 "성취 지위"입니다.'
+            },
+            {
+                id: 'm1_soc_3', grade: 'm1', subject: 'social', tag: '중1 사회 · 경도와 시차',
+                q: '지구 자전으로 인해 경도 15° 차이가 날 때마다 발생하는 표준시의 차이는?',
+                options: ['15분', '30분', '1시간', '2시간'],
+                answer: 2,
+                explanation: '지구는 24시간 동안 360° 자전하므로 경도 15°마다 1시간의 시차가 발생합니다.'
+            },
+            {
+                id: 'm1_soc_4', grade: 'm1', subject: 'social', tag: '중1 사회 · 문화 이해의 태도',
+                q: '각 사회의 문화를 그 사회가 처한 환경과 역사적 맥락 속에서 이해하려는 태도는?',
+                options: ['자문화 중심주의', '문화 사대주의', '문화 상대주의', '문화 지체 현상'],
+                answer: 2,
+                explanation: '문화 간 우열을 가리지 않고 고유한 가치를 존중하며 맥락적으로 이해하는 태도는 "문화 상대주의"입니다.'
+            },
+            {
+                id: 'm1_soc_5', grade: 'm1', subject: 'social', tag: '중1 사회 · 지형 형성 작용',
+                q: '강물이 상류에서 운반한 모래와 진흙이 하류나 바다와 만나는 곳에 쌓여 형성된 부채꼴 모양의 퇴적 지형은?',
+                options: ['삼각주', '석회 동굴', '해식 애', '칼데라호'],
+                answer: 0,
+                explanation: '하천 하구에서 유속이 느려지며 퇴적물이 쌓여 만들어진 삼각형 모양의 비옥한 평야는 "삼각주"입니다.'
+            },
+            {
+                id: 'm1_soc_6', grade: 'm1', subject: 'social', tag: '중1 사회 · 사회 집단',
+                q: '가족이나 또래 집단처럼 구성원 간의 친밀한 대면 접촉과 전인격적 인간관계가 이루어지는 집단은?',
+                options: ['1차 집단', '2차 집단', '이익 사회', '관료제 조직'],
+                answer: 0,
+                explanation: '친밀감과 정서적 유대를 바탕으로 자연발생적으로 형성된 집단은 "1차 집단"입니다.'
+            },
+
+            // 중1 과학 (6문항)
+            {
+                id: 'm1_sci_1', grade: 'm1', subject: 'science', tag: '중1 과학 · 지권의 구조',
+                q: '지구 내부 구조 중 액체 상태로 추정되어 지진파 중 S파가 통과하지 못하는 층은?',
+                options: ['지각', '맨틀', '외핵', '내핵'],
+                answer: 2,
+                explanation: '외핵은 액체 상태의 철과 니켈로 이루어져 있어 고체만 통과하는 S파가 전달되지 못합니다.'
+            },
+            {
+                id: 'm1_sci_2', grade: 'm1', subject: 'science', tag: '중1 과학 · 기체의 성질',
+                q: '일정한 온도에서 기체의 부피는 압력에 반비례한다는 법칙은 무엇인가요?',
+                options: ['보일 법칙', '샤를 법칙', '질량 보존 법칙', '일정 성분비 법칙'],
+                answer: 0,
+                explanation: '온도가 일정할 때 압력이 2배가 되면 기체의 부피는 1/2로 줄어드는 현상은 "보일 법칙"입니다.'
+            },
+            {
+                id: 'm1_sci_3', grade: 'm1', subject: 'science', tag: '중1 과학 · 힘과 운동',
+                q: '지구에서 질량이 6kg인 물체를 중력이 지구의 1/6인 달에 가져갔을 때, 달에서의 질량과 무게는? (지구 중력가속도 약 9.8m/s²)',
+                options: ['질량 1kg, 무게 9.8N', '질량 6kg, 무게 9.8N', '질량 6kg, 무게 58.8N', '질량 1kg, 무게 58.8N'],
+                answer: 1,
+                explanation: '질량은 측정 장소가 바뀌어도 변하지 않으므로 6kg 그대로이고, 무게는 중력에 비례하므로 58.8N × (1/6) = 9.8N 입니다.'
+            },
+            {
+                id: 'm1_sci_4', grade: 'm1', subject: 'science', tag: '중1 과학 · 생물의 다양성',
+                q: '생물 분류의 기본 단위로, 자연 상태에서 짝짓기하여 생식 능력이 있는 자손을 낳을 수 있는 무리는?',
+                options: ['속', '과', '종', '문'],
+                answer: 2,
+                explanation: '생물 분류 체계(종-속-과-목-강-문-계)에서 가장 기본이 되는 단위는 "종"입니다.'
+            },
+            {
+                id: 'm1_sci_5', grade: 'm1', subject: 'science', tag: '중1 과학 · 상태 변화와 열에너지',
+                q: '물질이 상태 변화할 때 주변으로 열에너지를 "방출"하는 변화는 어느 것인가요?',
+                options: ['융해(고체→액체)', '기화(액체→기체)', '승화(고체→기체)', '응고(액체→고체)'],
+                answer: 3,
+                explanation: '액체가 고체로 얼어붙는 "응고", 기체가 액체로 변하는 "액화" 과정에서는 주변으로 열에너지를 방출합니다.'
+            },
+            {
+                id: 'm1_sci_6', grade: 'm1', subject: 'science', tag: '중1 과학 · 빛과 파동',
+                q: '빛의 삼원색인 빨강(R), 초록(G), 파랑(B)을 모두 같은 밝기로 합성했을 때 나타나는 색은?',
+                options: ['노란색', '자홍색', '청록색', '흰색'],
+                answer: 3,
+                explanation: '빛의 삼원색(빨강, 초록, 파랑)을 모두 합치면 흰색(백색광)이 됩니다.'
+            },
+
+            // ================= [중학교 2학년: m2] =================
+            // 중2 국어 (6문항)
+            {
+                id: 'm2_kor_1', grade: 'm2', subject: 'korean', tag: '중2 국어 · 담화의 개념',
+                q: '글이나 말에서 문장과 문장을 의미적으로 자연스럽게 이어 주는 "응집성"을 높이는 장치가 아닌 것은?',
+                options: ['지시 표현(이, 그, 저)', '접속 표현(그리고, 그러나)', '어휘의 반복과 대용', '화자의 목소리 크기'],
+                answer: 3,
+                explanation: '지시어, 접속어, 어휘 반복 등은 텍스트 내의 문장들을 긴밀하게 연결해 주는 응집성 장치입니다.'
+            },
+            {
+                id: 'm2_kor_2', grade: 'm2', subject: 'korean', tag: '중2 국어 · 한글 창제 원리',
+                q: '훈민정음 초성 기본자 "ㄱ, ㄴ, ㅁ, ㅅ, ㅇ"을 만든 제자 원리는 무엇인가요?',
+                options: ['가획의 원리', '상형의 원리', '합성의 원리', '음양의 원리'],
+                answer: 1,
+                explanation: '초성 기본자 5자는 발음 기관(어금니, 혀, 입술, 이, 목구멍)의 모양을 본뜬 "상형의 원리"로 만들어졌습니다.'
+            },
+            {
+                id: 'm2_kor_3', grade: 'm2', subject: 'korean', tag: '중2 국어 · 표준 발음법',
+                q: '받침 "ㄲ, ㅋ"과 "ㅅ, ㅆ, ㅈ, ㅊ, ㅌ"이 어말이나 자음 앞에서 대표음으로 발음될 때 각각 무엇으로 바뀌나요?',
+                options: ['[ㄱ], [ㄷ]', '[ㄱ], [ㅅ]', '[ㅋ], [ㄷ]', '[ㅇ], [ㄴ]'],
+                answer: 0,
+                explanation: '음절의 끝소리 규칙에 따라 국어 받침은 [ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ]의 7개 자음만 발음됩니다.'
+            },
+            {
+                id: 'm2_kor_4', grade: 'm2', subject: 'korean', tag: '중2 국어 · 설명 방법',
+                q: '대상을 일정한 기준에 따라 종류별로 나누어 설명하는 방법(예: 악기는 현악기, 관악기, 타악기로 나뉜다)은?',
+                options: ['정의', '예시', '분류', '인과'],
+                answer: 2,
+                explanation: '공통된 기준에 따라 대상을 체계적으로 묶어 나누는 설명 방법은 "분류"입니다.'
+            },
+            {
+                id: 'm2_kor_5', grade: 'm2', subject: 'korean', tag: '중2 국어 · 시적 화자와 어조',
+                q: '김소월의 시 <진달래꽃>에서 "나 보기가 역겨워 가실 때에는 / 말없이 고이 보내 드리우리다"에 담긴 주된 정서는?',
+                options: ['이별의 슬픔과 애이불비(슬프지만 겉으로 드러내지 않음)', '사회 현실에 대한 분노', '자연 속에서의 한가로운 즐거움', '고향에 대한 자부심'],
+                answer: 0,
+                explanation: '사랑하는 임과의 이별을 받아들이며 슬픔을 인내하고 축복하는 "애이불비"의 정서가 담겨 있습니다.'
+            },
+            {
+                id: 'm2_kor_6', grade: 'm2', subject: 'korean', tag: '중2 국어 · 중성 제자 원리',
+                q: '훈민정음 중성 기본자 "ㆍ, ㅡ, ㅣ"가 본뜬 세 가지 요소(천지인)로 옳은 것은?',
+                options: ['하늘, 땅, 사람', '해, 달, 별', '산, 강, 바다', '봄, 여름, 가을'],
+                answer: 0,
+                explanation: 'ㆍ는 하늘의 둥근 모양, ㅡ는 땅의 평평한 모양, ㅣ는 사람이 서 있는 모양을 본뜬 천지인(天地人) 원리입니다.'
+            },
+
+            // 중2 영어 (6문항)
+            {
+                id: 'm2_eng_1', grade: 'm2', subject: 'english', tag: '중2 영어 · to부정사의 용법',
+                q: '다음 문장의 밑줄 친 부분과 쓰임이 같은 것은?\n"I went to the library <u>to borrow</u> some books."',
+                options: [
+                    'My dream is to be a pilot.',
+                    'I need something cold to drink.',
+                    'She studied hard to pass the exam.',
+                    'To learn English is interesting.'
+                ],
+                answer: 2,
+                explanation: '예문은 "~하기 위해서"라는 목적을 나타내는 부사적 용법입니다. ③번 역시 "시험에 합격하기 위해"라는 부사적 용법(목적)입니다.'
+            },
+            {
+                id: 'm2_eng_2', grade: 'm2', subject: 'english', tag: '중2 영어 · 비교급 강조',
+                q: '다음 중 비교급 "faster"를 강조하기 위해 빈칸에 들어갈 수 없는 단어는?\n"A cheetah runs ______ faster than a lion."',
+                options: ['much', 'even', 'far', 'very'],
+                answer: 3,
+                explanation: '비교급 앞에는 much, even, still, far, a lot을 써서 "훨씬"이라는 뜻을 강조하며, "very"는 원급만 수식합니다.'
+            },
+            {
+                id: 'm2_eng_3', grade: 'm2', subject: 'english', tag: '중2 영어 · 현재완료 용법',
+                q: '다음 문장의 현재완료 시제와 같은 용법으로 쓰인 것은?\n"I have been to Jeju Island twice."',
+                options: [
+                    'She has just finished her homework.',
+                    'He has lived in Busan since 2018.',
+                    'Have you ever seen a shooting star?',
+                    'They have lost their car keys.'
+                ],
+                answer: 2,
+                explanation: '예문의 "have been to ~ twice"는 과거부터 현재까지의 "경험"을 나타내며, "Have you ever ~?" 역시 경험을 묻는 표현입니다.'
+            },
+            {
+                id: 'm2_eng_4', grade: 'm2', subject: 'english', tag: '중2 영어 · 5형식 사역동사',
+                q: '빈칸에 어법상 가장 알맞은 것은?\n"My mom made me ______ my room before dinner."',
+                options: ['clean', 'to clean', 'cleaned', 'cleaning'],
+                answer: 0,
+                explanation: '사역동사 make, have, let은 목적어와 목적격 보어가 능동 관계일 때 목적격 보어 자리에 동사원형(clean)을 취합니다.'
+            },
+            {
+                id: 'm2_eng_5', grade: 'm2', subject: 'english', tag: '중2 영어 · 수동태 전환',
+                q: '다음 능동태 문장을 수동태로 바르게 전환한 것은?\n"Shakespeare wrote Hamlet."',
+                options: [
+                    'Hamlet is written by Shakespeare.',
+                    'Hamlet was written by Shakespeare.',
+                    'Hamlet wrote by Shakespeare.',
+                    'Hamlet has written by Shakespeare.'
+                ],
+                answer: 1,
+                explanation: '과거시제 능동태(wrote)의 수동태는 "was/were + 과거분사(written)" 형태로 씁니다.'
+            },
+            {
+                id: 'm2_eng_6', grade: 'm2', subject: 'english', tag: '중2 영어 · 동명사 목적어 동사',
+                q: '빈칸에 들어갈 알맞은 형태는?\n"Would you mind ______ the window? It\'s cold."',
+                options: ['close', 'to close', 'closing', 'closed'],
+                answer: 2,
+                explanation: 'mind, enjoy, finish, give up, avoid 등의 동사는 목적어로 동명사(-ing)만을 취합니다.'
+            },
+
+            // 중2 수학 (6문항)
+            {
+                id: 'm2_math_1', grade: 'm2', subject: 'math', tag: '중2 수학 · 연립방정식',
+                q: '연립방정식 { x + y = 7, 2x - y = 5 } 의 해 (x, y)는 무엇인가요?',
+                options: ['(3, 4)', '(4, 3)', '(5, 2)', '(2, 5)'],
+                answer: 1,
+                explanation: '두 식을 변끼리 더하면 3x = 12 → x = 4 입니다. 이를 첫째 식에 대입하면 y = 3 입니다.'
+            },
+            {
+                id: 'm2_math_2', grade: 'm2', subject: 'math', tag: '중2 수학 · 일차함수',
+                q: '일차함수 y = -2x + 4 의 그래프의 x절편과 y절편의 합은?',
+                options: ['2', '4', '6', '8'],
+                answer: 2,
+                explanation: 'y = 0 일 때 x = 2 (x절편), x = 0 일 때 y = 4 (y절편)이므로 두 절편의 합은 2 + 4 = 6 입니다.'
+            },
+            {
+                id: 'm2_math_3', grade: 'm2', subject: 'math', tag: '중2 수학 · 지수법칙',
+                q: '(a³)² × a⁴ ÷ a⁵ 을 간단히 한 식은?',
+                options: ['a⁴', 'a⁵', 'a⁶', 'a⁷'],
+                answer: 1,
+                explanation: '(a³)² = a⁶ 이므로 a⁶ × a⁴ ÷ a⁵ = a^(6 + 4 - 5) = a⁵ 입니다.'
+            },
+            {
+                id: 'm2_math_4', grade: 'm2', subject: 'math', tag: '중2 수학 · 일차부등식',
+                q: '일차부등식 -2x + 5 > 11 을 만족하는 가장 큰 정수 x는?',
+                options: ['-4', '-3', '-2', '3'],
+                answer: 0,
+                explanation: '-2x > 6 양변을 -2로 나누면 부등호 방향이 바뀌어 x < -3 이 됩니다. 따라서 가장 큰 정수는 -4 입니다.'
+            },
+            {
+                id: 'm2_math_5', grade: 'm2', subject: 'math', tag: '중2 수학 · 삼각형의 외심과 내심',
+                q: '삼각형의 세 변의 수직이등분선의 교점으로, 세 꼭짓점에 이르는 거리가 모두 같은 점은?',
+                options: ['무게중심', '외심', '내심', '수심'],
+                answer: 1,
+                explanation: '외접원의 중심인 "외심"은 세 변의 수직이등분선의 교점이며 세 꼭짓점까지의 거리가 외접원의 반지름으로 같습니다.'
+            },
+            {
+                id: 'm2_math_6', grade: 'm2', subject: 'math', tag: '중2 수학 · 확률의 계산',
+                q: '서로 다른 두 개의 주사위를 동시에 던질 때, 나오는 두 눈의 수의 합이 5가 될 확률은?',
+                options: ['1/12', '1/9', '5/36', '1/6'],
+                answer: 1,
+                explanation: '전체 36가지 중 합이 5인 경우는 (1,4), (2,3), (3,2), (4,1)의 4가지이므로 확률은 4/36 = 1/9 입니다.'
+            },
+
+            // 중2 사회 (6문항)
+            {
+                id: 'm2_soc_1', grade: 'm2', subject: 'social', tag: '중2 역사 · 고려의 문화',
+                q: '고려 시대 부처의 힘으로 몽골의 침략을 물리치기 위해 조판한 세계적인 문화유산은?',
+                options: ['직지심체요절', '팔만대장경', '삼국사기', '훈민정음 해례본'],
+                answer: 1,
+                explanation: '몽골 침입기 강화도에서 제작되어 현재 해인사 장경판전에 보관된 세계기록유산은 "팔만대장경"입니다.'
+            },
+            {
+                id: 'm2_soc_2', grade: 'm2', subject: 'social', tag: '중2 역사 · 조선 전기',
+                q: '세종 대왕 때 집현전 학자들을 중심으로 편찬하여 백성들에게 우리 풍토에 맞는 농법을 알린 책은?',
+                options: ['농사직설', '동의보감', '경국대전', '삼강행실도'],
+                answer: 0,
+                explanation: '우리나라 실정에 맞는 농사법을 정리한 "농사직설"은 세종 때 편찬되었습니다.'
+            },
+            {
+                id: 'm2_soc_3', grade: 'm2', subject: 'social', tag: '중2 역사 · 고려의 대외 관계',
+                q: '993년 거란(요)의 1차 침입 당시 외교 담판을 통해 오히려 압록강 동쪽의 강동 6주를 획득한 고려의 관리는?',
+                options: ['강감찬', '서희', '윤관', '최무선'],
+                answer: 1,
+                explanation: '서희는 거란 장수 소손녕과의 외교 담판을 통해 여진을 몰아내고 강동 6주를 확보했습니다.'
+            },
+            {
+                id: 'm2_soc_4', grade: 'm2', subject: 'social', tag: '중2 역사 · 조선 후기 실학',
+                q: '정약용이 수원 화성을 축조할 때 무거운 돌을 쉽게 들어 올리기 위해 고안한 기구는?',
+                options: ['측우기', '자격루', '거중기', '혼천의'],
+                answer: 2,
+                explanation: '정약용은 도르래의 원리를 응용한 "거중기"를 설계하여 수원 화성 공사 기간과 비용을 크게 줄였습니다.'
+            },
+            {
+                id: 'm2_soc_5', grade: 'm2', subject: 'social', tag: '중2 사회 · 민주주의와 선거',
+                q: '일정한 연령 이상의 모든 국민에게 성별·재산·학력에 관계없이 선거권을 부여하는 민주 선거의 4대 원칙은?',
+                options: ['보통 선거', '평등 선거', '직접 선거', '비밀 선거'],
+                answer: 0,
+                explanation: '누구에게나 동등한 자격을 부여하는 것은 "보통 선거", 표의 가치를 같게 하는 것은 "평등 선거"입니다.'
+            },
+            {
+                id: 'm2_soc_6', grade: 'm2', subject: 'social', tag: '중2 역사 · 세계사(르네상스)',
+                q: '14세기 이탈리아에서 시작되어 신 중심의 중세 문화에서 벗어나 인간 중심의 고대 그리스·로마 문화를 부흥시킨 운동은?',
+                options: ['종교 개혁', '르네상스', '산업 혁명', '십자군 전쟁'],
+                answer: 1,
+                explanation: '인문주의(휴머니즘)를 바탕으로 문학과 예술의 부흥을 이끈 운동은 "르네상스"입니다.'
+            },
+
+            // 중2 과학 (6문항)
+            {
+                id: 'm2_sci_1', grade: 'm2', subject: 'science', tag: '중2 과학 · 전기와 자기',
+                q: '전압이 12V인 전원에 저항이 4Ω인 니크롬선을 연결했을 때 흐르는 전류의 세기는?',
+                options: ['0.3 A', '3 A', '8 A', '48 A'],
+                answer: 1,
+                explanation: '옴의 법칙 I = V / R 에 따라 전류 I = 12V / 4Ω = 3A 입니다.'
+            },
+            {
+                id: 'm2_sci_2', grade: 'm2', subject: 'science', tag: '중2 과학 · 광합성',
+                q: '식물의 엽록체에서 빛에너지를 이용해 이산화 탄소와 물로 양분(포도당)을 만드는 과정은?',
+                options: ['증산 작용', '광합성', '세포 호흡', '삼투 현상'],
+                answer: 1,
+                explanation: '광합성은 빛에너지를 화학 에너지(포도당)로 전환하며 산소를 방출하는 과정입니다.'
+            },
+            {
+                id: 'm2_sci_3', grade: 'm2', subject: 'science', tag: '중2 과학 · 물질의 구성',
+                q: '원자를 구성하는 입자 중 원자핵 내부에 있으며 (+)전하를 띠는 입자는 무엇인가요?',
+                options: ['전자', '양성자', '중성자', '이온'],
+                answer: 1,
+                explanation: '원자핵은 (+)전하를 띠는 양성자와 전하를 띠지 않는 중성자로 이루어져 있으며, 주위를 (-)전하의 전자가 돕니다.'
+            },
+            {
+                id: 'm2_sci_4', grade: 'm2', subject: 'science', tag: '중2 과학 · 소화와 순환',
+                q: '침 속에 들어 있는 소화 효소인 아밀레이스(아밀라아제)가 분해하는 영양소는?',
+                options: ['녹말(탄수화물)', '단백질', '지방', '비타민'],
+                answer: 0,
+                explanation: '입안의 침에 포함된 아밀레이스는 녹말을 엿당으로 분해합니다.'
+            },
+            {
+                id: 'm2_sci_5', grade: 'm2', subject: 'science', tag: '중2 과학 · 태양계',
+                q: '태양계 행성 중 자전축이 공전 궤도면과 거의 나란하게 누운 채 자전하는 목성형 행성은?',
+                options: ['화성', '목성', '천왕성', '해왕성'],
+                answer: 2,
+                explanation: '천왕성은 자전축이 약 98° 기울어져 있어 공전 궤도면에 거의 누운 상태로 자전합니다.'
+            },
+            {
+                id: 'm2_sci_6', grade: 'm2', subject: 'science', tag: '중2 과학 · 물질의 특성',
+                q: '순수한 물과 소금물을 가열할 때 끓는점의 변화를 바르게 비교한 것은?',
+                options: [
+                    '물은 100℃에서 일정하게 끓고, 소금물은 100℃보다 높은 온도에서 끓으며 온도가 계속 오른다.',
+                    '물과 소금물 모두 100℃에서 온도가 일정하게 유지된다.',
+                    '소금물이 순수한 물보다 더 낮은 온도에서 끓는다.',
+                    '물은 끓는 동안 온도가 계속 상승한다.'
+                ],
+                answer: 0,
+                explanation: '순물질(물)은 상태 변화 구간에서 온도가 일정하지만, 혼합물(소금물)은 끓는점이 높고 끓는 동안 농도가 진해져 온도가 계속 상승합니다.'
+            },
+
+            // ================= [중학교 3학년: m3] =================
+            // 중3 국어 (6문항)
+            {
+                id: 'm3_kor_1', grade: 'm3', subject: 'korean', tag: '중3 국어 · 음운 변동',
+                q: '단어 "굳이"가 [구지]로 발음될 때 일어나는 음운 변동 현상은?',
+                options: ['비음화', '유음화', '구개음화', '된소리되기'],
+                answer: 2,
+                explanation: '끝소리 ㄷ, ㅌ이 모음 ㅣ를 만나 [ㅈ, ㅊ]으로 바뀌는 현상은 "구개음화"입니다.'
+            },
+            {
+                id: 'm3_kor_2', grade: 'm3', subject: 'korean', tag: '중3 국어 · 문장 성분',
+                q: '"민수가 드디어 고등학생이 되었다."에서 "고등학생이"의 문장 성분은?',
+                options: ['주어', '목적어', '보어', '관형어'],
+                answer: 2,
+                explanation: '서술어 "되다/아니다" 앞에서 의미를 보충해 주는 문장 성분은 "보어"입니다.'
+            },
+            {
+                id: 'm3_kor_3', grade: 'm3', subject: 'korean', tag: '중3 국어 · 문장의 짜임',
+                q: '다음 중 두 개 이상의 홑문장이 "그리고, 그러나" 등의 의미로 대등하게 이어진 문장은?',
+                options: [
+                    '비가 오면 소풍이 취소된다.',
+                    '인생은 짧고 예술은 길다.',
+                    '나는 네가 합격하기를 바란다.',
+                    '지혜는 마음씨가 매우 착하다.'
+                ],
+                answer: 1,
+                explanation: '"인생은 짧고 예술은 길다"는 앞뒤 절의 의미가 대등하게 연결된 대등하게 이어진문장입니다.'
+            },
+            {
+                id: 'm3_kor_4', grade: 'm3', subject: 'korean', tag: '중3 국어 · 음운 변동(비음화)',
+                q: '단어 "국물"이 [궁물]로 발음되는 현상처럼 받침 ㄱ, ㄷ, ㅂ이 ㄴ, ㅁ 앞에서 비음 [ㅇ, ㄴ, ㅁ]으로 바뀌는 현상은?',
+                options: ['비음화', '유음화', '거센소리되기', '음운 탈락'],
+                answer: 0,
+                explanation: '파열음(ㄱ, ㄷ, ㅂ)이 비음(ㄴ, ㅁ)의 영향을 받아 같은 조음 위치의 비음(ㅇ, ㄴ, ㅁ)으로 동화되는 현상이 "비음화"입니다.'
+            },
+            {
+                id: 'm3_kor_5', grade: 'm3', subject: 'korean', tag: '중3 국어 · 관형사절을 안은문장',
+                q: '"어제 내가 읽은 책은 정말 재미있었다."에서 안긴문장 "어제 내가 읽은"의 역할은?',
+                options: ['명사절', '관형사절', '부사절', '인용절'],
+                answer: 1,
+                explanation: '관형사형 어미 "-은"이 붙어 체언("책")을 수식하는 관형어 역할을 하므로 "관형사절"입니다.'
+            },
+            {
+                id: 'm3_kor_6', grade: 'm3', subject: 'korean', tag: '중3 국어 · 시점과 서술자',
+                q: '소설에서 작품 밖의 서술자가 등장인물의 속마음과 과거·미래까지 모두 꿰뚫어 보며 서술하는 시점은?',
+                options: ['1인칭 주인공 시점', '1인칭 관찰자 시점', '3인칭 관찰자 시점', '전지적 작가 시점'],
+                answer: 3,
+                explanation: '서술자가 신과 같은 위치에서 모든 인물의 심리와 사건의 내막을 전지적으로 서술하는 것은 "전지적 작가 시점"입니다.'
+            },
+
+            // 중3 영어 (6문항)
+            {
+                id: 'm3_eng_1', grade: 'm3', subject: 'english', tag: '중3 영어 · 가정법 과거',
+                q: '빈칸에 알맞은 말은?\n"If I ______ rich, I would travel around the world."',
+                options: ['am', 'was', 'were', 'will be'],
+                answer: 2,
+                explanation: '현재 사실의 반대를 가정하는 가정법 과거의 if절에서는 be동사로 "were"를 사용합니다.'
+            },
+            {
+                id: 'm3_eng_2', grade: 'm3', subject: 'english', tag: '중3 영어 · 관계대명사',
+                q: '선행사를 포함하고 있으며 "~하는 것"으로 해석되는 관계대명사는?',
+                options: ['who', 'which', 'that', 'what'],
+                answer: 3,
+                explanation: '관계대명사 "what"은 "the thing which"의 의미로 선행사를 자체에 포함하고 있습니다.'
+            },
+            {
+                id: 'm3_eng_3', grade: 'm3', subject: 'english', tag: '중3 영어 · 과거완료(대과거)',
+                q: '빈칸에 알맞은 시제는?\n"When I arrived at the station, the train ______ already ______."',
+                options: ['has / left', 'had / left', 'was / leaving', 'will / leave'],
+                answer: 1,
+                explanation: '기차역에 도착한 과거 시점(arrived)보다 기차가 떠난 일이 더 먼저 일어난 대과거이므로 과거완료 "had left"를 씁니다.'
+            },
+            {
+                id: 'm3_eng_4', grade: 'm3', subject: 'english', tag: '중3 영어 · 관계대명사의 계속적 용법',
+                q: '다음 중 콤마(,) 뒤에 쓸 수 없는 관계대명사는?\n"He has two sons, ______ became doctors."',
+                options: ['who', 'that', 'whom', 'which'],
+                answer: 1,
+                explanation: '관계대명사의 계속적 용법(콤마 뒤)에서는 "that"과 "what"을 사용할 수 없습니다.'
+            },
+            {
+                id: 'm3_eng_5', grade: 'm3', subject: 'english', tag: '중3 영어 · so ~ that 구문',
+                q: '"The box was so heavy that I couldn\'t lift it."과 같은 뜻의 문장은?',
+                options: [
+                    'The box was heavy enough for me to lift.',
+                    'The box was too heavy for me to lift.',
+                    'The box was so heavy to lift it.',
+                    'The box was very heavy to lifting.'
+                ],
+                answer: 1,
+                explanation: '"so + 형용사/부사 + that + 주어 + can\'t"는 "too + 형용사/부사 + (for + 목적격) + to부정사"로 바꿔 쓸 수 있습니다.'
+            },
+            {
+                id: 'm3_eng_6', grade: 'm3', subject: 'english', tag: '중3 영어 · 접속사 although',
+                q: '빈칸에 문맥상 가장 알맞은 접속사는?\n"______ it was raining heavily, they continued the soccer match."',
+                options: ['Because', 'Unless', 'Although', 'If'],
+                answer: 2,
+                explanation: '"비가 심하게 내렸음에도 불구하고 경기를 계속했다"는 양보의 의미이므로 "Although(비록 ~일지라도)"가 알맞습니다.'
+            },
+
+            // 중3 수학 (6문항)
+            {
+                id: 'm3_math_1', grade: 'm3', subject: 'math', tag: '중3 수학 · 이차방정식',
+                q: '이차방정식 x² - 5x + 6 = 0 의 두 근의 합과 곱의 차(합 - 곱)는?',
+                options: ['-1', '1', '5', '11'],
+                answer: 0,
+                explanation: '두 근이 2, 3이므로 합은 5, 곱은 6입니다. 따라서 5 - 6 = -1 입니다.'
+            },
+            {
+                id: 'm3_math_2', grade: 'm3', subject: 'math', tag: '중3 수학 · 삼각비',
+                q: 'sin 30° + cos 60° + tan 45° 의 값은 얼마인가요?',
+                options: ['1', '1.5', '2', '2.5'],
+                answer: 2,
+                explanation: 'sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1 이므로 0.5 + 0.5 + 1 = 2 입니다.'
+            },
+            {
+                id: 'm3_math_3', grade: 'm3', subject: 'math', tag: '중3 수학 · 제곱근과 실수',
+                q: '√18 + √50 - √8 을 간단히 계산한 결과는?',
+                options: ['4√2', '6√2', '8√2', '10√2'],
+                answer: 1,
+                explanation: '3√2 + 5√2 - 2√2 = (3 + 5 - 2)√2 = 6√2 입니다.'
+            },
+            {
+                id: 'm3_math_4', grade: 'm3', subject: 'math', tag: '중3 수학 · 이차함수의 꼭짓점',
+                q: '이차함수 y = 2(x - 3)² + 5 의 그래프의 꼭짓점의 좌표는?',
+                options: ['(-3, 5)', '(3, 5)', '(3, -5)', '(-3, -5)'],
+                answer: 1,
+                explanation: '표준형 y = a(x - p)² + q 에서 꼭짓점의 좌표는 (p, q)이므로 (3, 5)입니다.'
+            },
+            {
+                id: 'm3_math_5', grade: 'm3', subject: 'math', tag: '중3 수학 · 원주각과 중심각',
+                q: '한 원에서 호 AB에 대한 중심각의 크기가 110°일 때, 같은 호 AB에 대한 원주각의 크기는?',
+                options: ['45°', '55°', '110°', '220°'],
+                answer: 1,
+                explanation: '한 호에 대한 원주각의 크기는 그 호에 대한 중심각의 크기의 1/2이므로 110° ÷ 2 = 55° 입니다.'
+            },
+            {
+                id: 'm3_math_6', grade: 'm3', subject: 'math', tag: '중3 수학 · 대푯값과 산포도',
+                q: '자료 { 4, 6, 8, 10, 12 } 의 평균과 분산은 각각 얼마인가요?',
+                options: ['평균 8, 분산 6', '평균 8, 분산 8', '평균 9, 분산 8', '평균 8, 분산 40'],
+                answer: 1,
+                explanation: '평균은 8이고, 편차는 -4, -2, 0, 2, 4 이므로 편차 제곱의 평균(분산)은 (16+4+0+4+16)/5 = 40/5 = 8 입니다.'
+            },
+
+            // 중3 사회 (6문항)
+            {
+                id: 'm3_soc_1', grade: 'm3', subject: 'social', tag: '중3 역사 · 일제 강점기',
+                q: '1919년 3·1 운동 직후 독립운동을 체계적으로 이끌기 위해 상하이에서 수립된 기관은?',
+                options: ['대한제국', '대한민국 임시 정부', '신간회', '조선 건국 동맹'],
+                answer: 1,
+                explanation: '3·1 운동의 결과로 1919년 4월 상하이에서 민주 공화제를 표방한 대한민국 임시 정부가 수립되었습니다.'
+            },
+            {
+                id: 'm3_soc_2', grade: 'm3', subject: 'social', tag: '중3 사회 · 시장 가격',
+                q: '어떤 재화의 가격이 상승할 때 일반적으로 나타나는 시장의 변화는?',
+                options: ['수요량 증가', '공급량 감소', '수요량 감소 및 공급량 증가', '수요와 공급 불변'],
+                answer: 2,
+                explanation: '가격이 오르면 소비자는 구매를 줄이고(수요량 감소), 생산자는 판매를 늘립니다(공급량 증가).'
+            },
+            {
+                id: 'm3_soc_3', grade: 'm3', subject: 'social', tag: '중3 역사 · 독립협회',
+                q: '1898년 서재필 등이 중심이 된 독립협회가 서울 종로에서 개최하여 근대적 민권 의식을 일깨운 대중 집회는?',
+                options: ['만민 공동회', '독립문 건립', '신민회 결성', '6·10 만세 운동'],
+                answer: 0,
+                explanation: '독립협회는 관리와 시민이 함께 참여해 국정 개혁과 자주국권을 논의한 "만민 공동회"를 개최했습니다.'
+            },
+            {
+                id: 'm3_soc_4', grade: 'm3', subject: 'social', tag: '중3 사회 · 기본권의 종류',
+                q: '국민이 국가의 정치 과정에 참여할 수 있는 권리로 선거권, 공무 담임권, 국민 투표권 등을 포함하는 기본권은?',
+                options: ['자유권', '평등권', '참정권', '사회권'],
+                answer: 2,
+                explanation: '국가 의사 결정에 능동적으로 참여하는 권리는 "참정권"입니다.'
+            },
+            {
+                id: 'm3_soc_5', grade: 'm3', subject: 'social', tag: '중3 사회 · 국내 총생산(GDP)',
+                q: '일정 기간 동안 한 나라의 국경 안에서 새롭게 생산된 모든 최종 재화와 서비스의 시장 가치를 합한 지표는?',
+                options: ['국내 총생산(GDP)', '소비자 물가 지수(CPI)', '실업률', '기준 금리'],
+                answer: 0,
+                explanation: '국경(영토)을 기준으로 일정 기간 내 최종 생산물의 시장 가치를 합산한 경제 지표는 "국내 총생산(GDP)"입니다.'
+            },
+            {
+                id: 'm3_soc_6', grade: 'm3', subject: 'social', tag: '중3 역사 · 민주화 운동',
+                q: '1987년 6월 민주 항쟁의 결과로 여야 합의를 통해 이루어진 개헌의 핵심 내용은?',
+                options: ['대통령 간선제 도입', '5년 단임의 대통령 직선제 개헌', '의원 내각제 전환', '지방 자치제 폐지'],
+                answer: 1,
+                explanation: '6월 민주 항쟁으로 6·29 민주화 선언이 발표되었고, 5년 단임 대통령 직선제 개헌이 이루어졌습니다.'
+            },
+
+            // 중3 과학 (6문항)
+            {
+                id: 'm3_sci_1', grade: 'm3', subject: 'science', tag: '중3 과학 · 운동 에너지',
+                q: '질량이 2kg인 물체가 4m/s의 속력으로 운동할 때, 운동 에너지는 몇 J인가요?',
+                options: ['8 J', '16 J', '32 J', '64 J'],
+                answer: 1,
+                explanation: '운동 에너지 Ek = 1/2 × m × v² = 1/2 × 2 × 4² = 16 J 입니다.'
+            },
+            {
+                id: 'm3_sci_2', grade: 'm3', subject: 'science', tag: '중3 과학 · 기권의 층상 구조',
+                q: '오존층이 존재하여 태양 자외선을 흡수하고, 높이 올라갈수록 기온이 높아지는 층은?',
+                options: ['대류권', '성층권', '중간권', '열권'],
+                answer: 1,
+                explanation: '성층권은 오존층의 자외선 흡수로 인해 고도가 높아질수록 기온이 상승하며 대기가 안정합니다.'
+            },
+            {
+                id: 'm3_sci_3', grade: 'm3', subject: 'science', tag: '중3 과학 · 화학 반응의 법칙',
+                q: '마그네슘과 산소가 반응하여 산화 마그네슘을 만들 때 질량비가 항상 3 : 2 로 일정하게 성립하는 법칙은?',
+                options: ['질량 보존 법칙', '일정 성분비 법칙', '기체 반응 법칙', '아보가드로 법칙'],
+                answer: 1,
+                explanation: '화합물을 구성하는 성분 원소 사이에는 항상 일정한 질량비가 성립한다는 법칙은 "일정 성분비 법칙(프루스트)"입니다.'
+            },
+            {
+                id: 'm3_sci_4', grade: 'm3', subject: 'science', tag: '중3 과학 · 멘델의 유전 원리',
+                q: '순종의 둥근 완두(RR)와 주름진 완두(rr)를 교배하여 얻은 잡종 1대(Rr)를 자가 수분했을 때, 잡종 2대의 표현형 분리비는?',
+                options: ['1 : 1', '2 : 1', '3 : 1', '9 : 3 : 3 : 1'],
+                answer: 2,
+                explanation: 'Rr × Rr 교배 시 유전자형은 RR : Rr : rr = 1 : 2 : 1 이며, 우성(둥근 완두) : 열성(주름진 완두) 표현형 비는 3 : 1 입니다.'
+            },
+            {
+                id: 'm3_sci_5', grade: 'm3', subject: 'science', tag: '중3 과학 · 눈의 조절 작용',
+                q: '어두운 영화관에 들어갔을 때 우리 눈에서 일어나는 동공의 크기 변화는?',
+                options: ['동공이 커진다', '동공이 작아진다', '수정체가 얇아진다', '변화가 없다'],
+                answer: 0,
+                explanation: '어두운 곳에서는 눈으로 들어오는 빛의 양을 늘리기 위해 홍채가 수축하여 "동공이 커집니다".'
+            },
+            {
+                id: 'm3_sci_6', grade: 'm3', subject: 'science', tag: '중3 과학 · 자유 낙하 운동',
+                q: '공기 저항이 없을 때 자유 낙하하는 물체의 속력은 매초 약 얼마씩 일정하게 증가하나요?',
+                options: ['4.9 m/s', '9.8 m/s', '19.6 m/s', '속력이 일정하다'],
+                answer: 1,
+                explanation: '지표면 부근에서 자유 낙하하는 물체는 중력 가속도에 의해 매초 약 9.8m/s씩 속력이 일정하게 증가합니다.'
+            },
+
+            // ================= [고등학교 1학년: h1] =================
+            // 고1 국어 (6문항)
+            {
+                id: 'h1_kor_1', grade: 'h1', subject: 'korean', tag: '고1 국어 · 중세 국어',
+                q: '훈민정음 언해본의 "나랏말ᄊᆞ미 듕귁에 달아"에서 "듕귁에"의 조사 "에"의 현대어 의미는?',
+                options: ['~에서(처소)', '~와/과(비교)', '~에게(여격)', '~로(수단)'],
+                answer: 1,
+                explanation: '중세 국어에서 "에"는 오늘날의 비교 부사격 조사 "~와/과(중국과 달라)"의 의미로 쓰였습니다.'
+            },
+            {
+                id: 'h1_kor_2', grade: 'h1', subject: 'korean', tag: '고1 국어 · 문학 갈래',
+                q: '고려 시대에 주로 향유되었으며, 3음보 율격, 분연체, 후렴구의 특징을 지닌 시가 갈래는?',
+                options: ['향가', '고려가요(속요)', '경기체가', '시조'],
+                answer: 1,
+                explanation: '청산별곡, 가시리 등 고려가요는 3음보, 분연체, 후렴구가 발달한 평민들의 노래입니다.'
+            },
+            {
+                id: 'h1_kor_3', grade: 'h1', subject: 'korean', tag: '고1 국어 · 높임 표현',
+                q: '"할머니께서 진지를 잡수신다."에 사용된 높임법의 종류를 바르게 짝지은 것은?',
+                options: [
+                    '주체 높임법만 사용됨',
+                    '객체 높임법과 상대 높임법',
+                    '주체 높임법(께서, 잡수시다)과 상대 높임법(해라체)',
+                    '객체 높임법만 사용됨'
+                ],
+                answer: 2,
+                explanation: '주어인 "할머니"를 높이는 주체 높임 조사 "께서"와 특수 어휘 "잡수시다", 그리고 해라체 종결어미 "-는다"가 쓰였습니다.'
+            },
+            {
+                id: 'h1_kor_4', grade: 'h1', subject: 'korean', tag: '고1 국어 · 중세 국어 표기법',
+                q: '중세 국어에서 앞 음절의 받침을 뒤 음절의 초성으로 옮겨 적는 표기 방식(예: 곶 + 이 → 고지)은?',
+                options: ['이어적기(연철)', '끊어적기(분철)', '거듭적기(중철)', '팔종성법'],
+                answer: 0,
+                explanation: '소리 나는 대로 앞 음절의 종성을 뒤 음절의 초성에 연이어 적는 방식은 "이어적기(연철)"입니다.'
+            },
+            {
+                id: 'h1_kor_5', grade: 'h1', subject: 'korean', tag: '고1 국어 · 피동 표현',
+                q: '다음 중 능동문을 피동문으로 바꾼 문장으로 가장 자연스러운 것은? (이중 피동 제외)',
+                options: [
+                    '그 사실이 모두에게 밝혀졌다.',
+                    '창문이 바람에 의해 열려졌다.',
+                    '글씨가 칠판에 쓰여졌다.',
+                    '그의 오해가 드디어 풀려졌다.'
+                ],
+                answer: 0,
+                explanation: '②, ③, ④는 피동 접미사(-리-, -이-)와 "-어지다"가 겹친 불필요한 이중 피동 표현입니다.'
+            },
+            {
+                id: 'h1_kor_6', grade: 'h1', subject: 'korean', tag: '고1 국어 · 한글 맞춤법',
+                q: '다음 중 한글 맞춤법에 어긋난 표기는 어느 것인가요?',
+                options: ['며칠 동안 비가 왔다.', '어이없는 실수를 했다.', '금새 날씨가 어두워졌다.', '오랜만에 친구를 만났다.'],
+                answer: 2,
+                explanation: '"금시에"가 줄어든 부사는 "금새"가 아니라 "금세"로 표기해야 옳습니다.'
+            },
+
+            // 고1 영어 (6문항)
+            {
+                id: 'h1_eng_1', grade: 'h1', subject: 'english', tag: '고1 영어 · 분사구문',
+                q: '빈칸에 어법상 알맞은 것은?\n"______ from a distance, the rock looks like a human face."',
+                options: ['Seeing', 'Seen', 'To see', 'Saw'],
+                answer: 1,
+                explanation: '주절의 주어(the rock)가 멀리서 "보여지는(수동)" 대상이므로 과거분사 "Seen"이 알맞습니다.'
+            },
+            {
+                id: 'h1_eng_2', grade: 'h1', subject: 'english', tag: '고1 영어 · 관계부사',
+                q: '다음 중 빈칸에 들어갈 말로 가장 적절한 것은?\n"I still remember the day ______ we first met."',
+                options: ['which', 'where', 'when', 'why'],
+                answer: 2,
+                explanation: '선행사(the day)가 시간을 나타내고 뒤에 완전한 절(we first met)이 오므로 관계부사 "when"을 씁니다.'
+            },
+            {
+                id: 'h1_eng_3', grade: 'h1', subject: 'english', tag: '고1 영어 · It ~ that 강조구문',
+                q: '다음 문장의 밑줄 친 "that"과 쓰임이 같은 것은?\n"It was yesterday <u>that</u> I lost my wallet."',
+                options: [
+                    'It is true that she won the prize.',
+                    'It was Tom that broke the window.',
+                    'I know that he is honest.',
+                    'The rumor that he left is false.'
+                ],
+                answer: 1,
+                explanation: '예문은 "It ~ that" 강조구문입니다. ②번 역시 주어인 Tom을 강조하는 "It ~ that" 강조구문입니다.'
+            },
+            {
+                id: 'h1_eng_4', grade: 'h1', subject: 'english', tag: '고1 영어 · with 분사구문',
+                q: '빈칸에 어법상 알맞은 형태는?\n"He was listening to music with his eyes ______."',
+                options: ['close', 'closing', 'closed', 'to close'],
+                answer: 2,
+                explanation: '"with + 목적어(his eyes) + 분사" 구문에서 눈은 감겨진(수동) 상태이므로 과거분사 "closed"가 알맞습니다.'
+            },
+            {
+                id: 'h1_eng_5', grade: 'h1', subject: 'english', tag: '고1 영어 · 수일치',
+                q: '빈칸에 알맞은 동사는?\n"The number of students who use smartphones ______ increasing rapidly."',
+                options: ['is', 'are', 'were', 'have'],
+                answer: 0,
+                explanation: '"The number of + 복수명사(~의 수)"가 주어일 때는 단수 취급하므로 단수 동사 "is"를 씁니다.'
+            },
+            {
+                id: 'h1_eng_6', grade: 'h1', subject: 'english', tag: '고1 영어 · 당위성 should 생략',
+                q: '빈칸에 어법상 알맞은 동사 형태는?\n"The doctor insisted that she ______ more rest immediately."',
+                options: ['takes', 'took', 'take', 'taking'],
+                answer: 2,
+                explanation: '주장·요구·제안 동사(insist) 뒤의 that절이 "~해야 한다"는 당위성을 나타낼 때는 "(should) + 동사원형(take)"을 씁니다.'
+            },
+
+            // 고1 수학 (6문항)
+            {
+                id: 'h1_math_1', grade: 'h1', subject: 'math', tag: '고1 수학 · 나머지정리',
+                q: '다항식 P(x) = x³ - 2x + 5 를 일차식 (x - 2)로 나누었을 때의 나머지는?',
+                options: ['5', '7', '9', '13'],
+                answer: 2,
+                explanation: '나머지정리에 의해 x = 2 를 대입하면 P(2) = 2³ - 2(2) + 5 = 8 - 4 + 5 = 9 입니다.'
+            },
+            {
+                id: 'h1_math_2', grade: 'h1', subject: 'math', tag: '고1 수학 · 집합과 명제',
+                q: '명제 "x = 2 이면 x² = 4 이다"의 대우 명제로 옳은 것은?',
+                options: [
+                    'x² = 4 이면 x = 2 이다.',
+                    'x ≠ 2 이면 x² ≠ 4 이다.',
+                    'x² ≠ 4 이면 x ≠ 2 이다.',
+                    'x² = 4 이면 x ≠ 2 이다.'
+                ],
+                answer: 2,
+                explanation: '명제 p → q 의 대우는 ~q → ~p 이므로 "x² ≠ 4 이면 x ≠ 2 이다"입니다.'
+            },
+            {
+                id: 'h1_math_3', grade: 'h1', subject: 'math', tag: '고1 수학 · 복소수 계산',
+                q: '허수단위 i 에 대하여 i + i² + i³ + i⁴ 의 값은 얼마인가요?',
+                options: ['-1', '0', '1', 'i'],
+                answer: 1,
+                explanation: 'i + (-1) + (-i) + 1 = 0 입니다. 연속한 4개의 i 거듭제곱의 합은 항상 0입니다.'
+            },
+            {
+                id: 'h1_math_4', grade: 'h1', subject: 'math', tag: '고1 수학 · 직선의 방정식',
+                q: '두 직선 2x + y - 3 = 0 과 ax - 4y + 1 = 0 이 서로 수직일 때, 상수 a의 값은?',
+                options: ['-2', '1', '2', '8'],
+                answer: 2,
+                explanation: '두 직선 ax+by+c=0, a\'x+b\'y+c\'=0 이 수직일 조건은 aa\' + bb\' = 0 이므로 2a - 4 = 0 → a = 2 입니다.'
+            },
+            {
+                id: 'h1_math_5', grade: 'h1', subject: 'math', tag: '고1 수학 · 순열과 조합',
+                q: '서로 다른 6명 중에서 대표 2명을 뽑는 경우의 수 ₆C₂ 는 얼마인가요?',
+                options: ['12', '15', '30', '36'],
+                answer: 1,
+                explanation: '₆C₂ = (6 × 5) / (2 × 1) = 15 입니다.'
+            },
+            {
+                id: 'h1_math_6', grade: 'h1', subject: 'math', tag: '고1 수학 · 산술·기하 평균',
+                q: 'x > 0 일 때, x + (9 / x) 의 최솟값은 얼마인가요?',
+                options: ['3', '6', '9', '18'],
+                answer: 1,
+                explanation: '산술·기하 평균 부등식에 의해 x + (9/x) ≥ 2√(x · 9/x) = 2 × 3 = 6 (단, 등호는 x = 3 일 때 성립)입니다.'
+            },
+
+            // 고1 사회 (6문항)
+            {
+                id: 'h1_soc_1', grade: 'h1', subject: 'social', tag: '고1 통합사회 · 인권과 정의',
+                q: '존 롤스(J. Rawls)가 정의의 원칙을 도출하기 위해 설정한 가상의 상황으로, 자신의 사회적 지위를 모르는 상태는?',
+                options: ['자연 상태', '무지의 베일', '만인의 투쟁', '보이지 않는 손'],
+                answer: 1,
+                explanation: '롤스는 "무지의 베일" 속에서 합리적 개인들이 최소 수혜자에게 최대 이익을 주는 차등의 원칙에 합의한다고 보았습니다.'
+            },
+            {
+                id: 'h1_soc_2', grade: 'h1', subject: 'social', tag: '고1 통합사회 · 세계화와 무역',
+                q: '한 나라가 다른 나라보다 더 적은 기회비용으로 재화를 생산할 수 있을 때 그 재화에 특화하여 무역해야 한다는 이론은?',
+                options: ['절대 우위론', '비교 우위론', '보호 무역론', '중상주의'],
+                answer: 1,
+                explanation: '리카도의 "비교 우위론"은 절대 우위가 없더라도 기회비용이 상대적으로 적은 재화를 특화해 교역하면 양국 모두 이익을 얻는다는 이론입니다.'
+            },
+            {
+                id: 'h1_soc_3', grade: 'h1', subject: 'social', tag: '고1 통합사회 · 시장 실패와 정부 개입',
+                q: '국방, 치안, 가로등처럼 비경합성과 비배제성을 지녀 시장에 맡기면 과소 생산되는 재화는?',
+                options: ['공공재', '사유재', '열등재', '기펜재'],
+                answer: 0,
+                explanation: '무임승차 문제가 발생해 민간 기업이 충분히 공급하지 못하는 재화는 "공공재"입니다.'
+            },
+            {
+                id: 'h1_soc_4', grade: 'h1', subject: 'social', tag: '고1 통합사회 · 자연관',
+                q: '레오폴드(A. Leopold)가 주장한 사상으로, 도덕적 고려의 범위를 토양, 물, 식물, 동물 등 생태계 전체로 확장한 윤리관은?',
+                options: ['인간 중심주의', '동물 중심주의', '생명 중심주의', '생태 중심주의(대지 윤리)'],
+                answer: 3,
+                explanation: '레오폴드의 "대지 윤리"는 생태계 전체를 하나의 도덕적 공동체로 보는 생태 중심주의 윤리입니다.'
+            },
+            {
+                id: 'h1_soc_5', grade: 'h1', subject: 'social', tag: '고1 한국사 · 삼국 시대',
+                q: '4세기 후반 백제 근초고왕의 업적으로 옳은 것은?',
+                options: [
+                    '평양성 공격으로 고구려 고국원왕 전사 및 마한 잔여 세력 통합',
+                    '불교 공인과 율령 반포',
+                    '수도를 사비(부여)로 천도',
+                    '대가야 정복과 한강 유역 장악'
+                ],
+                answer: 0,
+                explanation: '근초고왕은 백제의 전성기를 이끌며 고구려 평양성을 공격해 고국원왕을 전사시키고 요서·산둥·규슈로 진출했습니다.'
+            },
+            {
+                id: 'h1_soc_6', grade: 'h1', subject: 'social', tag: '고1 통합사회 · 합리적 선택',
+                q: '어떤 선택을 함으로써 포기해야 하는 다른 대안들 중 가장 가치가 큰 것을 무엇이라 하나요?',
+                options: ['매몰 비용', '기회비용', '한계 효용', '고정 비용'],
+                answer: 1,
+                explanation: '선택으로 인해 포기한 대안 중 최선의 가치는 "기회비용", 이미 지출되어 회수할 수 없는 비용은 "매몰 비용"입니다.'
+            },
+
+            // 고1 과학 (6문항)
+            {
+                id: 'h1_sci_1', grade: 'h1', subject: 'science', tag: '고1 통합과학 · 우주 초기 원소',
+                q: '빅뱅 우주론에서 우주 초기 약 38만 년경 온도가 약 3,000K로 낮아지면서 형성된 빛은?',
+                options: ['적외선 배경 복사', '우주 배경 복사', '감마선 폭발', '중력파'],
+                answer: 1,
+                explanation: '원자가 형성되면서 빛이 물질과 분리되어 우주 공간으로 퍼져나간 "우주 배경 복사"는 빅뱅 우주론의 결정적 증거입니다.'
+            },
+            {
+                id: 'h1_sci_2', grade: 'h1', subject: 'science', tag: '고1 통합과학 · 주기율표',
+                q: '주기율표의 1족 원소 중 수소를 제외한 리튬(Li), 나트륨(Na), 칼륨(K) 등을 무엇이라 부르나요?',
+                options: ['알칼리 금속', '할로젠 원소', '비활성 기체', '전이 원소'],
+                answer: 0,
+                explanation: '1족 금속 원소인 "알칼리 금속"은 원자가 전자가 1개여서 반응성이 매우 크며 물과 격렬히 반응해 수소 기체를 발생시킵니다.'
+            },
+            {
+                id: 'h1_sci_3', grade: 'h1', subject: 'science', tag: '고1 통합과학 · 화학 결합',
+                q: '염화 나트륨(NaCl)처럼 금속 양이온(Na⁺)과 비금속 음이온(Cl⁻) 사이의 정전기적 인력으로 형성되는 결합은?',
+                options: ['공유 결합', '이온 결합', '금속 결합', '수소 결합'],
+                answer: 1,
+                explanation: '양이온과 음이온 사이의 정전기적 인력으로 이루어지는 결합은 "이온 결합"이며, 액체나 수용액 상태에서 전기 전도성이 있습니다.'
+            },
+            {
+                id: 'h1_sci_4', grade: 'h1', subject: 'science', tag: '고1 통합과학 · 생명 시스템',
+                q: '세포 내에서 유전 정보(DNA)를 바탕으로 아미노산을 연결하여 단백질을 합성하는 세포 소기관은?',
+                options: ['리보솜', '미토콘드리아', '엽록체', '리소좀'],
+                answer: 0,
+                explanation: 'mRNA의 유전 정보를 읽어 단백질을 합성하는 장소는 "리보솜"입니다.'
+            },
+            {
+                id: 'h1_sci_5', grade: 'h1', subject: 'science', tag: '고1 통합과학 · 운동량과 충격량',
+                q: '달걀을 푹신한 방석 위에 떨어뜨릴 때 깨지지 않는 이유로 가장 적절한 것은?',
+                options: [
+                    '충격량의 크기가 작아지기 때문에',
+                    '충돌 시간을 길게 하여 평균 힘(충격력)을 줄이기 때문에',
+                    '달걀의 운동량 변화량이 0이 되기 때문에',
+                    '중력 가속도가 감소하기 때문에'
+                ],
+                answer: 1,
+                explanation: '운동량 변화량(충격량 I = F × Δt)이 같을 때 충돌 시간(Δt)을 길게 하면 물체가 받는 평균 힘(F)이 작아집니다.'
+            },
+            {
+                id: 'h1_sci_6', grade: 'h1', subject: 'science', tag: '고1 통합과학 · 산과 염기',
+                q: '묽은 염산(HCl)과 수산화 나트륨(NaOH) 수용액이 반응하여 물과 염화 나트륨이 생성되는 반응은?',
+                options: ['산화 환원 반응', '중화 반응', '광합성 반응', '열분해 반응'],
+                answer: 1,
+                explanation: '산의 수소 이온(H⁺)과 염기의 수산화 이온(OH⁻)이 1:1로 반응해 물(H₂O)을 만들고 열을 방출하는 반응은 "중화 반응"입니다.'
+            },
+
+            // ================= [고등학교 2학년: h2] =================
+            // 고2 국어 (6문항)
+            {
+                id: 'h2_kor_1', grade: 'h2', subject: 'korean', tag: '고2 국어 · 문학사(가사)',
+                q: '정철의 <관동별곡>에서 화자가 임금에 대한 그리움(연군의 정)과 백성을 다스리는 포부 사이에서 내적 갈등을 겪는 부분은?',
+                options: ['소양강 내린 물이 어디로 가는고', '동해로 가자스라 북극을 뵈와고저', '천근을 못내 보와 하해에 나리니', '명월이 천산만락에 아니 비췬 데 없다'],
+                answer: 0,
+                explanation: '"소양강 내린 물이 어디로 가는고(한양으로 흐르니 임금이 계신 곳)"에서 연군의 정과 목민관의 책무 사이의 갈등이 드러납니다.'
+            },
+            {
+                id: 'h2_kor_2', grade: 'h2', subject: 'korean', tag: '고2 국어 · 언어와 매체',
+                q: '다음 단어 중 접두사가 결합한 "파생어"에 해당하는 것은?',
+                options: ['밤낮', '돌다리', '풋사과', '논밭'],
+                answer: 2,
+                explanation: '"풋사과"는 접두사 "풋-(덜 익은)"과 어근 "사과"가 결합한 파생어입니다. 나머지는 어근+어근의 합성어입니다.'
+            },
+            {
+                id: 'h2_kor_3', grade: 'h2', subject: 'korean', tag: '고2 문학 · 향가(제망매가)',
+                q: '월명사의 <제망매가>에서 죽은 누이와의 이별의 슬픔을 종교적 믿음(미타찰에서 다시 만남)으로 승화시킨 구절의 표현은?',
+                options: ['이에 가을 이른 바람에 여기저기 떨어질 잎처럼', '한 가지에 나고 가는 곳 모르온저', '아아, 미타찰에서 만날 나 도 닦아 기다리겠노라', '생사 길은 예 있으매 머뭇거리고'],
+                answer: 2,
+                explanation: '낙구("아아, 미타찰에서 만날 나~")에서 극락세계에서의 재회를 기약하며 인간적 슬픔을 불교적 신앙으로 극복하고 있습니다.'
+            },
+            {
+                id: 'h2_kor_4', grade: 'h2', subject: 'korean', tag: '고2 언어와 매체 · 용언의 활용',
+                q: '어간 "푸르-"에 어미 "-어"가 결합할 때 "푸르러"로 활용하는 불규칙 활용은?',
+                options: ['르 불규칙 활용', '러 불규칙 활용', '우 불규칙 활용', '여 불규칙 활용'],
+                answer: 1,
+                explanation: '"이르다(도착하다)", "푸르다", "누르다(노랗다)"는 어미 "-어"가 "-러"로 바뀌는 "러 불규칙 활용"입니다.'
+            },
+            {
+                id: 'h2_kor_5', grade: 'h2', subject: 'korean', tag: '고2 문학 · 현대소설(미스터 방)',
+                q: '채만식의 소설 <미스터 방>에서 해방 직후 미군 통역관으로 행세하며 부당한 권력을 휘두르는 인물을 풍자하는 주된 기법은?',
+                options: ['풍자와 희화화', '전기적(기이한) 사건 전개', '의식의 흐름 기법', '액자식 구성'],
+                answer: 0,
+                explanation: '채만식은 기회주의적 인물(방삼복)의 언행을 과장하고 비꼬는 "풍자와 희화화"를 통해 해방 공간의 세태를 비판했습니다.'
+            },
+            {
+                id: 'h2_kor_6', grade: 'h2', subject: 'korean', tag: '고2 독서 · 논증의 오류',
+                q: '상대방 주장의 논리적 근거를 반박하지 않고 상대방의 인격, 나이, 직업 등을 문제 삼아 주장을 깎아내리는 오류는?',
+                options: ['인신공격의 오류', '성급한 일반화의 오류', '순환 논증의 오류', '흑백 사고의 오류'],
+                answer: 0,
+                explanation: '논지 대신 발언자의 개인적 속성이나 인품을 비난하여 논증을 무력화하려는 오류는 "인신공격의 오류"입니다.'
+            },
+
+            // 고2 영어 (6문항)
+            {
+                id: 'h2_eng_1', grade: 'h2', subject: 'english', tag: '고2 영어 · 조동사 + have p.p.',
+                q: '빈칸에 문맥상 가장 알맞은 표현은?\n"The ground is completely wet. It ______ rained last night."',
+                options: ['must have', 'cannot have', 'should have', 'would rather'],
+                answer: 0,
+                explanation: '땅이 흠뻑 젖어 있는 근거를 바탕으로 과거 사실에 대한 강한 추측("~했음에 틀림없다")을 나타내므로 "must have p.p."가 적절합니다.'
+            },
+            {
+                id: 'h2_eng_2', grade: 'h2', subject: 'english', tag: '고2 영어 · 도치 구문',
+                q: '부정어구가 문두에 나와 도치가 일어난 문장으로 어법상 옳은 것은?',
+                options: [
+                    'Never I have seen such a beautiful sunset.',
+                    'Never have I seen such a beautiful sunset.',
+                    'Never did I seen such a beautiful sunset.',
+                    'Never I saw such a beautiful sunset.'
+                ],
+                answer: 1,
+                explanation: '부정어(Never)가 문장 맨 앞에 오면 의문문 어순(조동사 + 주어 + 본동사)으로 도치되므로 "Never have I seen~"이 옳습니다.'
+            },
+            {
+                id: 'h2_eng_3', grade: 'h2', subject: 'english', tag: '고2 영어 · 가정법 과거완료',
+                q: '빈칸에 알맞은 형태는?\n"If you had studied harder, you ______ passed the exam."',
+                options: ['will have', 'would have', 'would', 'had'],
+                answer: 1,
+                explanation: '과거 사실의 반대를 가정하는 가정법 과거완료는 "If + 주어 + had p.p., 주어 + would/could/might + have p.p." 형태입니다.'
+            },
+            {
+                id: 'h2_eng_4', grade: 'h2', subject: 'english', tag: '고2 영어 · 관계대명사 vs 관계부사',
+                q: '빈칸에 알맞은 관계사는?\n"This is the museum ______ we visited during our trip to Paris."',
+                options: ['where', 'which', 'in which', 'what'],
+                answer: 1,
+                explanation: '선행사(the museum)가 장소이지만 뒤에 타동사 visited의 목적어가 빠져 있는 불완전한 절이므로 목적격 관계대명사 "which"를 씁니다.'
+            },
+            {
+                id: 'h2_eng_5', grade: 'h2', subject: 'english', tag: '고2 영어 · 복합관계부사',
+                q: '빈칸에 문맥상 가장 알맞은 말은?\n"______ hard you try, you cannot change the past."',
+                options: ['Whatever', 'However', 'Whenever', 'Wherever'],
+                answer: 1,
+                explanation: '형용사/부사(hard)를 수식하여 "아무리 ~할지라도(No matter how)"라는 양보의 의미를 이끄는 복합관계부사는 "However"입니다.'
+            },
+            {
+                id: 'h2_eng_6', grade: 'h2', subject: 'english', tag: '고2 영어 · 완료부정사',
+                q: '다음 두 문장이 같은 뜻이 되도록 빈칸을 채우면?\n"It seems that he was rich." = "He seems ______ rich."',
+                options: ['to be', 'to have been', 'being', 'having been'],
+                answer: 1,
+                explanation: '주절의 시제(seems, 현재)보다 종속절의 시제(was, 과거)가 앞설 때는 완료부정사 "to have p.p.(to have been)"를 사용합니다.'
+            },
+
+            // 고2 수학 (6문항)
+            {
+                id: 'h2_math_1', grade: 'h2', subject: 'math', tag: '고2 수학Ⅰ · 로그의 성질',
+                q: 'log₂ 12 - log₂ 3 + log₃ 9 의 값은 얼마인가요?',
+                options: ['2', '3', '4', '5'],
+                answer: 2,
+                explanation: 'log₂(12/3) + log₃(3²) = log₂ 4 + 2 = 2 + 2 = 4 입니다.'
+            },
+            {
+                id: 'h2_math_2', grade: 'h2', subject: 'math', tag: '고2 수학Ⅱ · 미분계수',
+                q: '함수 f(x) = x³ - 2x + 1 에 대하여 f\'(2) 의 값은?',
+                options: ['8', '10', '12', '14'],
+                answer: 1,
+                explanation: '도함수 f\'(x) = 3x² - 2 이므로 x = 2 를 대입하면 f\'(2) = 3(4) - 2 = 10 입니다.'
+            },
+            {
+                id: 'h2_math_3', grade: 'h2', subject: 'math', tag: '고2 수학Ⅰ · 삼각함수의 성질',
+                q: 'θ가 제2사분면의 각이고 sin θ = 3/5 일 때, cos θ 의 값은?',
+                options: ['-4/5', '-3/4', '3/4', '4/5'],
+                answer: 0,
+                explanation: 'sin²θ + cos²θ = 1 이므로 cos²θ = 1 - 9/25 = 16/25 이고, 제2사분면에서 cos θ < 0 이므로 -4/5 입니다.'
+            },
+            {
+                id: 'h2_math_4', grade: 'h2', subject: 'math', tag: '고2 수학Ⅰ · 등비수열의 합',
+                q: '첫째항이 3이고 공비가 2인 등비수열의 첫째항부터 제5항까지의 합 S₅는?',
+                options: ['45', '63', '93', '96'],
+                answer: 2,
+                explanation: 'S₅ = 3(2⁵ - 1) / (2 - 1) = 3 × 31 = 93 입니다.'
+            },
+            {
+                id: 'h2_math_5', grade: 'h2', subject: 'math', tag: '고2 수학Ⅱ · 함수의 극한',
+                q: 'lim(x→2) (x² - 4) / (x - 2) 의 극한값은 얼마인가요?',
+                options: ['0', '2', '4', '발산한다'],
+                answer: 2,
+                explanation: '분자를 인수분해하면 (x-2)(x+2)이므로 (x-2)를 약분한 뒤 x=2를 대입하면 2 + 2 = 4 입니다.'
+            },
+            {
+                id: 'h2_math_6', grade: 'h2', subject: 'math', tag: '고2 수학Ⅱ · 극댓값과 극솟값',
+                q: '함수 f(x) = x³ - 3x + 2 의 극댓값은 얼마인가요?',
+                options: ['0', '2', '4', '6'],
+                answer: 2,
+                explanation: 'f\'(x) = 3x² - 3 = 3(x+1)(x-1) = 0 에서 x = -1 일 때 극대이므로 f(-1) = -1 + 3 + 2 = 4 입니다.'
+            },
+
+            // 고2 사회 (6문항)
+            {
+                id: 'h2_soc_1', grade: 'h2', subject: 'social', tag: '고2 윤리와 사상 · 유교',
+                q: '맹자(孟子)가 주장한 인간 본성론과 이를 바탕으로 제시한 정치 사상은?',
+                options: ['성악설 - 예치', '성선설 - 왕도 정치', '백지설 - 덕치', '성무선악설 - 법치'],
+                answer: 1,
+                explanation: '맹자는 인간이 선천적으로 사단(측은·수오·사양·시비지심)을 지닌다는 "성선설"과 인의에 바탕을 둔 "왕도 정치"를 주장했습니다.'
+            },
+            {
+                id: 'h2_soc_2', grade: 'h2', subject: 'social', tag: '고2 세계지리 · 기후 그래프',
+                q: '여름에는 아열대 고압대의 영향으로 고온 건조하고, 겨울에는 편서풍의 영향으로 온난 습윤한 기후는?',
+                options: ['서안 해양성 기후', '지중해성 기후', '사바나 기후', '냉대 습윤 기후'],
+                answer: 1,
+                explanation: '여름철 건기, 겨울철 우기가 나타나는 "지중해성 기후(Cs)"에서는 올리브, 포도 등의 수목 농업이 발달합니다.'
+            },
+            {
+                id: 'h2_soc_3', grade: 'h2', subject: 'social', tag: '고2 윤리와 사상 · 칸트 윤리학',
+                q: '칸트(I. Kant)가 제시한 도덕 법칙의 형식으로, 조건 없이 무조건적으로 따라야 하는 도덕적 명령은?',
+                options: ['가언 명령', '정언 명령', '최대 다수의 최대 행복', '자연법 명령'],
+                answer: 1,
+                explanation: '칸트는 어떤 목적을 위한 수단이 아니라 그 자체로 선한 의지에서 비롯되는 무조건적 도덕 명령을 "정언 명령"이라 했습니다.'
+            },
+            {
+                id: 'h2_soc_4', grade: 'h2', subject: 'social', tag: '고2 한국지리 · 카르스트 지형',
+                q: '강원도 삼척·영월, 충북 단양 등지에 주로 분포하며, 석회암이 빗물이나 지하수의 용식 작용을 받아 형성된 지형은?',
+                options: ['카르스트 지형(돌리네, 석회 동굴)', '화산 지형(용암 동굴)', '해안 사구', '범람원'],
+                answer: 0,
+                explanation: '고생대 조선 누층군의 석회암 지대에서 빗물의 용식 작용으로 웅덩이(돌리네)와 석회 동굴이 발달한 지형은 "카르스트 지형"입니다.'
+            },
+            {
+                id: 'h2_soc_5', grade: 'h2', subject: 'social', tag: '고2 경제 · 수요의 가격 탄력성',
+                q: '어떤 재화의 가격이 10% 상승했을 때 수요량이 20% 감소했다면, 이 재화의 수요의 가격 탄력성과 성격은?',
+                options: ['탄력성 2 (탄력적)', '탄력성 0.5 (비탄력적)', '탄력성 1 (단위 탄력적)', '완전 비탄력적'],
+                answer: 0,
+                explanation: '수요의 가격 탄력성 = |수요량 변화율(%) / 가격 변화율(%)| = |-20% / 10%| = 2 이므로 1보다 커서 탄력적입니다.'
+            },
+            {
+                id: 'h2_soc_6', grade: 'h2', subject: 'social', tag: '고2 동아시아사 · 성리학',
+                q: '남송 시대의 주희(주자)가 집대성하였으며, 이(理)와 기(氣)의 개념으로 우주와 인간의 본성을 탐구한 유학 사상은?',
+                options: ['양명학', '성리학(주자학)', '훈고학', '고증학'],
+                answer: 1,
+                explanation: '주희가 집대성한 "성리학"은 이후 고려 말 한반도와 일본 에도 막부에도 전래되어 동아시아의 지배 사상이 되었습니다.'
+            },
+
+            // 고2 과학 (6문항)
+            {
+                id: 'h2_sci_1', grade: 'h2', subject: 'science', tag: '고2 화학Ⅰ · 몰(mol)과 기체',
+                q: '0℃, 1기압에서 기체 1몰의 부피가 22.4L일 때, 이산화 탄소(CO₂) 11.2L의 질량은 몇 g인가요? (단, 원자량 C=12, O=16)',
+                options: ['11 g', '22 g', '33 g', '44 g'],
+                answer: 1,
+                explanation: 'CO₂의 분자량은 12 + 16×2 = 44 입니다. 11.2L는 0.5몰이므로 질량은 44 × 0.5 = 22g 입니다.'
+            },
+            {
+                id: 'h2_sci_2', grade: 'h2', subject: 'science', tag: '고2 생명과학Ⅰ · 흥분의 전도',
+                q: '뉴런이 자극을 받아 막전위가 상승하는 "탈분극"이 일어날 때 주로 일어나는 이온의 이동은?',
+                options: ['Na⁺ 통로를 통한 Na⁺의 유입', 'K⁺ 통로를 통한 K⁺의 유출', 'Na⁺-K⁺ 펌프에 의한 능동 수송', 'Cl⁻ 이온의 세포 밖 이동'],
+                answer: 0,
+                explanation: '역치 이상의 자극을 받으면 나트륨(Na⁺) 통로가 열려 세포 밖의 Na⁺이 세포 안으로 급격히 유입되면서 탈분극이 일어납니다.'
+            },
+            {
+                id: 'h2_sci_3', grade: 'h2', subject: 'science', tag: '고2 물리학Ⅰ · 역학적 에너지 보존',
+                q: '마찰이 없는 높이 20m 지점에서 가만히 놓아 자유 낙하시킨 물체가 지면에 도달하기 직전의 속력은? (단, 중력가속도 g = 10m/s²)',
+                options: ['10 m/s', '20 m/s', '30 m/s', '40 m/s'],
+                answer: 1,
+                explanation: 'mgh = 1/2 mv² 에서 v = √(2gh) = √(2 × 10 × 20) = √400 = 20 m/s 입니다.'
+            },
+            {
+                id: 'h2_sci_4', grade: 'h2', subject: 'science', tag: '고2 지구과학Ⅰ · 판 구조론',
+                q: '대서양 중앙 해령이나 동아프리카 열곡대처럼 두 판이 서로 멀어지면서 새로운 해양 지각이 생성되는 경계는?',
+                options: ['발산형 경계', '수렴형 경계(섭입형)', '수렴형 경계(충돌형)', '보존형 경계'],
+                answer: 0,
+                explanation: '맨틀 대류의 상승부에서 판이 양쪽으로 갈라지며 마그마가 분출해 새 지각이 만들어지는 곳은 "발산형 경계"입니다.'
+            },
+            {
+                id: 'h2_sci_5', grade: 'h2', subject: 'science', tag: '고2 화학Ⅰ · 전기 음성도',
+                q: '주기율표에서 공유 전자쌍을 끌어당기는 힘의 척도인 "전기 음성도"가 가장 큰 원소는?',
+                options: ['플루오린(F)', '산소(O)', '염소(Cl)', '나트륨(Na)'],
+                answer: 0,
+                explanation: '18족 비활성 기체를 제외하고 주기율표 오른쪽 위로 갈수록 전기 음성도가 커지며, 플루오린(F)이 4.0으로 가장 큽니다.'
+            },
+            {
+                id: 'h2_sci_6', grade: 'h2', subject: 'science', tag: '고2 생명과학Ⅰ · 혈당량 조절',
+                q: '식사 후 혈당량이 높아졌을 때 이자의 β(베타)세포에서 분비되어 혈당량을 낮추는 호르몬은?',
+                options: ['인슐린', '글루카곤', '아드레날린(에피네프린)', '티록신'],
+                answer: 0,
+                explanation: '인슐린은 간에서 포도당을 글리코젠으로 합성하도록 촉진하고 세포의 포도당 흡수를 높여 혈당량을 낮춥니다.'
+            },
+
+            // ================= [고등학교 3학년: h3] =================
+            // 고3 국어 (6문항)
+            {
+                id: 'h3_kor_1', grade: 'h3', subject: 'korean', tag: '고3 수능 국어 · 독서(논리학)',
+                q: '연역 논증에 대한 설명으로 가장 적절한 것은?',
+                options: [
+                    '개별적인 관찰 사례들을 모아 일반적인 원리를 도출한다.',
+                    '전제가 모두 참이면 결론이 필연적으로 참이 되는 논증이다.',
+                    '전제에 포함되지 않은 새로운 지식을 확장하는 데 유리하다.',
+                    '전제가 참이더라도 결론이 거짓일 가능성이 항상 존재한다.'
+                ],
+                answer: 1,
+                explanation: '연역 논증은 전제의 진리값이 결론의 진리값을 필연적으로 보장하는 타당한 추론 방식입니다.'
+            },
+            {
+                id: 'h3_kor_2', grade: 'h3', subject: 'korean', tag: '고3 수능 국어 · 고전 시가',
+                q: '윤선도의 <어부사시사>에서 각 수의 초장과 중장 사이, 중장과 종장 사이에 배치된 여음구의 주된 기능은?',
+                options: [
+                    '화자의 비극적 정서를 심화한다.',
+                    '출항에서 귀항까지의 과정과 배 젓는 흥취를 생동감 있게 표현한다.',
+                    '현실 정치에 대한 직설적 비판을 드러낸다.',
+                    '유교적 충효 사상을 교훈적으로 전달한다.'
+                ],
+                answer: 1,
+                explanation: '"배 떠라 배 떠라 / 찌그덩 찌그덩 어와" 같은 여음구는 계절별 어부의 일과(출항~귀항)와 흥취를 현장감 있게 살려 줍니다.'
+            },
+            {
+                id: 'h3_kor_3', grade: 'h3', subject: 'korean', tag: '고3 수능 국어 · 현대시(이육사)',
+                q: '이육사의 시 <절정>에서 "겨울은 강철로 된 무지개인가 보다"에 사용된 표현법과 그 의미는?',
+                options: [
+                    '역설법 - 극한의 시련(강철 같은 겨울) 속에서 발견한 초월적 희망(무지개)',
+                    '반어법 - 겨울이 빨리 지나가기를 바라는 체념',
+                    '풍자법 - 일제의 수탈에 대한 해학적 조소',
+                    '직유법 - 겨울 풍경의 차가운 감각 묘사'
+                ],
+                answer: 0,
+                explanation: '차갑고 단단한 "강철"과 아름답고 황홀한 "무지개"라는 모순된 이미지를 결합한 "역설법"으로 절망을 넘어선 의지를 형상화했습니다.'
+            },
+            {
+                id: 'h3_kor_4', grade: 'h3', subject: 'korean', tag: '고3 수능 국어 · 언어와 매체(중세국어)',
+                q: '중세 국어에서 "나랏말ᄊᆞ미"의 관형격 조사 "ㅅ"이 쓰인 조건으로 옳은 것은?',
+                options: [
+                    '앞 체언이 유정 명사(사람·동물)이고 높임의 대상일 때',
+                    '앞 체언이 무정 명사(나라)이거나 높임의 유정 명사일 때',
+                    '앞 체언이 모음으로 끝나는 평칭의 유정 명사일 때',
+                    '뒤 체언이 동사일 때'
+                ],
+                answer: 1,
+                explanation: '중세 국어 관형격 조사 "ㅅ"은 무정 명사(나랏)나 높임의 유정 명사(부텻) 뒤에 결합했습니다.'
+            },
+            {
+                id: 'h3_kor_5', grade: 'h3', subject: 'korean', tag: '고3 수능 국어 · 독서(경제 지문)',
+                q: '중앙은행이 시중의 통화량을 줄여 인플레이션을 억제하고자 할 때 취할 수 있는 통화 정책 수단은?',
+                options: [
+                    '기준 금리 인상 및 국공채 매각',
+                    '기준 금리 인하 및 지급 준비율 인하',
+                    '국공채 매입을 통한 시중 유동성 공급',
+                    '정부 지출 대폭 확대 및 감세 정책'
+                ],
+                answer: 0,
+                explanation: '시중 통화량을 흡수(긴축 통화 정책)하려면 기준 금리를 인상하거나 중앙은행이 보유한 국공채를 시중에 매각합니다.'
+            },
+            {
+                id: 'h3_kor_6', grade: 'h3', subject: 'korean', tag: '고3 수능 국어 · 고전소설(구운몽)',
+                q: '김만중의 <구운몽>이 지닌 "현실 → 꿈(성진의 양소유 체험) → 현실"의 몽자류 소설 구조가 지닌 주된 주제는?',
+                options: [
+                    '부귀영화의 허무함(인생무상) 자각과 불교적 깨달음',
+                    '입신양명을 통한 가문의 영광 추구',
+                    '탐관오리의 학정에 맞선 민중 봉기',
+                    '신분 제도의 모순 타파'
+                ],
+                answer: 0,
+                explanation: '환몽 구조를 통해 현세의 세속적 욕망과 부귀공명이 한낱 일장춘몽임을 깨닫고 불도에 귀의하는 주제를 담고 있습니다.'
+            },
+
+            // 고3 영어 (6문항)
+            {
+                id: 'h3_eng_1', grade: 'h3', subject: 'english', tag: '고3 수능 영어 · 핵심 구문 어법',
+                q: '다음 문장의 빈칸에 어법상 가장 적절한 것은?\n"Not only ______ the deadline, but she also exceeded everyone\'s expectations."',
+                options: ['she met', 'did she meet', 'she did meet', 'met she'],
+                answer: 1,
+                explanation: '부정어구(Not only)가 문두에 위치하여 주어와 동사가 도치되며, 과거시제 일반동사(meet)이므로 "did she meet"가 옳습니다.'
+            },
+            {
+                id: 'h3_eng_2', grade: 'h3', subject: 'english', tag: '고3 수능 영어 · 고급 어휘',
+                q: '다음 문맥상 빈칸에 들어갈 가장 적절한 어휘는?\n"True creativity often emerges not from abundance, but from navigating ______."',
+                options: ['constraints', 'indulgence', 'redundancy', 'complacency'],
+                answer: 0,
+                explanation: '진정한 창의성은 풍요(abundance)가 아니라 "제약(constraints)"을 헤쳐 나가는 과정에서 종종 탄생한다는 수능 빈출 맥락입니다.'
+            },
+            {
+                id: 'h3_eng_3', grade: 'h3', subject: 'english', tag: '고3 수능 영어 · 관계사 + 전치사',
+                q: '빈칸에 어법상 알맞은 것은?\n"Scientific progress relies on peer review, through ______ errors are detected and corrected."',
+                options: ['that', 'which', 'what', 'where'],
+                answer: 1,
+                explanation: '전치사(through) 바로 뒤에는 관계대명사 that이나 관계부사 where를 쓸 수 없으므로 "which"가 정답입니다.'
+            },
+            {
+                id: 'h3_eng_4', grade: 'h3', subject: 'english', tag: '고3 수능 영어 · 유사관계대명사/비교구문',
+                q: '빈칸에 어법상 가장 적절한 형태는?\n"The more complex a system becomes, the ______ vulnerable it is to unexpected disruptions."',
+                options: ['much', 'more', 'most', 'very'],
+                answer: 1,
+                explanation: '"The + 비교급 ~, the + 비교급 ...(~할수록 더욱 ...하다)" 구문이므로 "more"가 알맞습니다.'
+            },
+            {
+                id: 'h3_eng_5', grade: 'h3', subject: 'english', tag: '고3 수능 영어 · 분사구문 수동',
+                q: '빈칸에 어법상 알맞은 것은?\n"______ with sufficient data, the AI model can predict weather patterns with remarkable accuracy."',
+                options: ['Providing', 'Provided', 'To provide', 'Having provided'],
+                answer: 1,
+                explanation: '주절의 주어(the AI model)가 충분한 데이터를 "제공받는(수동)" 입장이므로 과거분사 "Provided"가 알맞습니다.'
+            },
+            {
+                id: 'h3_eng_6', grade: 'h3', subject: 'english', tag: '고3 수능 영어 · 수능 빈출 어휘',
+                q: '다음 문맥에서 "ephemeral"의 의미로 가장 가까운 것은?\n"Unlike stone monuments, digital trends are often ephemeral, fading away within weeks."',
+                options: ['short-lived', 'permanent', 'controversial', 'inevitable'],
+                answer: 0,
+                explanation: '"ephemeral"은 "단명하는, 일시적인(short-lived)"이라는 뜻의 수능 고난도 필수 어휘입니다.'
+            },
+
+            // 고3 수학 (6문항)
+            {
+                id: 'h3_math_1', grade: 'h3', subject: 'math', tag: '고3 수능 수학 · 정적분',
+                q: '정적분 ∫₀² (3x² + 2x) dx 의 값은 얼마인가요?',
+                options: ['8', '10', '12', '16'],
+                answer: 2,
+                explanation: '부정적분 [x³ + x²]₀² = (8 + 4) - 0 = 12 입니다.'
+            },
+            {
+                id: 'h3_math_2', grade: 'h3', subject: 'math', tag: '고3 수능 수학 · 수열의 합',
+                q: '첫째항이 2이고 공차가 3인 등차수열 {aₙ}의 첫째항부터 제10항까지의 합 S₁₀은?',
+                options: ['145', '155', '165', '175'],
+                answer: 1,
+                explanation: 'S₁₀ = 10 × {2(2) + (10-1)×3} / 2 = 5 × (4 + 27) = 5 × 31 = 155 입니다.'
+            },
+            {
+                id: 'h3_math_3', grade: 'h3', subject: 'math', tag: '고3 수능 수학 · 정적분과 대칭성',
+                q: '정적분 ∫₋₂² (x⁵ - 3x³ + 3x² + 1) dx 의 값은 얼마인가요?',
+                options: ['16', '20', '24', '32'],
+                answer: 1,
+                explanation: '기함수(x⁵, -3x³)의 [-2, 2] 정적분은 0이므로 2 ∫₀² (3x² + 1) dx = 2 [x³ + x]₀² = 2(8 + 2) = 20 입니다.'
+            },
+            {
+                id: 'h3_math_4', grade: 'h3', subject: 'math', tag: '고3 수능 수학 · 지수·로그방정식',
+                q: '방정식 4ˣ - 5 · 2ˣ + 4 = 0 의 모든 실근의 합은 얼마인가요?',
+                options: ['1', '2', '4', '5'],
+                answer: 1,
+                explanation: '2ˣ = t (t > 0)로 치환하면 t² - 5t + 4 = 0 → t = 1 또는 t = 4 입니다. 따라서 x = 0 또는 x = 2 이므로 합은 2 입니다.'
+            },
+            {
+                id: 'h3_math_5', grade: 'h3', subject: 'math', tag: '고3 수능 수학 · 급수와 일반항',
+                q: '급수 ∑(n=1→∞) (aₙ - 3) 이 수렴할 때, lim(n→∞) (2aₙ + 1) / (aₙ - 1) 의 값은?',
+                options: ['2', '3', '3.5', '7'],
+                answer: 2,
+                explanation: '급수가 수렴하므로 lim(n→∞)(aₙ - 3) = 0 → lim(n→∞) aₙ = 3 입니다. 대입하면 (6 + 1) / (3 - 1) = 7/2 = 3.5 입니다.'
+            },
+            {
+                id: 'h3_math_6', grade: 'h3', subject: 'math', tag: '고3 수능 수학 · 확률과 통계(이항분포)',
+                q: '확률변수 X가 이항분포 B(100, 1/5)을 따를 때, 평균 E(X)와 분산 V(X)의 합은?',
+                options: ['20', '36', '40', '80'],
+                answer: 1,
+                explanation: 'E(X) = np = 100 × (1/5) = 20, V(X) = npq = 20 × (4/5) = 16 이므로 E(X) + V(X) = 36 입니다.'
+            },
+
+            // 고3 사회 (6문항)
+            {
+                id: 'h3_soc_1', grade: 'h3', subject: 'social', tag: '고3 사회문화 · 사회 계층 이동',
+                q: '부모 세대의 계층과 자녀 세대의 계층이 일치하는 비율보다 불일치하는 비율이 높을 때 나타나는 현상은?',
+                options: ['세대 간 이동이 활발하다', '폐쇄적 계층 구조이다', '신분제 사회의 특징이다', '세대 내 하강 이동만 발생한다'],
+                answer: 0,
+                explanation: '부모와 자녀의 계층 불일치 비율이 높다는 것은 세대 간 계층 이동이 활발한 개방적 계층 구조임을 의미합니다.'
+            },
+            {
+                id: 'h3_soc_2', grade: 'h3', subject: 'social', tag: '고3 정치와 법 · 헌법재판소',
+                q: '국회가 의결한 법률이 헌법에 위반되는지 여부를 심판하는 헌법재판소의 권한은?',
+                options: ['위헌 법률 심판', '탄핵 심판', '정당 해산 심판', '권한 쟁의 심판'],
+                answer: 0,
+                explanation: '법원의 제청에 의해 법률의 위헌 여부를 가리는 제도는 "위헌 법률 심판"입니다.'
+            },
+            {
+                id: 'h3_soc_3', grade: 'h3', subject: 'social', tag: '고3 생활과 윤리 · 분배적 정의',
+                q: '로버트 노직(R. Nozick)의 소유 권리론에서 취득과 이전의 과정이 정당하다면 그 결과로 발생한 빈부 격차도 정당하다고 보는 정의관은?',
+                options: ['절차적 정의(자유지상주의)', '공리주의적 분배', '사회주의적 균등 분배', '롤스의 차등의 원칙'],
+                answer: 0,
+                explanation: '노직은 재화의 취득·이전·교정의 절차가 정의로우면 그 소유물에 대한 배타적 권리를 보장해야 한다는 절차적 정의를 강조했습니다.'
+            },
+            {
+                id: 'h3_soc_4', grade: 'h3', subject: 'social', tag: '고3 사회문화 · 사회 실재론과 명목론',
+                q: '"사회는 개인들의 단순한 합 이상의 독자적인 실체이며, 개인의 의식과 행동을 구속하는 외재적 힘을 가진다"고 보는 관점은?',
+                options: ['사회 명목론', '사회 실재론', '상징적 상호작용론', '교환 이론'],
+                answer: 1,
+                explanation: '뒤르켐 등이 대표하는 "사회 실재론"은 사회가 개인을 초월하여 실재하며 개인에게 외재적 구속력을 행사한다고 봅니다.'
+            },
+            {
+                id: 'h3_soc_5', grade: 'h3', subject: 'social', tag: '고3 정치와 법 · 전형적 정부 형태',
+                q: '의회 다수당의 대표가 총리가 되어 내각을 구성하며, 의회가 내각 불신임권을, 내각이 의회 해산권을 갖는 정부 형태는?',
+                options: ['대통령제', '의원 내각제', '이원 집정부제', '전제 군주제'],
+                answer: 1,
+                explanation: '입법부와 행정부가 권력 융합적 관계를 맺고 상호 견제(불신임권·해산권)하는 정부 형태는 "의원 내각제"입니다.'
+            },
+            {
+                id: 'h3_soc_6', grade: 'h3', subject: 'social', tag: '고3 한국사 · 대한민국 정부 수립',
+                q: '1948년 5·10 총선거를 통해 구성된 제헌 국회가 제정한 제헌 헌법의 주요 내용으로 옳은 것은?',
+                options: [
+                    '국회 간선제에 의한 초대 대통령 선출(임기 4년)',
+                    '국민 직선제에 의한 대통령 선출(임기 5년)',
+                    '국무총리 중심의 의원 내각제 채택',
+                    '통일주체국민회의를 통한 대통령 선출'
+                ],
+                answer: 0,
+                explanation: '1948년 7월 17일 공포된 제헌 헌법은 삼권 분립과 대통령 중심제를 채택하고 국회에서 초대 대통령(이승만)을 선출하도록 규정했습니다.'
+            },
+
+            // 고3 과학 (6문항)
+            {
+                id: 'h3_sci_1', grade: 'h3', subject: 'science', tag: '고3 물리학Ⅰ · 특수 상대성 이론',
+                q: '관찰자에 대해 매우 빠른 속력으로 운동하는 우주선 내부의 시계를 관찰자가 볼 때 나타나는 현상은?',
+                options: ['시간 팽창(느리게 간다)', '시간 수축(빠르게 간다)', '길이 팽창', '질량 소멸'],
+                answer: 0,
+                explanation: '특수 상대성 이론에 따르면 운동하는 관성계의 시간은 정지한 관찰자가 볼 때 느리게 가는 "시간 팽창" 현상이 나타납니다.'
+            },
+            {
+                id: 'h3_sci_2', grade: 'h3', subject: 'science', tag: '고3 지구과학Ⅰ · 별의 진화',
+                q: '주계열성 단계의 별이 중심부에서 수소를 모두 소모한 후 표면 온도는 낮아지고 반지름이 매우 커지는 진화 단계는?',
+                options: ['원시별', '적색 거성', '백색 왜성', '중성자별'],
+                answer: 1,
+                explanation: '주계열성 이후 중심핵 수축과 외곽층 팽창이 일어나 표면 온도는 낮아지지만 광도가 매우 커지는 "적색 거성" 단계로 진화합니다.'
+            },
+            {
+                id: 'h3_sci_3', grade: 'h3', subject: 'science', tag: '고3 물리학Ⅰ · 광전 효과',
+                q: '금속 표면에 한계 진동수 이상의 빛을 비출 때 전자가 방출되는 현상으로, 빛의 입자성을 증명한 현상은?',
+                options: ['광전 효과', '빛의 간섭', '빛의 회절', '도플러 효과'],
+                answer: 0,
+                explanation: '아인슈타인이 광양자설로 설명한 "광전 효과"는 빛이 파동성뿐만 아니라 입자성(광자)을 지니고 있음을 입증했습니다.'
+            },
+            {
+                id: 'h3_sci_4', grade: 'h3', subject: 'science', tag: '고3 화학Ⅰ · pH와 수소 이온 농도',
+                q: '25℃에서 수소 이온 농도 [H₃O⁺] = 1.0 × 10⁻³ M 인 수용액의 pH와 pOH 값은 각각 얼마인가요? (단, Kw = 1.0 × 10⁻¹⁴)',
+                options: ['pH = 3, pOH = 11', 'pH = 11, pOH = 3', 'pH = 3, pOH = 7', 'pH = 4, pOH = 10'],
+                answer: 0,
+                explanation: 'pH = -log[H₃O⁺] = 3 이며, 25℃에서 pH + pOH = 14 이므로 pOH = 11 입니다.'
+            },
+            {
+                id: 'h3_sci_5', grade: 'h3', subject: 'science', tag: '고3 생명과학Ⅰ · 방어 작용(면역)',
+                q: '병원체가 1차 침입했을 때 형성된 기억 세포가 동일 병원체의 2차 침입 시 빠르게 분화하여 다량의 항체를 생성하는 반응은?',
+                options: ['2차 면역 반응(특이적 방어)', '염증 반응(비특이적 방어)', '식균 작용', '알레르기 쇼크'],
+                answer: 0,
+                explanation: '백신 접종의 원리가 되는 "2차 면역 반응"은 기억 세포 덕분에 잠복기가 짧고 훨씬 많은 양의 항체를 신속히 생산합니다.'
+            },
+            {
+                id: 'h3_sci_6', grade: 'h3', subject: 'science', tag: '고3 지구과학Ⅰ · 허블 법칙과 우주 팽창',
+                q: '외부 은하의 후퇴 속도(v)가 은하까지의 거리(r)에 비례한다는 허블 법칙(v = H · r)이 시사하는 우주의 모습은?',
+                options: [
+                    '우주는 중심 없이 모든 방향으로 균일하게 팽창하고 있다.',
+                    '우리 은하가 우주의 정중앙에 정지해 있다.',
+                    '먼 은하일수록 우리 은하를 향해 빠르게 다가온다.',
+                    '우주의 크기는 태초부터 변하지 않고 정적이다.'
+                ],
+                answer: 0,
+                explanation: '허블 법칙에 따르면 어느 은하에서 관측하더라도 멀리 있는 은하일수록 더 빠르게 멀어지므로 우주는 중심 없이 팽창하고 있습니다.'
+            }
+        ];
+
+        // 학년 메타 정보
+        const GRADE_INFO = {
+            m1: { label: '중1', desc: '중학교 1학년 핵심 기초 과정' },
+            m2: { label: '중2', desc: '중학교 2학년 개념 확장 과정' },
+            m3: { label: '중3', desc: '중학교 3학년 고등 도약 과정' },
+            h1: { label: '고1', desc: '고등학교 1학년 통합 내신 과정' },
+            h2: { label: '고2', desc: '고등학교 2학년 심화 탐구 과정' },
+            h3: { label: '고3', desc: '고등학교 3학년 수능 파이널 과정' }
+        };
+
+        const SUBJECT_NAMES = {
+            korean: '국어',
+            english: '영어',
+            math: '수학',
+            social: '사회',
+            science: '과학',
+            all: '전과목 종합',
+            wrong_review: '오답 복습 배틀'
+        };
+
+        // 10 Wave 전용 몬스터 및 보스 라인업 (Wave 1 ~ Wave 10)
+        const WAVE_MONSTERS = [
+            { name: '졸음의 슬라임', emoji: '😪', hp: 60, isBoss: false },
+            { name: '스마트폰 유혹 고블린', emoji: '📱', hp: 75, isBoss: false },
+            { name: '[중간보스] 쪽지시험 감독관', emoji: '🧐', hp: 115, isBoss: true },
+            { name: '오개념 미믹', emoji: '📦', hp: 85, isBoss: false },
+            { name: '벼락치기 유령', emoji: '👻', hp: 95, isBoss: false },
+            { name: '[중간보스] 수행평가 골렘', emoji: '🗿', hp: 140, isBoss: true },
+            { name: '함정선지 키메라', emoji: '🦁', hp: 110, isBoss: false },
+            { name: '서술형 감점 드레이크', emoji: '🦎', hp: 125, isBoss: false },
+            { name: '[중간보스] 모의고사 심판자', emoji: '⚖️', hp: 170, isBoss: true },
+            { name: '[최종보스] 기말·수능 대마왕', emoji: '😈', hp: 230, isBoss: true }
+        ];
+
+        const ITEM_META = {
+            potion: { name: 'HP 회복 포션', emoji: '🧪' },
+            elixir: { name: '마나 엘릭서', emoji: '💧' },
+            shield: { name: '수호 방패', emoji: '🛡️' },
+            scroll: { name: '지혜의 두루마리', emoji: '📜' },
+            bomb:   { name: '메테오 폭탄', emoji: '💣' }
+        };
+
+        // 레벨별 칭호
+        const TITLES = [
+            '새내기 헌터', '노트필기 수련생', '모범생 기사', '전교권 도전자',
+            '시험범위 정복자', '수능 만점 헌터', '전설의 학업 마스터'
+        ];
+
+        /**
+         * ==========================================
+         * 3. 플레이어 영구 성장 & 인벤토리 데이터
+         * ==========================================
+         */
+        let playerProfile = JSON.parse(localStorage.getItem('sh_rpg_profile_v2') || JSON.stringify({
+            level: 1,
+            exp: 0,
+            gold: 150, // 시작 보너스 골드
+            atkLv: 0,
+            hpLv: 0,
+            mpLv: 0,
+            inventory: {
+                potion: 2,
+                elixir: 1,
+                shield: 1,
+                scroll: 1,
+                bomb: 1
+            }
+        }));
+
+        // 하위 호환성 보장
+        if (!playerProfile.inventory) {
+            playerProfile.inventory = { potion: 2, elixir: 1, shield: 1, scroll: 1, bomb: 1 };
+        }
+
+        let wrongNotes = JSON.parse(localStorage.getItem('sh_rpg_wrong_notes') || '[]');
+
+        function saveProfile() {
+            localStorage.setItem('sh_rpg_profile_v2', JSON.stringify(playerProfile));
+            updateProfileUI();
+            updateInventoryUI();
+        }
+
+        function getRequiredExp(lv) {
+            return lv * 100;
+        }
+
+        function getPlayerTitle(lv) {
+            const idx = Math.min(TITLES.length - 1, Math.floor((lv - 1) / 2));
+            return TITLES[idx];
+        }
+
+        function updateProfileUI() {
+            const lv = playerProfile.level;
+            const reqExp = getRequiredExp(lv);
+            const title = getPlayerTitle(lv);
+            const pct = Math.min(100, Math.round((playerProfile.exp / reqExp) * 100));
+
+            document.getElementById('headerLevel').textContent = `Lv.${lv}`;
+            document.getElementById('headerTitle').textContent = title;
+            document.getElementById('headerGold').textContent = playerProfile.gold.toLocaleString();
+            document.getElementById('headerWrongCount').textContent = wrongNotes.length;
+
+            document.getElementById('lobbyLevelBadge').textContent = `Lv.${lv} ${title}`;
+            document.getElementById('lobbyExpText').textContent = `${playerProfile.exp} / ${reqExp} EXP`;
+            document.getElementById('lobbyExpBar').style.width = `${pct}%`;
+
+            document.getElementById('statAtkDisplay').textContent = `+${playerProfile.atkLv * 8}`;
+            document.getElementById('statHpDisplay').textContent = `${100 + playerProfile.hpLv * 20}`;
+        }
+
+        function updateInventoryUI() {
+            const inv = playerProfile.inventory;
+            ['potion', 'elixir', 'shield', 'scroll', 'bomb'].forEach(key => {
+                const count = inv[key] || 0;
+                const countEl = document.getElementById(`itemCount_${key}`);
+                const btnEl = document.getElementById(`itemBtn_${key}`);
+                const shopEl = document.getElementById(`shopInv_${key}`);
+                if (countEl) countEl.textContent = count;
+                if (shopEl) shopEl.textContent = count;
+                if (btnEl) {
+                    btnEl.disabled = count <= 0 || !isAnswering || (key === 'shield' && shieldActive);
+                }
+            });
+        }
+
+        /**
+         * ==========================================
+         * 4. 게임 진행 상태 변수 (10 Wave 시스템)
+         * ==========================================
+         */
+        const TOTAL_WAVES = 10;
+        let selectedGrade = 'm3';
+        let currentSubject = 'all';
+        let isWrongReviewMode = false;
+
+        let gameQuestions = [];
+        let currentQIndex = 0;
+
+        let playerHp = 100;
+        let maxPlayerHp = 100;
+        let playerMp = 50;
+        const maxPlayerMp = 100;
+
+        let score = 0;
+        let sessionGold = 0;
+        let sessionExp = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctCount = 0;
+        let totalAnswered = 0;
+
+        let currentWave = 1; // 1 ~ 10
+        let monsterHp = 60;
+        let maxMonsterHp = 60;
+        let defeatedMonsters = 0;
+
+        let timerInterval = null;
+        let timeLeft = 25.0;
+        const TIME_LIMIT = 25.0;
+        let isAnswering = false;
+        let powerStrikeActive = false;
+        let shieldActive = false;
+
+        // 초기 UI 세팅
+        selectGrade('m3', false);
+        updateProfileUI();
+        updateInventoryUI();
+
+        function selectGrade(grade, sound = true) {
+            if (sound) playSound('click');
+            selectedGrade = grade;
+            document.getElementById('selectedGradeDesc').textContent = GRADE_INFO[grade].desc;
+
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                if (btn.dataset.grade === grade) {
+                    btn.className = 'grade-btn btn-game py-3 px-2 rounded-2xl border-2 border-cyan-400 bg-cyan-500/25 text-white font-game text-lg transition flex flex-col items-center shadow-lg shadow-cyan-500/20';
+                } else {
+                    btn.className = 'grade-btn btn-game py-3 px-2 rounded-2xl border border-slate-700 bg-slate-800/70 text-slate-400 hover:text-white hover:border-slate-500 font-game text-lg transition flex flex-col items-center';
+                }
+            });
+        }
+
+        /**
+         * ==========================================
+         * 5. 배틀 시작 및 10 Wave 진행 로직 (엄격한 과목 분리)
+         * ==========================================
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildQuestionDeck(grade, subject) {
+            // 1. 선택한 학년 문제를 1차 필터링
+            const gradePool = QUESTION_BANK.filter(q => q.grade === grade);
+
+            // 2. 전과목 종합일 경우에만 전 과목 셔플 후 10문항 추출
+            if (subject === 'all') {
+                const deck = [];
+                let queue = shuffleArray(gradePool);
+                while (deck.length < TOTAL_WAVES) {
+                    if (queue.length === 0) {
+                        queue = shuffleArray(gradePool);
+                    }
+                    deck.push(queue.shift());
+                }
+                return deck;
+            }
+
+            // 3. 특정 과목(국/영/수/사/과) 선택 시: 절대로 다른 과목 문제를 섞지 않음!
+            const strictSubjectPool = gradePool.filter(q => q.subject === subject);
+            const deck = [];
+            let queue = shuffleArray(strictSubjectPool);
+
+            while (deck.length < TOTAL_WAVES) {
+                // 해당 과목 문제가 한 바퀴 다 돌았으면 동일 과목 문제만 다시 셔플하여 보충
+                if (queue.length === 0) {
+                    queue = shuffleArray(strictSubjectPool);
+                }
+                deck.push(queue.shift());
+            }
+            return deck;
+        }
+
+        function startGame(subject) {
+            playSound('click');
+            isWrongReviewMode = false;
+            currentSubject = subject;
+            gameQuestions = buildQuestionDeck(selectedGrade, subject);
+            initBattleSession();
+        }
+
+        function startWrongReviewBattle() {
+            if (wrongNotes.length === 0) return;
+            closeWrongNotesModal();
+            playSound('click');
+            isWrongReviewMode = true;
+            currentSubject = 'wrong_review';
+            gameQuestions = shuffleArray(wrongNotes);
+            initBattleSession();
+        }
+
+        function initBattleSession() {
+            currentQIndex = 0;
+            maxPlayerHp = 100 + (playerProfile.hpLv * 20);
+            playerHp = maxPlayerHp;
+            playerMp = Math.min(maxPlayerMp, 50 + (playerProfile.mpLv * 15));
+
+            score = 0;
+            sessionGold = 0;
+            sessionExp = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctCount = 0;
+            totalAnswered = 0;
+            currentWave = 1;
+            defeatedMonsters = 0;
+            powerStrikeActive = false;
+            shieldActive = false;
+
+            setupWaveMonster(1);
+            updateBattleStatsUI();
+
+            document.getElementById('lobbyScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('battleScreen').classList.remove('hidden');
+
+            document.getElementById('battleGradeBadge').textContent = isWrongReviewMode ? '복습' : GRADE_INFO[selectedGrade].label;
+            document.getElementById('subjectBadge').textContent = SUBJECT_NAMES[currentSubject];
+
+            loadQuestion();
+        }
+
+        function setupWaveMonster(waveNum) {
+            const idx = Math.min(WAVE_MONSTERS.length - 1, waveNum - 1);
+            const template = WAVE_MONSTERS[idx];
+            maxMonsterHp = template.hp;
+            monsterHp = maxMonsterHp;
+
+            const avatar = document.getElementById('monsterAvatar');
+            const bossBadge = document.getElementById('bossBadge');
+
+            document.getElementById('monsterLevel').textContent = `WAVE ${waveNum}`;
+            document.getElementById('monsterName').textContent = template.name;
+            avatar.textContent = template.emoji;
+
+            const maxWaveDisplay = isWrongReviewMode ? gameQuestions.length : TOTAL_WAVES;
+            document.getElementById('stageText').textContent = `WAVE ${waveNum} / ${maxWaveDisplay}`;
+
+            if (template.isBoss) {
+                avatar.classList.add('boss-aura');
+                bossBadge.classList.remove('hidden');
+            } else {
+                avatar.classList.remove('boss-aura');
+                bossBadge.classList.add('hidden');
+            }
+
+            updateMonsterHpBar();
+        }
+
+        function loadQuestion() {
+            if (currentQIndex >= gameQuestions.length) {
+                endGame(true);
+                return;
+            }
+
+            isAnswering = true;
+            powerStrikeActive = false;
+            document.getElementById('powerActiveBadge').classList.add('hidden');
+            document.getElementById('scrollHintBox').classList.add('hidden');
+
+            const q = gameQuestions[currentQIndex];
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+            const strictBadge = document.getElementById('qStrictSubjectBadge');
+            if (isWrongReviewMode) {
+                strictBadge.textContent = '[오답 복습 전용]';
+            } else if (currentSubject === 'all') {
+                strictBadge.textContent = `[${GRADE_INFO[selectedGrade].label} · 전과목 종합]`;
+            } else {
+                strictBadge.textContent = `[${GRADE_INFO[selectedGrade].label} · ${SUBJECT_NAMES[currentSubject]} 전용]`;
+            }
+            document.getElementById('qCategoryTag').textContent = q.tag;
+            document.getElementById('qProgressText').textContent = `스테이지 ${currentQIndex + 1} / ${gameQuestions.length}`;
+            document.getElementById('questionText').textContent = q.q;
+
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            const labels = ['①', '②', '③', '④'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.dataset.index = idx;
+                btn.className = 'option-btn btn-game w-full p-3.5 sm:p-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-left text-slate-100 text-sm sm:text-base font-medium transition flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="text-cyan-400 font-bold">${labels[idx]}</span>
+                    <span class="leading-snug">${opt}</span>
+                `;
+                btn.onclick = () => handleAnswer(idx);
+                optionsGrid.appendChild(btn);
+            });
+
+            updateSkillButtons();
+            updateInventoryUI();
+            startTimer();
+        }
+
+        /**
+         * ==========================================
+         * 6. 액티브 스킬 & 전투 아이템 시스템
+         * ==========================================
+         */
+        function updateSkillButtons() {
+            const canUse = isAnswering;
+            document.getElementById('skill5050Btn').disabled = !canUse || playerMp < 30;
+            document.getElementById('skillTimeBtn').disabled = !canUse || playerMp < 25;
+            document.getElementById('skillPowerBtn').disabled = !canUse || playerMp < 40 || powerStrikeActive;
+        }
+
+        function useSkill(type) {
+            if (!isAnswering) return;
+            const q = gameQuestions[currentQIndex];
+
+            if (type === '5050' && playerMp >= 30) {
+                playerMp -= 30;
+                playSound('skill');
+                showDamagePopup('✂️ 오답 2개 제거!', 'text-indigo-300');
+
+                const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.answer);
+                const toHide = shuffleArray(wrongIndices).slice(0, 2);
+                const btns = document.querySelectorAll('.option-btn');
+                toHide.forEach(idx => {
+                    btns[idx].disabled = true;
+                    btns[idx].classList.add('opacity-20', 'line-through');
+                });
+                document.getElementById('skill5050Btn').disabled = true;
+            } else if (type === 'time' && playerMp >= 25) {
+                playerMp -= 25;
+                playSound('skill');
+                timeLeft = Math.min(TIME_LIMIT, timeLeft + 10.0);
+                updateTimerUI();
+                showDamagePopup('⏳ +10초 연장!', 'text-cyan-300');
+            } else if (type === 'power' && playerMp >= 40 && !powerStrikeActive) {
+                playerMp -= 40;
+                powerStrikeActive = true;
+                playSound('skill');
+                document.getElementById('powerActiveBadge').classList.remove('hidden');
+                showDamagePopup('⚡ 2.5배 일격 준비!', 'text-amber-400');
+            }
+
+            updateBattleStatsUI();
+            updateSkillButtons();
+        }
+
+        function useItem(itemKey) {
+            if (!isAnswering) return;
+            const count = playerProfile.inventory[itemKey] || 0;
+            if (count <= 0) return;
+
+            const q = gameQuestions[currentQIndex];
+
+            if (itemKey === 'potion') {
+                playerProfile.inventory.potion--;
+                const heal = 40;
+                playerHp = Math.min(maxPlayerHp, playerHp + heal);
+                playSound('item');
+                showDamagePopup(`🧪 체력 +${heal} 회복!`, 'text-emerald-400');
+            } else if (itemKey === 'elixir') {
+                playerProfile.inventory.elixir--;
+                playerMp = Math.min(maxPlayerMp, playerMp + 50);
+                playSound('item');
+                showDamagePopup('💧 MP +50 충전!', 'text-purple-300');
+            } else if (itemKey === 'shield') {
+                if (shieldActive) return;
+                playerProfile.inventory.shield--;
+                shieldActive = true;
+                playSound('item');
+                showDamagePopup('🛡️ 수호 방패 전개!', 'text-sky-300');
+            } else if (itemKey === 'scroll') {
+                playerProfile.inventory.scroll--;
+                playSound('item');
+                const hintBox = document.getElementById('scrollHintBox');
+                const hintText = document.getElementById('scrollHintText');
+                // 해설의 앞부분 핵심 개념을 힌트로 제공
+                hintText.textContent = q.explanation;
+                hintBox.classList.remove('hidden');
+                showDamagePopup('📜 힌트 개방!', 'text-amber-300');
+            } else if (itemKey === 'bomb') {
+                playerProfile.inventory.bomb--;
+                playSound('bomb');
+                showDamagePopup('💣 메테오 폭발 -80!', 'text-rose-400');
+                damageMonster(80);
+            }
+
+            saveProfile();
+            updateBattleStatsUI();
+            updateSkillButtons();
+        }
+
+        // 몬스터/보스 처치 시 전리품 드롭 로직
+        function rollLootDrop(isBoss) {
+            const dropChance = isBoss ? 1.0 : 0.45; // 보스는 100% 드롭, 일반 몬스터는 45% 확률
+            if (Math.random() > dropChance) return null;
+
+            const keys = ['potion', 'elixir', 'shield', 'scroll', 'bomb'];
+            const picked = keys[Math.floor(Math.random() * keys.length)];
+            playerProfile.inventory[picked] = (playerProfile.inventory[picked] || 0) + 1;
+            saveProfile();
+            return ITEM_META[picked];
+        }
+
+        /**
+         * ==========================================
+         * 7. 타이머 및 정답/오답 판정
+         * ==========================================
+         */
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = TIME_LIMIT;
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                if (!isAnswering) return;
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+                updateTimerUI();
+            }, 100);
+        }
+
+        function updateTimerUI() {
+            const pct = (timeLeft / TIME_LIMIT) * 100;
+            const bar = document.getElementById('timerBar');
+            const text = document.getElementById('timerText');
+
+            bar.style.width = `${pct}%`;
+            text.textContent = `${timeLeft.toFixed(1)}초`;
+
+            if (timeLeft <= 5) {
+                bar.className = 'h-full bg-gradient-to-r from-rose-500 to-red-600 transition-all duration-100';
+                text.className = 'text-rose-400 animate-pulse';
+            } else {
+                bar.className = 'h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-100';
+                text.className = 'text-cyan-300';
+            }
+        }
+
+        function handleTimeout() {
+            if (!isAnswering) return;
+            isAnswering = false;
+            updateSkillButtons();
+            updateInventoryUI();
+            totalAnswered++;
+
+            const q = gameQuestions[currentQIndex];
+            combo = 0;
+            saveWrongNote(q);
+
+            highlightOptions(q.answer, -1);
+
+            if (shieldActive) {
+                shieldActive = false;
+                playSound('skill');
+                showDamagePopup('🛡️ 수호방패가 공격을 막았다!', 'text-sky-300');
+                showFeedback(false, '시간 초과! 하지만 [수호 방패]가 몬스터의 반격을 막아냈습니다!', q.explanation);
+            } else {
+                playSound('damage');
+                takePlayerDamage(25);
+                showFeedback(false, '시간 초과! 몬스터에게 반격당했습니다.', q.explanation);
+            }
+            updateBattleStatsUI();
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (!isAnswering) return;
+            isAnswering = false;
+            clearInterval(timerInterval);
+            updateSkillButtons();
+            updateInventoryUI();
+            totalAnswered++;
+
+            const q = gameQuestions[currentQIndex];
+            const isCorrect = (selectedIndex === q.answer);
+            highlightOptions(q.answer, selectedIndex);
+
+            if (isCorrect) {
+                correctCount++;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+
+                if (isWrongReviewMode) {
+                    removeWrongNoteById(q.id);
+                }
+
+                // 마나 회복 (+15 MP)
+                playerMp = Math.min(maxPlayerMp, playerMp + 15);
+
+                // 데미지 계산
+                const baseDmg = 55 + (playerProfile.atkLv * 8) + ((combo - 1) * 12);
+                const finalDmg = powerStrikeActive ? Math.round(baseDmg * 2.5) : baseDmg;
+
+                const isFever = combo >= 3;
+                const modeMult = currentSubject === 'all' ? 1.5 : 1.0;
+                const feverMult = isFever ? 2.0 : 1.0;
+
+                const earnedScore = Math.round((100 + combo * 25 + timeLeft * 2) * modeMult * feverMult);
+                const earnedGold = Math.round((15 + combo * 3) * modeMult * feverMult);
+                const earnedExp = Math.round(20 * modeMult);
+
+                score += earnedScore;
+                sessionGold += earnedGold;
+                sessionExp += earnedExp;
+
+                if (powerStrikeActive || isFever) {
+                    playSound('critical');
+                    showDamagePopup(`-${finalDmg} CRITICAL!!`, 'text-amber-400');
+                } else {
+                    playSound('attack');
+                    showDamagePopup(`-${finalDmg} HIT!`, 'text-cyan-300');
+                }
+
+                const dropInfo = damageMonster(finalDmg);
+                const reviewMsg = isWrongReviewMode ? ' (오답노트 졸업! 🎓)' : '';
+                const lootMsg = dropInfo ? ` | 🎁 전리품 획득: [${dropInfo.emoji} ${dropInfo.name}]!` : '';
+                showFeedback(true, `정답입니다! +${earnedScore}점 / +${earnedGold}G${reviewMsg}${lootMsg}`, q.explanation);
+            } else {
+                combo = 0;
+                saveWrongNote(q);
+
+                if (shieldActive) {
+                    shieldActive = false;
+                    playSound('skill');
+                    showDamagePopup('🛡️ 방어막 발동! 피해 0', 'text-sky-300');
+                    showFeedback(false, '오답입니다! [수호 방패]가 피해를 막아주었으며 오답노트에 저장했습니다.', q.explanation);
+                } else {
+                    playSound('damage');
+                    takePlayerDamage(25);
+                    showFeedback(false, '오답입니다! 핵심 해설을 확인하고 오답노트에 저장했어요.', q.explanation);
+                }
+            }
+
+            updateBattleStatsUI();
+        }
+
+        function highlightOptions(correctIdx, selectedIdx) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-slate-700', 'opacity-20', 'line-through');
+
+                if (i === correctIdx) {
+                    btn.className = 'w-full p-3.5 sm:p-4 rounded-2xl bg-emerald-600/40 border-2 border-emerald-400 text-left text-white font-bold flex items-start gap-3';
+                } else if (i === selectedIdx) {
+                    btn.className = 'w-full p-3.5 sm:p-4 rounded-2xl bg-rose-600/40 border-2 border-rose-500 text-left text-rose-200 flex items-start gap-3';
+                } else {
+                    btn.classList.add('opacity-40');
+                }
+            });
+        }
+
+        function damageMonster(dmg) {
+            const avatar = document.getElementById('monsterAvatar');
+            avatar.classList.remove('animate-hit');
+            void avatar.offsetWidth;
+            avatar.classList.add('animate-hit');
+
+            monsterHp = Math.max(0, monsterHp - dmg);
+            updateMonsterHpBar();
+
+            if (monsterHp === 0) {
+                defeatedMonsters++;
+                const waveTemplate = WAVE_MONSTERS[Math.min(WAVE_MONSTERS.length - 1, currentWave - 1)];
+                const bonusGold = waveTemplate.isBoss ? 80 : 30;
+                score += waveTemplate.isBoss ? 600 : 300;
+                sessionGold += bonusGold;
+
+                const loot = rollLootDrop(waveTemplate.isBoss);
+                setTimeout(() => {
+                    playSound('victory');
+                    const dropText = loot ? ` + ${loot.emoji}${loot.name}!` : '';
+                    showDamagePopup(`WAVE 격파! +${bonusGold}G${dropText}`, 'text-emerald-400');
+                }, 250);
+                return loot;
+            }
+            return null;
+        }
+
+        function takePlayerDamage(dmg) {
+            const stage = document.getElementById('battleStage');
+            stage.classList.remove('animate-shake');
+            void stage.offsetWidth;
+            stage.classList.add('animate-shake');
+
+            playerHp = Math.max(0, playerHp - dmg);
+        }
+
+        function showDamagePopup(text, colorClass) {
+            const container = document.getElementById('damagePopupContainer');
+            const el = document.createElement('div');
+            el.className = `damage-text font-game text-xl sm:text-3xl ${colorClass} drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)] text-center px-2`;
+            el.textContent = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 950);
+        }
+
+        function showFeedback(isCorrect, title, explanation) {
+            const box = document.getElementById('feedbackBox');
+            const icon = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const expEl = document.getElementById('feedbackExplanation');
+            const nextBtn = document.getElementById('nextQuestionBtn');
+
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'bg-rose-950/70', 'border-rose-500/50');
+
+            if (isCorrect) {
+                box.classList.add('bg-emerald-950/70', 'border-emerald-500/50');
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+                titleEl.className = 'font-bold text-sm sm:text-base mb-1 text-emerald-300';
+            } else {
+                box.classList.add('bg-rose-950/70', 'border-rose-500/50');
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
+                titleEl.className = 'font-bold text-sm sm:text-base mb-1 text-rose-300';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = `💡 핵심 해설: ${explanation}`;
+
+            if (playerHp <= 0) {
+                nextBtn.innerHTML = '<span>전투 결과 보기</span> <i class="fa-solid fa-flag-checkered"></i>';
+            } else if (currentQIndex + 1 >= gameQuestions.length) {
+                nextBtn.innerHTML = '<span>10 WAVE 정복 보상 받기</span> <i class="fa-solid fa-trophy"></i>';
+            } else {
+                nextBtn.innerHTML = '<span>다음 WAVE 진행</span> <i class="fa-solid fa-arrow-right"></i>';
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (playerHp <= 0) {
+                endGame(false);
+                return;
+            }
+            currentQIndex++;
+            if (currentQIndex >= gameQuestions.length) {
+                endGame(true);
+                return;
+            }
+            // 다음 문제마다 Wave 전진 (최대 10 Wave)
+            if (monsterHp <= 0 || currentWave < currentQIndex + 1) {
+                currentWave = Math.min(TOTAL_WAVES, currentQIndex + 1);
+                setupWaveMonster(currentWave);
+            }
+            loadQuestion();
+        }
+
+        function updateMonsterHpBar() {
+            const pct = (monsterHp / maxMonsterHp) * 100;
+            document.getElementById('monsterHpBar').style.width = `${pct}%`;
+            document.getElementById('monsterHpText').textContent = `${monsterHp} / ${maxMonsterHp}`;
+        }
+
+        function updateBattleStatsUI() {
+            document.getElementById('scoreText').textContent = score.toLocaleString();
+
+            const hpPct = (playerHp / maxPlayerHp) * 100;
+            document.getElementById('playerHpBar').style.width = `${hpPct}%`;
+            document.getElementById('playerHpText').textContent = `${playerHp} / ${maxPlayerHp}`;
+
+            const shieldBadge = document.getElementById('shieldStatusBadge');
+            if (shieldActive) {
+                shieldBadge.classList.remove('hidden');
+            } else {
+                shieldBadge.classList.add('hidden');
+            }
+
+            const mpPct = (playerMp / maxPlayerMp) * 100;
+            document.getElementById('playerMpBar').style.width = `${mpPct}%`;
+            document.getElementById('playerMpText').textContent = `${playerMp} / ${maxPlayerMp}`;
+
+            const comboBox = document.getElementById('comboBox');
+            const battleStage = document.getElementById('battleStage');
+            const feverBanner = document.getElementById('feverBanner');
+
+            if (combo >= 2) {
+                comboBox.classList.remove('hidden');
+                document.getElementById('comboCount').textContent = combo;
+            } else {
+                comboBox.classList.add('hidden');
+            }
+
+            if (combo >= 3) {
+                battleStage.classList.add('fever-active');
+                feverBanner.classList.remove('hidden');
+            } else {
+                battleStage.classList.remove('fever-active');
+                feverBanner.classList.add('hidden');
+            }
+        }
+
+        function endGame(isClear) {
+            clearInterval(timerInterval);
+            document.getElementById('battleScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            if (isClear) {
+                sessionGold += 100;
+                sessionExp += 80;
+                playSound('victory');
+            }
+
+            playerProfile.gold += sessionGold;
+            playerProfile.exp += sessionExp;
+
+            let leveledUp = false;
+            while (playerProfile.exp >= getRequiredExp(playerProfile.level)) {
+                playerProfile.exp -= getRequiredExp(playerProfile.level);
+                playerProfile.level++;
+                leveledUp = true;
+            }
+            saveProfile();
+
+            const badge = document.getElementById('resultBadge');
+            const title = document.getElementById('resultTitle');
+            const subtitle = document.getElementById('resultSubtitle');
+
+            if (isClear) {
+                badge.textContent = leveledUp ? '🎉' : '👑';
+                title.textContent = leveledUp ? `LEVEL UP! Lv.${playerProfile.level} 달성!` : '10 WAVE 원정 완전 정복!';
+                subtitle.textContent = '대마왕까지 모두 물리쳤습니다! 상점에서 새 아이템과 강화를 확인하세요.';
+            } else {
+                badge.textContent = '🩹';
+                title.textContent = `WAVE ${currentWave}에서 쓰러졌습니다!`;
+                subtitle.textContent = '보급 상점에서 포션과 방패를 준비하고 오답노트를 복습해 보세요!';
+            }
+
+            const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+            document.getElementById('earnedExpText').textContent = `+${sessionExp}`;
+            document.getElementById('earnedGoldText').textContent = `+${sessionGold}G`;
+            document.getElementById('finalScore').textContent = score.toLocaleString();
+            document.getElementById('finalMonsters').textContent = `${defeatedMonsters}마리`;
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('finalMaxCombo').textContent = `${maxCombo}연속`;
+            document.getElementById('resultWrongCount').textContent = wrongNotes.length;
+        }
+
+        function goHome() {
+            clearInterval(timerInterval);
+            document.getElementById('battleScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('lobbyScreen').classList.remove('hidden');
+            updateProfileUI();
+        }
+
+        /**
+         * ==========================================
+         * 8. 보급 상점 (아이템 구매 & 영구 능력치 강화)
+         * ==========================================
+         */
+        function openShopModal() {
+            playSound('click');
+            renderShopUI();
+            document.getElementById('shopModal').classList.remove('hidden');
+        }
+
+        function closeShopModal() {
+            document.getElementById('shopModal').classList.add('hidden');
+        }
+
+        function switchShopTab(tab) {
+            playSound('click');
+            const itemsTab = document.getElementById('shopTabItems');
+            const statsTab = document.getElementById('shopTabStats');
+            const itemsPanel = document.getElementById('shopItemsPanel');
+            const statsPanel = document.getElementById('shopStatsPanel');
+
+            if (tab === 'items') {
+                itemsTab.className = 'py-3 font-game text-base text-cyan-300 border-b-2 border-cyan-400 bg-slate-800/40';
+                statsTab.className = 'py-3 font-game text-base text-slate-400 hover:text-white';
+                itemsPanel.classList.remove('hidden');
+                statsPanel.classList.add('hidden');
+            } else {
+                statsTab.className = 'py-3 font-game text-base text-amber-300 border-b-2 border-amber-400 bg-slate-800/40';
+                itemsTab.className = 'py-3 font-game text-base text-slate-400 hover:text-white';
+                statsPanel.classList.remove('hidden');
+                itemsPanel.classList.add('hidden');
+            }
+        }
+
+        function renderShopUI() {
+            document.getElementById('shopGoldDisplay').textContent = playerProfile.gold.toLocaleString();
+            updateInventoryUI();
+
+            const atkCost = (playerProfile.atkLv + 1) * 100;
+            const hpCost = (playerProfile.hpLv + 1) * 100;
+            const mpCost = (playerProfile.mpLv + 1) * 100;
+
+            document.getElementById('shopAtkLv').textContent = `Lv.${playerProfile.atkLv}`;
+            document.getElementById('shopHpLv').textContent = `Lv.${playerProfile.hpLv}`;
+            document.getElementById('shopMpLv').textContent = `Lv.${playerProfile.mpLv}`;
+
+            const buyAtkBtn = document.getElementById('buyAtkBtn');
+            const buyHpBtn = document.getElementById('buyHpBtn');
+            const buyMpBtn = document.getElementById('buyMpBtn');
+
+            buyAtkBtn.textContent = `${atkCost}G 강화`;
+            buyHpBtn.textContent = `${hpCost}G 강화`;
+            buyMpBtn.textContent = `${mpCost}G 강화`;
+
+            buyAtkBtn.disabled = playerProfile.gold < atkCost;
+            buyHpBtn.disabled = playerProfile.gold < hpCost;
+            buyMpBtn.disabled = playerProfile.gold < mpCost;
+        }
+
+        function buyItem(itemKey, price) {
+            if (playerProfile.gold < price) {
+                playSound('damage');
+                return;
+            }
+            playerProfile.gold -= price;
+            playerProfile.inventory[itemKey] = (playerProfile.inventory[itemKey] || 0) + 1;
+            playSound('item');
+            saveProfile();
+            renderShopUI();
+        }
+
+        function upgradeStat(stat) {
+            const cost = (playerProfile[`${stat}Lv`] + 1) * 100;
+            if (playerProfile.gold < cost) return;
+
+            playerProfile.gold -= cost;
+            playerProfile[`${stat}Lv`]++;
+            playSound('victory');
+            saveProfile();
+            renderShopUI();
+        }
+
+        /**
+         * ==========================================
+         * 9. 오답 노트 및 오답 복습 배틀 관리
+         * ==========================================
+         */
+        function saveWrongNote(qObj) {
+            if (!wrongNotes.some(item => item.id === qObj.id)) {
+                wrongNotes.unshift(qObj);
+                localStorage.setItem('sh_rpg_wrong_notes', JSON.stringify(wrongNotes));
+                updateProfileUI();
+            }
+        }
+
+        function removeWrongNoteById(id) {
+            wrongNotes = wrongNotes.filter(item => item.id !== id);
+            localStorage.setItem('sh_rpg_wrong_notes', JSON.stringify(wrongNotes));
+            updateProfileUI();
+        }
+
+        function openWrongNotesModal() {
+            playSound('click');
+            const modal = document.getElementById('wrongNotesModal');
+            const list = document.getElementById('wrongNotesList');
+            const reviewBtn = document.getElementById('startWrongBattleBtn');
+            list.innerHTML = '';
+
+            reviewBtn.disabled = wrongNotes.length === 0;
+
+            if (wrongNotes.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-face-laugh-beam text-4xl text-cyan-400 mb-3"></i>
+                        <p class="font-bold text-slate-200">저장된 오답이 없습니다!</p>
+                        <p class="text-xs mt-1">던전에서 틀린 문제가 생기면 이곳에 자동으로 기록됩니다.</p>
+                    </div>
+                `;
+            } else {
+                const labels = ['①', '②', '③', '④'];
+                wrongNotes.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'p-4 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2';
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs font-bold">${item.tag}</span>
+                            <button onclick="deleteSingleWrongNote('${item.id}')" class="text-xs text-slate-400 hover:text-emerald-400 flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> 암기 완료(삭제)
+                            </button>
+                        </div>
+                        <p class="font-bold text-white text-sm sm:text-base whitespace-pre-line">${item.q}</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-bold">
+                            정답: ${labels[item.answer]} ${item.options[item.answer]}
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-xl">
+                            💡 ${item.explanation}
+                        </p>
+                    `;
+                    list.appendChild(card);
+                });
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeWrongNotesModal() {
+            document.getElementById('wrongNotesModal').classList.add('hidden');
+        }
+
+        function deleteSingleWrongNote(id) {
+            removeWrongNoteById(id);
+            openWrongNotesModal();
+        }
+
+        function clearWrongNotes() {
+            wrongNotes = [];
+            localStorage.removeItem('sh_rpg_wrong_notes');
+            updateProfileUI();
+            openWrongNotesModal();
+        }
+
+        /**
+         * ==========================================
+         * 10. 키보드 단축키 지원 (1~4번 선택, Space/Enter 다음)
+         * ==========================================
+         */
+        document.addEventListener('keydown', (e) => {
+            const battleScreen = document.getElementById('battleScreen');
+            if (battleScreen.classList.contains('hidden')) return;
+
+            if (isAnswering && ['1', '2', '3', '4'].includes(e.key)) {
+                const idx = parseInt(e.key, 10) - 1;
+                const btns = document.querySelectorAll('.option-btn');
+                if (btns[idx] && !btns[idx].disabled) {
+                    handleAnswer(idx);
+                }
+            } else if (!isAnswering && (e.key === 'Enter' || e.key === ' ')) {
+                const feedbackBox = document.getElementById('feedbackBox');
+                if (!feedbackBox.classList.contains('hidden')) {
+                    e.preventDefault();
+                    nextQuestion();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

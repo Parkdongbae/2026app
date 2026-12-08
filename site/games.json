@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T00:54:25.718Z",
+  "updatedAt": "2026-12-08T00:57:38.886Z",
   "games": [
     {
       "id": "2203",
@@ -15,6 +15,21 @@
       "size": 166913,
       "addedAt": "2026-12-08T00:25:04.764Z",
       "updatedAt": "2026-12-08T00:25:04.764Z"
+    },
+    {
+      "id": "2315",
+      "studentNo": "2315",
+      "name": "최유준",
+      "title": "TEAM MATE AI | 조별과제 매니저",
+      "desc": "우리 조 프로젝트 👋",
+      "category": "plan",
+      "file": "2315.html",
+      "driveId": "1vi9YCMZKkCLpd9j-TUSKw-zIR0OTTvTY",
+      "sourceName": "team_mate_ai - 2315최유준.html",
+      "hash": "69d60bd470d47922",
+      "size": 19990,
+      "addedAt": "2026-12-08T00:57:38.886Z",
+      "updatedAt": "2026-12-08T00:57:38.886Z"
     },
     {
       "id": "3105",
@@ -167,6 +182,21 @@
       "updatedAt": "2026-12-08T00:36:16.587Z"
     },
     {
+      "id": "3307",
+      "studentNo": "3307",
+      "name": "박승현",
+      "title": "스쿨 헌터즈 RPG: 중1~고3 국영수사과 마스터 배틀",
+      "desc": "중1 ~ 고3 10-WAVE 보스 원정대",
+      "category": "study",
+      "file": "3307.html",
+      "driveId": "1ngetPQBhE2xlBMGWCdRpLq2n8tWNZohP",
+      "sourceName": "rpg_1_3 - 3307박승현.html",
+      "hash": "2c9751fcfe61ad11",
+      "size": 204644,
+      "addedAt": "2026-12-08T00:57:38.886Z",
+      "updatedAt": "2026-12-08T00:57:38.886Z"
+    },
+    {
       "id": "3308",
       "studentNo": "3308",
       "name": "윤시현",
@@ -182,6 +212,21 @@
       "updatedAt": "2026-12-08T00:25:04.764Z"
     },
     {
+      "id": "3311",
+      "studentNo": "3311",
+      "name": "이대겸",
+      "title": "함수의 극한 시각화 시뮬레이터 (진짜 LLM AI 탑재)",
+      "desc": "📈 함수의 극한 시각화 탐구 Interactive Calculus 🧠 Gemini AI 뇌 연결 지원",
+      "category": "study",
+      "file": "3311.html",
+      "driveId": "1EjxKTos7KAWBcbO6gizy7Fd9NtzU1J0F",
+      "sourceName": "FUNTION - 3311이대겸.html",
+      "hash": "d3e9af43c0f1c8d8",
+      "size": 82888,
+      "addedAt": "2026-12-08T00:57:38.886Z",
+      "updatedAt": "2026-12-08T00:57:38.886Z"
+    },
+    {
       "id": "3312",
       "studentNo": "3312",
       "name": "전다온",
@@ -195,8 +240,31 @@
       "size": 78620,
       "addedAt": "2026-12-08T00:54:25.718Z",
       "updatedAt": "2026-12-08T00:54:25.718Z"
+    },
+    {
+      "id": "3313",
+      "studentNo": "3313",
+      "name": "정세영",
+      "title": "중3 수학 마스터! 스피드 & 콤보 퀴즈",
+      "desc": "문제가 여기에 표시됩니다.",
+      "category": "study",
+      "file": "3313.html",
+      "driveId": "1avXOKpchOGCNvmzPTM36B_x87CXHRZ5t",
+      "sourceName": "3 - 3313정세영.html",
+      "hash": "2247bf5ae9dd5b49",
+      "size": 76985,
+      "addedAt": "2026-12-08T00:57:38.886Z",
+      "updatedAt": "2026-12-08T00:57:38.886Z"
     }
   ],
   "hidden": [],
-  "rejected": []
+  "rejected": [
+    {
+      "who": "python (2) - 이이든.html",
+      "reason": "파일명에서 학번·이름을 찾지 못함",
+      "fix": "파일 이름 끝을 '학번이름.html'로 바꿔 주세요. 예) 내앱 - 3115홍길동.html",
+      "driveId": "19iWTmsgedq7bxdey0f2zj1ba_bLyAJ29",
+      "sourceName": "python (2) - 이이든.html"
+    }
+  ]
 }

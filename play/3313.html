@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>중3 수학 마스터! 스피드 & 콤보 퀴즈</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Jua (게임 타이틀용) -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <!-- Font Awesome (아이콘용) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti (최고 기록 달성 축하 효과) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .font-game {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 수학 수식 스타일링 (분수, 근호 등) */
+        .math-expr {
+            font-family: 'Times New Roman', 'Pretendard', serif;
+            letter-spacing: 0.02em;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.1;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px 1px 3px;
+        }
+        .frac > span:last-child {
+            padding: 1px 3px 0 3px;
+        }
+
+        .sqrt {
+            display: inline-flex;
+            align-items: baseline;
+        }
+        .sqrt-sign {
+            font-size: 1.1em;
+            margin-right: 1px;
+        }
+        .sqrt-content {
+            border-top: 1.5px solid currentColor;
+            padding-top: 1px;
+            padding-right: 2px;
+        }
+
+        /* 캔버스 모눈종이 배경 패턴 */
+        .canvas-grid-bg {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+            touch-action: none; /* 모바일 스크롤 방지 */
+        }
+
+        /* 애니메이션 효과 */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { transform: translateY(-10px) scale(1.1); opacity: 1; }
+            80% { transform: translateY(-35px) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(0.9); opacity: 0; }
+        }
+        .score-popup {
+            animation: floatUp 1.1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* 선택지 버튼 호버 및 클릭 효과 */
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 3px 0 #cbd5e1;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 #94a3b8;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #94a3b8;
+        }
+        .option-btn.correct {
+            background-color: #10b981 !important;
+            border-color: #059669 !important;
+            color: white !important;
+            box-shadow: 0 3px 0 #047857 !important;
+        }
+        .option-btn.wrong {
+            background-color: #ef4444 !important;
+            border-color: #dc2626 !important;
+            color: white !important;
+            box-shadow: 0 3px 0 #b91c1c !important;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 네비게이션 / 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="confirmGoHome()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-square-root-variable text-lg"></i>
+                </div>
+                <h1 class="font-game text-xl sm:text-2xl text-slate-800 tracking-wide">
+                    중3 수학 <span class="text-indigo-600">마스터</span>
+                </h1>
+            </div>
+
+            <!-- 게임 진행 중 상단 상태바 -->
+            <div id="header-game-stats" class="hidden flex items-center gap-3 sm:gap-6">
+                <!-- 콤보 배지 -->
+                <div id="combo-container" class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full transition-transform">
+                    <i class="fa-solid fa-fire text-amber-500"></i>
+                    <span class="text-xs sm:text-sm font-bold text-amber-700">콤보</span>
+                    <span id="header-combo" class="font-game text-base sm:text-lg text-amber-600">0</span>
+                </div>
+
+                <!-- 현재 점수 -->
+                <div class="relative flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3.5 py-1 rounded-full">
+                    <i class="fa-solid fa-star text-indigo-500"></i>
+                    <span id="header-score" class="font-game text-base sm:text-lg text-indigo-700">0</span>
+                    <span class="text-xs font-semibold text-indigo-500">점</span>
+                    <!-- 점수 획득 팝업 위치 -->
+                    <div id="score-popup-anchor" class="absolute -bottom-8 right-0 w-32 text-right"></div>
+                </div>
+
+                <!-- 홈으로 나가기 버튼 -->
+                <button onclick="confirmGoHome()" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" title="코스 선택으로 돌아가기">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 컨테이너 -->
+    <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-3 sm:p-5">
+
+        <!-- ========================================== -->
+        <!-- 1. 시작 및 코스 선택 화면                   -->
+        <!-- ========================================== -->
+        <section id="start-screen" class="flex-1 flex flex-col items-center justify-center py-6 animate-pop">
+            <div class="max-w-3xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center">
+                <!-- 배지 -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-600 font-bold text-sm mb-4">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>중학교 3학년 전 단원 총정리</span>
+                </div>
+
+                <h2 class="font-game text-3xl sm:text-5xl text-slate-800 mb-3 leading-tight">
+                    연속 콤보로 최고 기록에 도전하세요!
+                </h2>
+                <p class="text-slate-500 text-sm sm:text-base max-w-xl mx-auto mb-8">
+                    제곱근, 인수분해, 이차방정식, 이차함수, 삼각비, 원의 성질, 통계까지!<br class="hidden sm:inline">
+                    오른쪽 <strong class="text-indigo-600">풀이 연습장(그림판)</strong>에 직접 식을 적어가며 풀어보세요.
+                </p>
+
+                <!-- 점수 규칙 안내 카드 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 rounded-2xl p-4 mb-8 border border-slate-200/70 text-left">
+                    <div class="flex items-center gap-3 p-2">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 font-bold">
+                            +500
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium">기본 정답 점수</div>
+                            <div class="text-sm font-bold text-slate-800">맞출 때마다 500점</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-2">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-fire text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium">연속 정답 콤보 보너스</div>
+                            <div class="text-sm font-bold text-slate-800">연속 시 +500점씩 추가!</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-2">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-pen-nib text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium">손글씨 연습장 지원</div>
+                            <div class="text-sm font-bold text-slate-800">마우스 & 터치 필기 가능</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 코스 선택 영역 -->
+                <div class="mb-8">
+                    <h3 class="text-base font-bold text-slate-700 mb-4 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-flag-checkered text-indigo-500"></i>
+                        <span>도전할 문제 수 코스를 선택하세요</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="course-cards">
+                        <!-- 5문제 코스 -->
+                        <div onclick="selectCourse(5)" id="course-5" class="course-card cursor-pointer rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 p-5 transition-all hover:shadow-md relative">
+                            <div class="selected-badge absolute -top-3 right-4 bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow">
+                                선택됨
+                            </div>
+                            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">스피드 코스</div>
+                            <div class="font-game text-3xl text-slate-800 mb-2">5문제</div>
+                            <div class="text-xs text-slate-500 mb-4">만점 가능: 7,500점</div>
+                            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                                <span class="text-slate-500 font-medium"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>최고 기록</span>
+                                <span id="best-score-5" class="font-bold text-slate-800 text-sm">0점</span>
+                            </div>
+                        </div>
+
+                        <!-- 10문제 코스 -->
+                        <div onclick="selectCourse(10)" id="course-10" class="course-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white p-5 transition-all hover:border-indigo-300 hover:shadow-md relative">
+                            <div class="selected-badge hidden absolute -top-3 right-4 bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow">
+                                선택됨
+                            </div>
+                            <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">스탠다드 코스</div>
+                            <div class="font-game text-3xl text-slate-800 mb-2">10문제</div>
+                            <div class="text-xs text-slate-500 mb-4">만점 가능: 27,500점</div>
+                            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                                <span class="text-slate-500 font-medium"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>최고 기록</span>
+                                <span id="best-score-10" class="font-bold text-slate-800 text-sm">0점</span>
+                            </div>
+                        </div>
+
+                        <!-- 30문제 코스 -->
+                        <div onclick="selectCourse(30)" id="course-30" class="course-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white p-5 transition-all hover:border-indigo-300 hover:shadow-md relative">
+                            <div class="selected-badge hidden absolute -top-3 right-4 bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow">
+                                선택됨
+                            </div>
+                            <div class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-1">마스터 챌린지</div>
+                            <div class="font-game text-3xl text-slate-800 mb-2">30문제</div>
+                            <div class="text-xs text-slate-500 mb-4">만점 가능: 232,500점</div>
+                            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                                <span class="text-slate-500 font-medium"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>최고 기록</span>
+                                <span id="best-score-30" class="font-bold text-slate-800 text-sm">0점</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 시작하기 버튼 -->
+                <button onclick="startGame()" class="w-full sm:w-80 py-4 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-game text-2xl shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-center gap-3 mx-auto">
+                    <span>시작하기</span>
+                    <i class="fa-solid fa-play text-lg"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. 퀴즈 플레이 & 풀이 연습장 화면            -->
+        <!-- ========================================== -->
+        <section id="quiz-screen" class="hidden flex-1 flex flex-col lg:flex-row gap-4 sm:gap-5">
+            
+            <!-- 왼쪽: 문제 및 객관식 선택지 영역 -->
+            <div class="w-full lg:w-7/12 flex flex-col bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 sm:p-7">
+                <!-- 상단 진행도 및 단원 표시 -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between text-sm font-bold mb-2">
+                        <div class="flex items-center gap-2">
+                            <span id="q-number-badge" class="bg-indigo-600 text-white px-3 py-1 rounded-lg font-game text-base">
+                                문제 1 / 5
+                            </span>
+                            <span id="q-category" class="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold">
+                                제곱근과 실수
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-400 font-medium">
+                            다음 정답 시 <span id="next-points-preview" class="text-indigo-600 font-bold">+500점</span>
+                        </div>
+                    </div>
+
+                    <!-- 진행도 바 -->
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300 rounded-full" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <!-- 문제 본문 카드 -->
+                <div id="question-box" class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200/80 mb-5 min-h-[130px] flex flex-col justify-center">
+                    <p id="q-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed break-keep">
+                        문제가 여기에 표시됩니다.
+                    </p>
+                    <!-- 추가 조건이나 보조 수식이 있을 경우 표시 -->
+                    <div id="q-subtext" class="hidden mt-3 p-3 bg-white rounded-xl border border-slate-200 text-center text-base sm:text-lg font-semibold text-slate-700">
+                    </div>
+                </div>
+
+                <!-- 객관식 4지선다 버튼 영역 -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mb-5">
+                    <!-- JS로 동적 생성됨 -->
+                </div>
+
+                <!-- 정답/오답 피드백 및 해설 영역 -->
+                <div id="feedback-box" class="hidden mt-auto rounded-2xl p-4 sm:p-5 border transition-all animate-pop">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span id="feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center text-white text-sm"></span>
+                            <h4 id="feedback-title" class="font-game text-lg sm:text-xl">정답입니다!</h4>
+                        </div>
+                        <span id="feedback-points" class="font-game text-base sm:text-lg px-2.5 py-0.5 rounded-lg"></span>
+                    </div>
+                    <p id="feedback-explanation" class="text-sm text-slate-700 leading-relaxed mb-4 bg-white/70 p-3 rounded-xl">
+                        해설 내용이 여기에 표시됩니다.
+                    </p>
+                    <button id="next-btn" onclick="nextQuestion()" class="w-full py-3.5 px-6 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-md transition-all flex items-center justify-center gap-2">
+                        <span id="next-btn-text">다음 문제로</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 풀이 연습장 (HTML5 Canvas 그림판) -->
+            <div class="w-full lg:w-5/12 flex flex-col bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5">
+                <!-- 연습장 헤더 & 툴바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <i class="fa-solid fa-pen-ruler"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base leading-none">풀이 연습장</h3>
+                            <span class="text-[11px] text-slate-400">자유롭게 식을 적으며 계산하세요</span>
+                        </div>
+                    </div>
+
+                    <!-- 다음 문제 시 자동 지우기 토글 -->
+                    <label class="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg hover:bg-slate-200/70 transition-colors">
+                        <input type="checkbox" id="auto-clear-canvas" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>다음 문제 시 자동 지우기</span>
+                    </label>
+                </div>
+
+                <!-- 펜 색상, 굵기, 지우개 컨트롤 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-50 p-2 rounded-xl border border-slate-200/70">
+                    <!-- 색상 팔레트 -->
+                    <div class="flex items-center gap-1.5" id="color-palette">
+                        <button onclick="setPenColor('#1e293b', this)" class="color-btn w-6 h-6 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-indigo-500 transition-transform" title="검정색"></button>
+                        <button onclick="setPenColor('#ef4444', this)" class="color-btn w-6 h-6 rounded-full bg-red-500 hover:scale-110 transition-transform" title="빨간색"></button>
+                        <button onclick="setPenColor('#2563eb', this)" class="color-btn w-6 h-6 rounded-full bg-blue-600 hover:scale-110 transition-transform" title="파란색"></button>
+                        <button onclick="setPenColor('#10b981', this)" class="color-btn w-6 h-6 rounded-full bg-emerald-500 hover:scale-110 transition-transform" title="초록색"></button>
+                    </div>
+
+                    <!-- 펜 굵기 선택 -->
+                    <div class="flex items-center gap-1 border-l border-r border-slate-200 px-2">
+                        <button onclick="setPenSize(2, this)" class="size-btn px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-xs font-bold">얇게</button>
+                        <button onclick="setPenSize(4, this)" class="size-btn px-2 py-1 rounded text-slate-600 hover:bg-slate-200 text-xs font-bold">보통</button>
+                        <button onclick="setPenSize(8, this)" class="size-btn px-2 py-1 rounded text-slate-600 hover:bg-slate-200 text-xs font-bold">굵게</button>
+                    </div>
+
+                    <!-- 지우개 & 전체 삭제 -->
+                    <div class="flex items-center gap-1.5">
+                        <button id="eraser-btn" onclick="toggleEraser()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold flex items-center gap-1 transition-colors" title="지우개">
+                            <i class="fa-solid fa-eraser"></i>
+                            <span class="hidden sm:inline">지우개</span>
+                        </button>
+                        <button onclick="clearCanvas()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold flex items-center gap-1 transition-colors" title="전체 지우기">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>초기화</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 캔버스 컨테이너 -->
+                <div id="canvas-wrapper" class="relative flex-1 min-h-[300px] lg:min-h-[420px] w-full rounded-2xl border-2 border-slate-200 overflow-hidden canvas-grid-bg cursor-crosshair">
+                    <canvas id="scratchpad-canvas" class="block w-full h-full"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. 결과 및 최고 기록 달성 화면              -->
+        <!-- ========================================== -->
+        <section id="result-screen" class="hidden flex-1 flex flex-col items-center justify-center py-6 animate-pop">
+            <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center relative overflow-hidden">
+                
+                <!-- 최고 기록 갱신 배지 (갱신 시에만 표시) -->
+                <div id="new-record-badge" class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white font-game text-base shadow-md mb-4 animate-bounce">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>NEW RECORD! 최고 기록 갱신!</span>
+                </div>
+
+                <div id="normal-result-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-600 font-bold text-sm mb-4">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <span id="result-course-label">5문제 코스 완주!</span>
+                </div>
+
+                <h2 class="font-game text-3xl sm:text-4xl text-slate-800 mb-2">최종 결과</h2>
+                <p id="result-comment" class="text-slate-500 text-sm sm:text-base mb-6">
+                    훌륭합니다! 꾸준한 연습이 수학 실력을 만듭니다.
+                </p>
+
+                <!-- 최종 점수 대형 카드 -->
+                <div class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-500/20 mb-6">
+                    <div class="text-indigo-200 text-xs sm:text-sm font-bold uppercase tracking-wider mb-1">획득한 총 점수</div>
+                    <div class="font-game text-4xl sm:text-6xl mb-2">
+                        <span id="final-score">0</span><span class="text-2xl ml-1">점</span>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-white/15 px-3.5 py-1 rounded-full text-xs sm:text-sm">
+                        <i class="fa-solid fa-trophy text-amber-300"></i>
+                        <span>이 코스 최고 기록: <strong id="result-best-score">0</strong>점</span>
+                    </div>
+                </div>
+
+                <!-- 상세 통계 (정답률, 최대 콤보) -->
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                        <div class="text-xs text-slate-500 font-semibold mb-1">정답 수 / 정답률</div>
+                        <div class="font-game text-2xl text-emerald-600">
+                            <span id="final-correct">0</span> / <span id="final-total">5</span>
+                            <span id="final-accuracy" class="text-sm text-slate-400 font-sans ml-1">(0%)</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                        <div class="text-xs text-slate-500 font-semibold mb-1">최대 연속 콤보</div>
+                        <div class="font-game text-2xl text-amber-500">
+                            <i class="fa-solid fa-fire mr-1"></i><span id="final-max-combo">0</span>연속
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 액션 버튼 -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="startGame()" class="flex-1 py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>같은 코스 다시 도전</span>
+                    </button>
+                    <button onclick="goHome()" class="flex-1 py-3.5 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-list"></i>
+                        <span>코스 선택으로</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-pop">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4 mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-game text-xl text-center text-slate-800 mb-2">게임을 중단할까요?</h3>
+            <p class="text-sm text-slate-500 text-center mb-6">
+                진행 중인 문제와 현재 점수는 저장되지 않고 초기 화면으로 돌아갑니다.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                    계속 풀기
+                </button>
+                <button onclick="goHome()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">
+                    나가기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 중학교 3학년 수학 문제 은행 (총 42문제 - 전 단원 망라)
+        // =========================================================================
+        const mathQuestions = [
+            // [단원 1: 제곱근과 실수] (7문제)
+            {
+                category: "제곱근과 실수",
+                question: "다음 중 <span class='math-expr'><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>81</span></span></span>의 음의 제곱근을 구하시오.",
+                options: ["-9", "-3", "3", "9"],
+                answer: 1,
+                explanation: "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>81</span></span> = 9 이므로, 9의 제곱근은 &plusmn;3입니다. 따라서 음의 제곱근은 -3입니다."
+            },
+            {
+                category: "제곱근과 실수",
+                question: "다음 중 옳지 <u>않은</u> 것은?",
+                options: [
+                    "0의 제곱근은 0 하나뿐이다.",
+                    "양수 a의 제곱근은 2개이다.",
+                    "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>(-5)<sup>2</sup></span></span> = -5 이다.",
+                    "무리수는 순환하지 않는 무한소수이다."
+                ],
+                answer: 2,
+                explanation: "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>(-5)<sup>2</sup></span></span> = <span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>25</span></span> = 5 이므로 -5가 아니라 5입니다."
+            },
+            {
+                category: "제곱근과 실수",
+                question: "<span class='math-expr'><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>48</span></span> - <span class='frac'><span>6</span><span><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span></span></span> + <span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>27</span></span></span>을 간단히 하면?",
+                options: [
+                    "3<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span>",
+                    "4<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span>",
+                    "5<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span>",
+                    "6<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span>"
+                ],
+                answer: 2,
+                explanation: "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>48</span></span> = 4&radic;3, 유리화하면 6/&radic;3 = 2&radic;3, &radic;27 = 3&radic;3 이므로 4&radic;3 - 2&radic;3 + 3&radic;3 = 5&radic;3 입니다."
+            },
+            {
+                category: "제곱근과 실수",
+                question: "1 &lt; a &lt; 3 일 때, <span class='math-expr'><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>(a - 1)<sup>2</sup></span></span> + <span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>(a - 3)<sup>2</sup></span></span></span>을 간단히 하면?",
+                options: ["2a - 4", "4 - 2a", "2", "-2"],
+                answer: 2,
+                explanation: "1 &lt; a &lt; 3 이므로 a - 1 &gt; 0, a - 3 &lt; 0 입니다. 따라서 (a - 1) - (a - 3) = a - 1 - a + 3 = 2 입니다."
+            },
+            {
+                category: "제곱근과 실수",
+                question: "다음 수 중 가장 큰 수는 무엇인가요?",
+                options: [
+                    "3",
+                    "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>10</span></span>",
+                    "2<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>2</span></span>",
+                    "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>5</span></span> + 1"
+                ],
+                answer: 3,
+                explanation: "3 = &radic;9, &radic;10 &approx; 3.16, 2&radic;2 = &radic;8 &approx; 2.82 이고, &radic;5 &approx; 2.23 이므로 &radic;5 + 1 &approx; 3.23으로 가장 큽니다."
+            },
+            {
+                category: "제곱근과 실수",
+                question: "<span class='math-expr'><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>18x</span></span></span>가 자연수가 되도록 하는 가장 작은 자연수 x의 값은?",
+                options: ["2", "3", "6", "9"],
+                answer: 0,
+                explanation: "18 = 2 &times; 3<sup>2</sup> 이므로 지수가 홀수인 2를 한 번 더 곱해주면 제곱수가 됩니다. 따라서 최소 자연수 x = 2입니다."
+            },
+            {
+                category: "제곱근과 실수",
+                question: "분모의 유리화를 이용하여 <span class='math-expr'><span class='frac'><span>2</span><span><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>5</span></span> - <span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span></span></span></span>을 간단히 하면?",
+                options: [
+                    "&radic;5 - &radic;3",
+                    "&radic;5 + &radic;3",
+                    "2(&radic;5 + &radic;3)",
+                    "<span class='frac'><span>&radic;5 + &radic;3</span><span>2</span></span>"
+                ],
+                answer: 1,
+                explanation: "분모와 분자에 (&radic;5 + &radic;3)을 곱하면 분모는 5 - 3 = 2가 되어 약분되므로 &radic;5 + &radic;3이 됩니다."
+            },
+
+            // [단원 2: 다항식의 곱셈과 인수분해] (6문제)
+            {
+                category: "다항식의 곱셈과 인수분해",
+                question: "다항식 <span class='math-expr'>(3x - 2y)(2x + 5y)</span>를 전개했을 때, xy의 계수는?",
+                options: ["11", "15", "-11", "19"],
+                answer: 0,
+                explanation: "xy항은 (3x)(5y) + (-2y)(2x) = 15xy - 4xy = 11xy 이므로 계수는 11입니다."
+            },
+            {
+                category: "다항식의 곱셈과 인수분해",
+                question: "<span class='math-expr'>x + y = 5, xy = 3</span>일 때, <span class='math-expr'>x<sup>2</sup> + y<sup>2</sup></span>의 값은?",
+                options: ["16", "19", "22", "28"],
+                answer: 1,
+                explanation: "x<sup>2</sup> + y<sup>2</sup> = (x + y)<sup>2</sup> - 2xy = 5<sup>2</sup> - 2(3) = 25 - 6 = 19 입니다."
+            },
+            {
+                category: "다항식의 곱셈과 인수분해",
+                question: "다항식 <span class='math-expr'>x<sup>2</sup> - 5x - 14</span>를 바르게 인수분해한 것은?",
+                options: [
+                    "(x - 7)(x + 2)",
+                    "(x + 7)(x - 2)",
+                    "(x - 14)(x + 1)",
+                    "(x - 7)(x - 2)"
+                ],
+                answer: 0,
+                explanation: "곱해서 -14, 더해서 -5가 되는 두 수는 -7과 +2이므로 (x - 7)(x + 2)입니다."
+            },
+            {
+                category: "다항식의 곱셈과 인수분해",
+                question: "이차식 <span class='math-expr'>4x<sup>2</sup> + kx + 25</span>가 완전제곱식이 되도록 하는 양수 k의 값은?",
+                options: ["10", "20", "40", "50"],
+                answer: 1,
+                explanation: "4x<sup>2</sup> = (2x)<sup>2</sup>, 25 = 5<sup>2</sup> 이므로 완전제곱식이 되려면 k = 2 &times; 2 &times; 5 = 20 (양수)이어야 합니다."
+            },
+            {
+                category: "다항식의 곱셈과 인수분해",
+                question: "인수분해 공식을 이용하여 <span class='math-expr'>103<sup>2</sup> - 97<sup>2</sup></span>을 계산하면?",
+                options: ["600", "1000", "1200", "1600"],
+                answer: 2,
+                explanation: "합차 공식 a<sup>2</sup> - b<sup>2</sup> = (a + b)(a - b)를 이용하면 (103 + 97)(103 - 97) = 200 &times; 6 = 1200입니다."
+            },
+            {
+                category: "다항식의 곱셈과 인수분해",
+                question: "다항식 <span class='math-expr'>2x<sup>2</sup> + 5x - 3</span>의 인수가 <u>아닌</u> 것은?",
+                options: ["2x - 1", "x + 3", "2x + 1", "2x<sup>2</sup> + 5x - 3"],
+                answer: 2,
+                explanation: "2x<sup>2</sup> + 5x - 3 = (2x - 1)(x + 3)으로 인수분해되므로 2x + 1은 인수가 아닙니다."
+            },
+
+            // [단원 3: 이차방정식] (7문제)
+            {
+                category: "이차방정식",
+                question: "이차방정식 <span class='math-expr'>x<sup>2</sup> - 7x + 12 = 0</span>의 두 근의 차를 구하시오.",
+                options: ["1", "2", "3", "7"],
+                answer: 0,
+                explanation: "(x - 3)(x - 4) = 0 이므로 두 근은 3과 4입니다. 따라서 두 근의 차는 4 - 3 = 1입니다."
+            },
+            {
+                category: "이차방정식",
+                question: "이차방정식 <span class='math-expr'>x<sup>2</sup> - 6x + (k - 2) = 0</span>이 중근을 가질 때, 상수 k의 값은?",
+                options: ["7", "9", "11", "13"],
+                answer: 2,
+                explanation: "중근을 가지려면 상수항이 (-6/2)<sup>2</sup> = 9가 되어야 합니다. k - 2 = 9 이므로 k = 11입니다."
+            },
+            {
+                category: "이차방정식",
+                question: "이차방정식 <span class='math-expr'>2x<sup>2</sup> - 4x - 1 = 0</span>의 해를 근의 공식으로 구하면?",
+                options: [
+                    "x = 2 &plusmn; &radic;6",
+                    "x = 1 &plusmn; <span class='frac'><span>&radic;6</span><span>2</span></span>",
+                    "x = 1 &plusmn; &radic;3",
+                    "x = -1 &plusmn; <span class='frac'><span>&radic;6</span><span>2</span></span>"
+                ],
+                answer: 1,
+                explanation: "짝수 근의 공식을 사용하면 x = (2 &plusmn; &radic;(4 - 2(-1))) / 2 = (2 &plusmn; &radic;6) / 2 = 1 &plusmn; (&radic;6 / 2) 입니다."
+            },
+            {
+                category: "이차방정식",
+                question: "이차방정식 <span class='math-expr'>x<sup>2</sup> + 5x + 3 = 0</span>의 두 근을 &alpha;, &beta;라 할 때, &alpha; + &beta; + &alpha;&beta;의 값은?",
+                options: ["-8", "-2", "2", "8"],
+                answer: 1,
+                explanation: "근과 계수의 관계에 의해 두 근의 합 &alpha; + &beta; = -5, 두 근의 곱 &alpha;&beta; = 3 이므로 합은 -5 + 3 = -2입니다."
+            },
+            {
+                category: "이차방정식",
+                question: "연속하는 두 자연수의 제곱의 합이 61일 때, 두 자연수 중 큰 수는?",
+                options: ["5", "6", "7", "8"],
+                answer: 1,
+                explanation: "두 자연수를 x, x+1이라 하면 x<sup>2</sup> + (x+1)<sup>2</sup> = 61 &rarr; 2x<sup>2</sup> + 2x - 60 = 0 &rarr; (x-5)(x+6)=0. 자연수이므로 x=5, 큰 수는 6입니다."
+            },
+            {
+                category: "이차방정식",
+                question: "이차방정식 <span class='math-expr'>3x<sup>2</sup> - 5x + k = 0</span>의 한 근이 x = 2일 때, 다른 한 근은?",
+                options: [
+                    "-<span class='frac'><span>1</span><span>3</span></span>",
+                    "<span class='frac'><span>1</span><span>3</span></span>",
+                    "-2",
+                    "<span class='frac'><span>2</span><span>3</span></span>"
+                ],
+                answer: 0,
+                explanation: "두 근의 합이 5/3 이므로 한 근이 2이면 다른 한 근은 5/3 - 2 = -1/3 입니다. (또는 x=2 대입 시 k=-2)"
+            },
+            {
+                category: "이차방정식",
+                question: "다음 이차방정식 중 서로 다른 두 근을 가지지 <u>않는</u>(해가 없는) 것은?",
+                options: [
+                    "x<sup>2</sup> - 5 = 0",
+                    "x<sup>2</sup> - 4x + 3 = 0",
+                    "x<sup>2</sup> + 2x + 5 = 0",
+                    "2x<sup>2</sup> - 3x - 1 = 0"
+                ],
+                answer: 2,
+                explanation: "x<sup>2</sup> + 2x + 5 = 0 의 판별식 D = 2<sup>2</sup> - 4(1)(5) = -16 &lt; 0 이므로 실근이 존재하지 않습니다."
+            },
+
+            // [단원 4: 이차함수] (7문제)
+            {
+                category: "이차함수",
+                question: "이차함수 <span class='math-expr'>y = -2(x - 3)<sup>2</sup> + 5</span>의 그래프의 꼭짓점의 좌표는?",
+                options: ["(-3, 5)", "(3, 5)", "(3, -5)", "(-3, -5)"],
+                answer: 1,
+                explanation: "y = a(x - p)<sup>2</sup> + q 꼴에서 꼭짓점의 좌표는 (p, q)이므로 (3, 5)입니다."
+            },
+            {
+                category: "이차함수",
+                question: "이차함수 <span class='math-expr'>y = x<sup>2</sup> - 4x + 7</span>의 그래프의 축의 방정식은?",
+                options: ["x = -2", "x = 2", "x = 4", "x = -4"],
+                answer: 1,
+                explanation: "y = (x - 2)<sup>2</sup> + 3 으로 변형되므로 축의 방정식은 x = 2입니다."
+            },
+            {
+                category: "이차함수",
+                question: "이차함수 <span class='math-expr'>y = 3x<sup>2</sup></span>의 그래프를 x축 방향으로 -2만큼, y축 방향으로 4만큼 평행이동한 그래프의 식은?",
+                options: [
+                    "y = 3(x - 2)<sup>2</sup> + 4",
+                    "y = 3(x + 2)<sup>2</sup> + 4",
+                    "y = 3(x + 2)<sup>2</sup> - 4",
+                    "y = 3(x - 2)<sup>2</sup> - 4"
+                ],
+                answer: 1,
+                explanation: "x 대신 (x - (-2)), y 대신 (y - 4)를 대입하면 y = 3(x + 2)<sup>2</sup> + 4가 됩니다."
+            },
+            {
+                category: "이차함수",
+                question: "이차함수 <span class='math-expr'>y = -x<sup>2</sup> + 6x - 4</span>의 최댓값은?",
+                options: ["3", "4", "5", "6"],
+                answer: 2,
+                explanation: "y = -(x - 3)<sup>2</sup> + 5 이므로 위로 볼록하고 x = 3일 때 최댓값 5를 갖습니다."
+            },
+            {
+                category: "이차함수",
+                question: "이차함수 <span class='math-expr'>y = 2x<sup>2</sup> - 8x + 5</span>의 그래프가 y축과 만나는 점의 좌표는?",
+                options: ["(0, 5)", "(0, -8)", "(5, 0)", "(2, -3)"],
+                answer: 0,
+                explanation: "y축과 만나는 점(y절편)은 x = 0일 때의 y값이므로 (0, 5)입니다."
+            },
+            {
+                category: "이차함수",
+                question: "다음 중 이차함수 <span class='math-expr'>y = -<span class='frac'><span>1</span><span>2</span></span>x<sup>2</sup></span>의 그래프에 대한 설명으로 옳은 것은?",
+                options: [
+                    "아래로 볼록한 포물선이다.",
+                    "제1사분면과 제2사분면을 지난다.",
+                    "x &gt; 0 일 때, x값이 증가하면 y값은 감소한다.",
+                    "y = 2x<sup>2</sup>의 그래프보다 폭이 좁다."
+                ],
+                answer: 2,
+                explanation: "a = -1/2 &lt; 0 이므로 위로 볼록하고 제3, 4사분면을 지나며, 축(x=0)의 오른쪽(x&gt;0)에서는 오른쪽 아래로 향하므로 x가 증가할 때 y는 감소합니다."
+            },
+            {
+                category: "이차함수",
+                question: "꼭짓점이 (1, -2)이고 점 (3, 6)을 지나는 이차함수의 식에서 x<sup>2</sup>의 계수는?",
+                options: ["1", "2", "3", "-2"],
+                answer: 1,
+                explanation: "y = a(x - 1)<sup>2</sup> - 2 에 (3, 6)을 대입하면 6 = a(2)<sup>2</sup> - 2 &rarr; 4a = 8 &rarr; a = 2입니다."
+            },
+
+            // [단원 5: 삼각비] (6문제)
+            {
+                category: "삼각비",
+                question: "<span class='math-expr'>sin 30&deg; + cos 60&deg;</span>의 값을 구하시오.",
+                options: [
+                    "<span class='frac'><span>1</span><span>2</span></span>",
+                    "1",
+                    "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span>",
+                    "<span class='frac'><span><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span></span><span>2</span></span>"
+                ],
+                answer: 1,
+                explanation: "sin 30&deg; = 1/2 이고, cos 60&deg; = 1/2 이므로 둘을 더하면 1입니다."
+            },
+            {
+                category: "삼각비",
+                question: "<span class='math-expr'>tan 60&deg; &times; cos 30&deg; - sin 45&deg; &times; cos 45&deg;</span>의 값은?",
+                options: [
+                    "1",
+                    "<span class='frac'><span>1</span><span>2</span></span>",
+                    "<span class='frac'><span>3</span><span>2</span></span>",
+                    "2"
+                ],
+                answer: 0,
+                explanation: "(&radic;3 &times; &radic;3/2) - (&radic;2/2 &times; &radic;2/2) = 3/2 - 2/4 = 3/2 - 1/2 = 1 입니다."
+            },
+            {
+                category: "삼각비",
+                question: "&angle;C = 90&deg;인 직각삼각형 ABC에서 <span class='math-expr'>AB = 10, BC = 8</span>일 때, <span class='math-expr'>sin A</span>의 값은?",
+                options: [
+                    "<span class='frac'><span>3</span><span>5</span></span>",
+                    "<span class='frac'><span>4</span><span>5</span></span>",
+                    "<span class='frac'><span>3</span><span>4</span></span>",
+                    "<span class='frac'><span>4</span><span>3</span></span>"
+                ],
+                answer: 1,
+                explanation: "빗변 AB = 10, &angle;A의 대변 BC = 8 이므로 sin A = BC / AB = 8 / 10 = 4/5 입니다."
+            },
+            {
+                category: "삼각비",
+                question: "예각 A에 대하여 <span class='math-expr'>cos A = <span class='frac'><span><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>2</span></span></span><span>2</span></span></span>일 때, <span class='math-expr'>tan A</span>의 값은?",
+                options: [
+                    "<span class='frac'><span><span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span></span><span>3</span></span>",
+                    "1",
+                    "<span class='sqrt'><span class='sqrt-sign'>&radic;</span><span class='sqrt-content'>3</span></span>",
+                    "<span class='frac'><span>1</span><span>2</span></span>"
+                ],
+                answer: 1,
+                explanation: "cos A = &radic;2/2 이므로 예각 A = 45&deg;입니다. 따라서 tan 45&deg; = 1입니다."
+            },
+            {
+                category: "삼각비",
+                question: "두 변의 길이가 6, 8이고 그 끼인각의 크기가 30&deg;인 삼각형의 넓이는?",
+                options: ["12", "12&radic;3", "24", "24&radic;2"],
+                answer: 0,
+                explanation: "삼각형 넓이 = 1/2 &times; 6 &times; 8 &times; sin 30&deg; = 24 &times; 1/2 = 12 입니다."
+            },
+            {
+                category: "삼각비",
+                question: "0&deg; &lt; x &lt; 90&deg; 일 때, 다음 중 옳은 것은?",
+                options: [
+                    "x가 커지면 cos x의 값도 커진다.",
+                    "sin 0&deg; = 1 이다.",
+                    "tan 45&deg; = sin 90&deg; 이다.",
+                    "x = 30&deg;일 때 sin x &gt; cos x 이다."
+                ],
+                answer: 2,
+                explanation: "tan 45&deg; = 1 이고 sin 90&deg; = 1 이므로 둘의 값은 같습니다."
+            },
+
+            // [단원 6: 원의 성질] (5문제)
+            {
+                category: "원의 성질",
+                question: "한 원에서 호 AB에 대한 중심각의 크기가 110&deg;일 때, 호 AB에 대한 원주각의 크기는?",
+                options: ["45&deg;", "55&deg;", "110&deg;", "220&deg;"],
+                answer: 1,
+                explanation: "한 호에 대한 원주각의 크기는 중심각의 크기의 1/2이므로 110&deg; &divide; 2 = 55&deg;입니다."
+            },
+            {
+                category: "원의 성질",
+                question: "반원의 호에 대한 원주각의 크기는 항상 몇 도인가요?",
+                options: ["45&deg;", "60&deg;", "90&deg;", "180&deg;"],
+                answer: 2,
+                explanation: "반원의 중심각은 180&deg;이므로 그에 대한 원주각은 항상 90&deg;(직각)입니다."
+            },
+            {
+                category: "원의 성질",
+                question: "원 O에 내접하는 사각형 ABCD에서 &angle;A = 75&deg;일 때, 대각인 &angle;C의 크기는?",
+                options: ["75&deg;", "95&deg;", "105&deg;", "115&deg;"],
+                answer: 2,
+                explanation: "원에 내접하는 사각형의 한 쌍의 대각의 크기의 합은 180&deg;이므로 &angle;C = 180&deg; - 75&deg; = 105&deg;입니다."
+            },
+            {
+                category: "원의 성질",
+                question: "반지름의 길이가 5cm인 원 O의 중심에서 현 AB에 내린 수선의 발을 H라 할 때, OH = 3cm이면 현 AB의 길이는?",
+                options: ["4cm", "6cm", "8cm", "10cm"],
+                answer: 2,
+                explanation: "직각삼각형 OAH에서 피타고라스 정리에 의해 AH = &radic;(5<sup>2</sup> - 3<sup>2</sup>) = 4cm. 수선은 현을 이등분하므로 AB = 8cm입니다."
+            },
+            {
+                category: "원의 성질",
+                question: "원 밖의 한 점 P에서 원 O에 그은 두 접선의 접점을 A, B라 할 때, PA = 7cm이면 PB의 길이는?",
+                options: ["3.5cm", "7cm", "14cm", "알 수 없다"],
+                answer: 1,
+                explanation: "원 밖의 한 점에서 그 원에 그은 두 접선의 길이는 항상 같으므로 PB = 7cm입니다."
+            },
+
+            // [단원 7: 통계] (4문제)
+            {
+                category: "통계",
+                question: "다음 변량 5개 [4, 7, 8, 9, 12]의 평균과 중앙값을 차례로 구하면?",
+                options: ["7, 8", "8, 8", "8, 9", "9, 8"],
+                answer: 1,
+                explanation: "평균 = (4+7+8+9+12)/5 = 40/5 = 8. 크기순 나열 시 한가운데 값(중앙값)도 8입니다."
+            },
+            {
+                category: "통계",
+                question: "변량 [3, 5, 7, 9, 11]의 분산을 구하시오.",
+                options: ["4", "6", "8", "10"],
+                answer: 2,
+                explanation: "평균은 7입니다. 편차는 [-4, -2, 0, 2, 4]이므로 편차 제곱의 평균(분산) = (16 + 4 + 0 + 4 + 16) / 5 = 40 / 5 = 8입니다."
+            },
+            {
+                category: "통계",
+                question: "어떤 자료의 분산이 16일 때, 이 자료의 표준편차는?",
+                options: ["2", "4", "8", "256"],
+                answer: 1,
+                explanation: "표준편차는 분산의 양의 제곱근이므로 &radic;16 = 4입니다."
+            },
+            {
+                category: "통계",
+                question: "다음 중 산포도에 대한 설명으로 옳은 것은?",
+                options: [
+                    "편차의 총합은 항상 1이다.",
+                    "분산이 작을수록 자료가 평균 주위에 고르게 모여 있다.",
+                    "표준편차가 클수록 성적이 고르다고 할 수 있다.",
+                    "평균보다 작은 변량의 편차는 양수이다."
+                ],
+                answer: 1,
+                explanation: "편차의 합은 항상 0이며, 분산이나 표준편차가 작을수록 자료들이 평균 주위에 밀집해 있어 고르다고 합니다."
+            }
+        ];
+
+        // =========================================================================
+        // 2. 게임 상태 변수 및 LocalStorage 관리
+        // =========================================================================
+        let selectedCourseCount = 5; // 기본 선택 코스: 5문제
+        let currentQuizList = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+
+        // 페이지 로드 시 저장된 코스별 최고 기록 불러오기
+        function loadBestScores() {
+            [5, 10, 30].forEach(count => {
+                const best = localStorage.getItem(`math_g3_best_${count}`) || 0;
+                const el = document.getElementById(`best-score-${count}`);
+                if (el) el.textContent = Number(best).toLocaleString() + "점";
+            });
+        }
+
+        // 코스 선택 UI 업데이트
+        function selectCourse(count) {
+            selectedCourseCount = count;
+            [5, 10, 30].forEach(c => {
+                const card = document.getElementById(`course-${c}`);
+                const badge = card.querySelector('.selected-badge');
+                if (c === count) {
+                    card.classList.remove('border-slate-200', 'bg-white');
+                    card.classList.add('border-indigo-600', 'bg-indigo-50/40');
+                    badge.classList.remove('hidden');
+                } else {
+                    card.classList.add('border-slate-200', 'bg-white');
+                    card.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+                    badge.classList.add('hidden');
+                }
+            });
+        }
+
+        // 배열 셔플 함수 (Fisher-Yates 알고리즘)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // =========================================================================
+        // 3. 게임 진행 핵심 로직
+        // =========================================================================
+        function startGame() {
+            // 상태 초기화
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctCount = 0;
+            currentQuestionIndex = 0;
+            isAnswered = false;
+
+            // 문제 은행에서 랜덤하게 코스 수만큼 추출
+            const shuffled = shuffleArray(mathQuestions);
+            currentQuizList = shuffled.slice(0, selectedCourseCount);
+
+            // 화면 전환
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('header-game-stats').classList.remove('hidden');
+
+            updateHeaderStats();
+            
+            // 캔버스 리사이징 및 초기화 (화면이 보인 직후 크기 계산)
+            setTimeout(() => {
+                resizeCanvas();
+                clearCanvas();
+            }, 50);
+
+            renderQuestion();
+        }
+
+        // 상단 점수 및 콤보 표시 업데이트
+        function updateHeaderStats() {
+            document.getElementById('header-score').textContent = score.toLocaleString();
+            document.getElementById('header-combo').textContent = combo;
+            
+            // 다음 정답 시 획득 가능 점수 미리보기
+            const nextPts = (combo + 1) * 500;
+            document.getElementById('next-points-preview').textContent = `+${nextPts.toLocaleString()}점`;
+
+            // 콤보 배지 강조 효과
+            const comboContainer = document.getElementById('combo-container');
+            if (combo >= 2) {
+                comboContainer.classList.add('scale-105', 'bg-amber-100', 'border-amber-400');
+            } else {
+                comboContainer.classList.remove('scale-105', 'bg-amber-100', 'border-amber-400');
+            }
+        }
+
+        // 점수 획득 팝업 애니메이션 생성
+        function showScorePopup(points) {
+            const anchor = document.getElementById('score-popup-anchor');
+            const popup = document.createElement('div');
+            popup.className = 'score-popup font-game text-lg sm:text-xl text-emerald-600 drop-shadow-sm';
+            popup.textContent = `+${points.toLocaleString()}점!`;
+            anchor.appendChild(popup);
+            setTimeout(() => popup.remove(), 1100);
+        }
+
+        // 현재 문제 화면에 렌더링
+        function renderQuestion() {
+            isAnswered = false;
+            const q = currentQuizList[currentQuestionIndex];
+            const total = currentQuizList.length;
+            const currentNum = currentQuestionIndex + 1;
+
+            // 진행도 업데이트
+            document.getElementById('q-number-badge').textContent = `문제 ${currentNum} / ${total}`;
+            document.getElementById('q-category').textContent = q.category;
+            document.getElementById('progress-bar').style.width = `${(currentNum / total) * 100}%`;
+
+            // 문제 텍스트 삽입
+            document.getElementById('q-text').innerHTML = q.question;
+
+            // 피드백 영역 숨기기
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            // 선택지 렌더링
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+
+            const labels = ['①', '②', '③', '④'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-400 flex items-center gap-3 font-semibold text-slate-700 text-base sm:text-lg';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm shrink-0">${labels[idx]}</span>
+                    <span class="flex-1 break-keep">${optText}</span>
+                `;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        // 정답 확인 및 점수/콤보 계산
+        function checkAnswer(selectedIndex, selectedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = currentQuizList[currentQuestionIndex];
+            const isCorrect = (selectedIndex === q.answer);
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            // 모든 버튼 비활성화 및 정답 표시
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.classList.add('correct');
+                    btn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-white/20');
+                    btn.querySelector('span:first-child').classList.replace('text-slate-600', 'text-white');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackPoints = document.getElementById('feedback-points');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+
+            if (isCorrect) {
+                // 정답 처리: 콤보 증가 -> 콤보 * 500점 획득
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                correctCount++;
+
+                const earnedPoints = combo * 500;
+                score += earnedPoints;
+
+                updateHeaderStats();
+                showScorePopup(earnedPoints);
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200');
+                feedbackIcon.className = 'w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center text-white text-sm';
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                
+                feedbackTitle.className = 'font-game text-lg sm:text-xl text-emerald-800';
+                feedbackTitle.textContent = combo > 1 ? `정답입니다! (${combo}연속 콤보!)` : '정답입니다!';
+                
+                feedbackPoints.className = 'font-game text-base sm:text-lg px-2.5 py-0.5 rounded-lg bg-emerald-200/70 text-emerald-800';
+                feedbackPoints.textContent = `+${earnedPoints.toLocaleString()}점`;
+            } else {
+                // 오답 처리: 콤보 초기화, 점수 추가 없음
+                selectedBtn.classList.add('wrong', 'animate-shake');
+                selectedBtn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-white/20');
+                selectedBtn.querySelector('span:first-child').classList.replace('text-slate-600', 'text-white');
+
+                combo = 0;
+                updateHeaderStats();
+
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-200');
+                feedbackIcon.className = 'w-7 h-7 rounded-full bg-rose-500 flex items-center justify-center text-white text-sm';
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                
+                feedbackTitle.className = 'font-game text-lg sm:text-xl text-rose-800';
+                feedbackTitle.textContent = '아쉬워요! 오답입니다.';
+                
+                feedbackPoints.className = 'font-game text-sm sm:text-base px-2.5 py-0.5 rounded-lg bg-rose-200/70 text-rose-800';
+                feedbackPoints.textContent = '콤보 초기화 (0점)';
+            }
+
+            // 해설 표시
+            feedbackExplanation.innerHTML = `<strong class="text-slate-900 mr-1">[풀이]</strong> ${q.explanation}`;
+
+            // 마지막 문제 여부에 따라 버튼 텍스트 변경
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (currentQuestionIndex === currentQuizList.length - 1) {
+                nextBtnText.textContent = '최종 결과 보기';
+            } else {
+                nextBtnText.textContent = '다음 문제로';
+            }
+        }
+
+        // 다음 문제로 이동 또는 결과 화면 표시
+        function nextQuestion() {
+            // 연습장 자동 지우기 옵션 체크
+            if (document.getElementById('auto-clear-canvas').checked) {
+                clearCanvas();
+            }
+
+            if (currentQuestionIndex < currentQuizList.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        // 게임 종료 및 결과 화면 처리
+        function finishGame() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('header-game-stats').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = currentQuizList.length;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            // 기존 최고 기록 확인 및 갱신
+            const storageKey = `math_g3_best_${selectedCourseCount}`;
+            const prevBest = Number(localStorage.getItem(storageKey) || 0);
+            let isNewRecord = false;
+
+            if (score > prevBest && score > 0) {
+                localStorage.setItem(storageKey, score);
+                isNewRecord = true;
+            }
+            const currentBest = Math.max(score, prevBest);
+
+            // 결과 UI 데이터 바인딩
+            document.getElementById('result-course-label').textContent = `${selectedCourseCount}문제 코스 완주!`;
+            document.getElementById('final-score').textContent = score.toLocaleString();
+            document.getElementById('result-best-score').textContent = currentBest.toLocaleString();
+            document.getElementById('final-correct').textContent = correctCount;
+            document.getElementById('final-total').textContent = total;
+            document.getElementById('final-accuracy').textContent = `(${accuracy}%)`;
+            document.getElementById('final-max-combo').textContent = maxCombo;
+
+            // 코멘트 설정
+            const commentEl = document.getElementById('result-comment');
+            if (accuracy === 100) {
+                commentEl.textContent = "완벽합니다! 모든 문제를 맞힌 진정한 중3 수학 마스터!";
+            } else if (accuracy >= 70) {
+                commentEl.textContent = "대단한 실력이에요! 조금만 더 연습하면 만점도 문제없겠어요.";
+            } else {
+                commentEl.textContent = "수고했어요! 틀린 문제의 풀이를 복습하고 다시 도전해 보세요.";
+            }
+
+            // 최고 기록 갱신 시 축하 배지 및 컨페티 발사
+            const newRecordBadge = document.getElementById('new-record-badge');
+            const normalBadge = document.getElementById('normal-result-badge');
+            if (isNewRecord) {
+                newRecordBadge.classList.remove('hidden');
+                normalBadge.classList.add('hidden');
+                triggerConfetti();
+            } else {
+                newRecordBadge.classList.add('hidden');
+                normalBadge.classList.remove('hidden');
+            }
+
+            loadBestScores();
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // 홈 이동 관련 모달 및 함수
+        function confirmGoHome() {
+            const quizScreen = document.getElementById('quiz-screen');
+            if (!quizScreen.classList.contains('hidden')) {
+                document.getElementById('custom-modal').classList.remove('hidden');
+            } else {
+                goHome();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function goHome() {
+            closeModal();
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('header-game-stats').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            loadBestScores();
+        }
+
+        // =========================================================================
+        // 4. 풀이 연습장 (HTML5 Canvas 그림판) 로직
+        // =========================================================================
+        const canvas = document.getElementById('scratchpad-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        let isDrawing = false;
+        let currentPenColor = '#1e293b';
+        let currentPenSize = 2;
+        let isEraserMode = false;
+
+        // 캔버스 해상도를 컨테이너 크기에 맞게 조정 (기존 그림 보존)
+        function resizeCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            // 기존 그림 임시 저장
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            if (canvas.width > 0 && canvas.height > 0) {
+                tempCtx.drawImage(canvas, 0, 0);
+            }
+
+            // 레티나 디스플레이 대응 (선명한 필기감)
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            // 선 스타일 초기화
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 기존 그림 복원
+            if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+                ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width / dpr, tempCanvas.height / dpr);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('quiz-screen').classList.contains('hidden')) {
+                resizeCanvas();
+            }
+        });
+
+        // 좌표 계산 (마우스 & 터치 통합)
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            
+            // 점만 찍었을 때도 그려지도록 처리
+            draw(e);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            if (e.cancelable) e.preventDefault(); // 모바일 스크롤 방지
+
+            const pos = getPointerPos(e);
+
+            if (isEraserMode) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = 22;
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = currentPenColor;
+                ctx.lineWidth = currentPenSize;
+            }
+
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        // 마우스 이벤트 리스너
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+
+        // 터치 이벤트 리스너
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        // 펜 색상 변경
+        function setPenColor(color, btnElement) {
+            isEraserMode = false;
+            currentPenColor = color;
+            updateEraserBtnUI();
+
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500');
+            });
+            btnElement.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+        }
+
+        // 펜 굵기 변경
+        function setPenSize(size, btnElement) {
+            isEraserMode = false;
+            currentPenSize = size;
+            updateEraserBtnUI();
+
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-100', 'text-indigo-700');
+                btn.classList.add('text-slate-600');
+            });
+            btnElement.classList.remove('text-slate-600');
+            btnElement.classList.add('bg-indigo-100', 'text-indigo-700');
+        }
+
+        // 지우개 모드 토글
+        function toggleEraser() {
+            isEraserMode = !isEraserMode;
+            updateEraserBtnUI();
+        }
+
+        function updateEraserBtnUI() {
+            const eraserBtn = document.getElementById('eraser-btn');
+            if (isEraserMode) {
+                eraserBtn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                eraserBtn.classList.add('bg-amber-500', 'text-white', 'border-amber-600');
+            } else {
+                eraserBtn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+                eraserBtn.classList.remove('bg-amber-500', 'text-white', 'border-amber-600');
+            }
+        }
+
+        // 캔버스 전체 지우기
+        function clearCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.restore();
+        }
+
+        // 초기화 실행
+        window.onload = function() {
+            loadBestScores();
+            selectCourse(5);
+        };
+    </script>
+</body>
+</html>
