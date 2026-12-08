@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>토익 단어 암기</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Noto Sans KR 폰트 로드 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+
+        /* 3D 플래시카드 플립 애니메이션 스타일 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* 해군/마린 테마 그라데이션 */
+        .marine-gradient {
+            background: linear-gradient(135deg, #0a192f 0%, #112d4e 55%, #1e4d7b 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 & 타이틀 배너 -->
+    <header class="marine-gradient text-white shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-2">
+                        <!-- 닻(Anchor) SVG 아이콘 -->
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="5" r="3"></circle>
+                            <line x1="12" y1="22" x2="12" y2="8"></line>
+                            <path d="M5 12H2a10 10 0 0 0 20 0h-3"></path>
+                        </svg>
+                        <span>TOEIC VOCABULARY &amp; QUIZ</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
+                        <span>토익 단어 암기</span>
+                    </h1>
+                    <p class="text-blue-200 text-sm mt-1">핵심 토익 빈출 어휘 암기 및 실전 퀴즈 트레이너</p>
+                </div>
+
+                <!-- 학습 진도율 대시보드 카드 -->
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 min-w-[260px]">
+                    <div class="flex justify-between items-center text-xs text-blue-100 mb-1">
+                        <span>전체 단어 암기 달성률</span>
+                        <span id="progress-percent" class="font-bold text-amber-300 text-sm">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-900/50 rounded-full h-2.5 mb-2 overflow-hidden">
+                        <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-amber-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-blue-200">
+                        <span>암기 완료: <strong id="mastered-count" class="text-white">0</strong> / <span id="total-count">0</span>개</span>
+                        <span>오답 노트: <strong id="wrong-count" class="text-rose-300">0</strong>개</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 알림 토스트 메시지 영역 (alert() 대체) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 메인 컨텐츠 컨테이너 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6">
+        
+        <!-- 내비게이션 탭 -->
+        <nav class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 mb-6" role="tablist">
+            <button id="tab-flashcard" onclick="switchTab('flashcard')" class="tab-btn active flex items-center justify-center gap-2 py-3 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base transition-all bg-[#112d4e] text-white shadow">
+                <svg class="w-5 h-5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>단어 암기 (카드)</span>
+            </button>
+            <button id="tab-quiz" onclick="switchTab('quiz')" class="tab-btn flex items-center justify-center gap-2 py-3 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base text-slate-600 hover:bg-slate-100 transition-all">
+                <svg class="w-5 h-5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                <span>실전 토익 퀴즈</span>
+            </button>
+            <button id="tab-manage" onclick="switchTab('manage')" class="tab-btn flex items-center justify-center gap-2 py-3 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base text-slate-600 hover:bg-slate-100 transition-all">
+                <svg class="w-5 h-5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                <span>오답노트 & 단어장</span>
+            </button>
+        </nav>
+
+        <!-- ==================== 1. 단어 암기 (플래시카드) 섹션 ==================== -->
+        <section id="section-flashcard" class="space-y-5">
+            <!-- 필터 및 옵션 바 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="category-filter" class="text-sm font-bold text-slate-700">분야 선택:</label>
+                    <select id="category-filter" onchange="applyFlashcardFilter()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <option value="ALL">전체 단어 보기</option>
+                        <option value="MARITIME">🚢 해운·무역·물류 (전공 연계)</option>
+                        <option value="BUSINESS">💼 필수 비즈니스·경제</option>
+                        <option value="CONTRACT">📜 계약·규정·안전</option>
+                        <option value="CUSTOM">⭐ 내가 추가한 단어</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-4">
+                    <label class="inline-flex items-center cursor-pointer select-none">
+                        <input type="checkbox" id="unmastered-only" onchange="applyFlashcardFilter()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                        <span class="ml-2 text-sm font-semibold text-slate-700">미암기 단어만 보기</span>
+                    </label>
+                    <button onclick="shuffleFlashcards()" class="text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-3 rounded-xl transition flex items-center gap-1">
+                        <span>🔀 순서 섞기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 플래시카드 본체 -->
+            <div id="flashcard-area" class="flex flex-col items-center">
+                <!-- 카드 인덱스 표시 -->
+                <div class="w-full max-w-xl flex justify-between items-center mb-2 px-1 text-sm font-semibold text-slate-500">
+                    <span id="card-category-badge" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">카테고리</span>
+                    <span id="card-counter">1 / 36</span>
+                </div>
+
+                <!-- 3D 플립 카드 -->
+                <div id="flashcard" onclick="flipCard()" class="flip-card perspective-1000 w-full max-w-xl h-80 sm:h-96 cursor-pointer select-none">
+                    <div class="flip-card-inner shadow-xl rounded-2xl">
+                        <!-- 앞면 (영어 단어) -->
+                        <div class="flip-card-front bg-white border-2 border-slate-200 flex flex-col justify-between p-6 sm:p-8">
+                            <div class="flex justify-between items-center">
+                                <span id="card-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">학습 중</span>
+                                <button onclick="speakCurrentWord(event)" title="발음 듣기" class="p-2.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 transition shadow-sm flex items-center gap-1.5 text-xs font-bold">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                                    <span>발음 듣기</span>
+                                </button>
+                            </div>
+
+                            <div class="text-center my-auto">
+                                <p id="card-pos" class="text-sm font-bold text-blue-600 mb-1">noun (명사)</p>
+                                <h2 id="card-word" class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words">vessel</h2>
+                                <p id="card-phonetic" class="text-slate-400 text-sm mt-2 font-medium">[ˈvesl]</p>
+                            </div>
+
+                            <div class="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
+                                <span>카드를 클릭하면 뜻과 토익 예문이 나타납니다</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"></path></svg>
+                            </div>
+                        </div>
+
+                        <!-- 뒷면 (한국어 뜻 & 토익 예문) -->
+                        <div class="flip-card-back bg-[#112d4e] text-white border-2 border-[#1e4d7b] flex flex-col justify-between p-6 sm:p-8">
+                            <div class="flex justify-between items-center border-b border-white/15 pb-3">
+                                <span id="card-back-word" class="font-bold text-amber-300 text-lg">vessel</span>
+                                <button onclick="speakCurrentExample(event)" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+                                    <span>🔊 예문 듣기</span>
+                                </button>
+                            </div>
+
+                            <div class="my-auto space-y-4">
+                                <div>
+                                    <span class="text-xs text-blue-300 font-semibold block mb-1">핵심 의미</span>
+                                    <h3 id="card-meaning" class="text-2xl sm:text-3xl font-extrabold text-white">선박, 대형 배</h3>
+                                </div>
+
+                                <div class="bg-white/10 rounded-xl p-4 border border-white/10">
+                                    <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block mb-1">TOEIC 실전 예문</span>
+                                    <p id="card-example-en" class="text-sm sm:text-base font-medium text-white leading-relaxed mb-1.5">The cargo vessel is scheduled to arrive at Busan Port tomorrow morning.</p>
+                                    <p id="card-example-ko" class="text-xs sm:text-sm text-blue-200">그 화물선은 내일 아침 부산항에 도착할 예정이다.</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-blue-300">
+                                다시 클릭하면 앞면으로 돌아갑니다
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 컨트롤 버튼 -->
+                <div class="w-full max-w-xl grid grid-cols-3 gap-3 mt-5">
+                    <button onclick="prevCard()" class="py-3.5 px-4 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center gap-1">
+                        <span>← 이전</span>
+                    </button>
+                    <button id="btn-toggle-master" onclick="toggleMasterCurrent()" class="py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+                        <span>✓ 암기 완료</span>
+                    </button>
+                    <button onclick="nextCard()" class="py-3.5 px-4 bg-[#112d4e] hover:bg-[#1e4d7b] text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-1">
+                        <span>다음 →</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 필터 결과 단어가 없을 때 안내 화면 -->
+            <div id="empty-flashcard-msg" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm">
+                <div class="text-4xl mb-3">🎉</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-1">조건에 해당하는 단어가 없습니다!</h3>
+                <p class="text-sm text-slate-500 mb-4">선택한 분야의 모든 단어를 암기했거나 추가된 단어가 없습니다.</p>
+                <button onclick="resetFilter()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-xl text-sm transition">
+                    전체 단어 다시 보기
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. 실전 토익 퀴즈 섹션 ==================== -->
+        <section id="section-quiz" class="hidden space-y-5">
+            <!-- 퀴즈 설정 및 점수 현황판 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="quiz-type" class="text-sm font-bold text-slate-700">시험 유형:</label>
+                    <select id="quiz-type" onchange="startNewQuiz()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <option value="EN_TO_KO">영어 단어 → 한글 뜻 고르기</option>
+                        <option value="KO_TO_EN">한글 뜻 → 영어 단어 고르기</option>
+                        <option value="PART5">토익 Part 5 스타일 빈칸 추론</option>
+                        <option value="WRONG_ONLY">🔥 오답 노트 집중 테스트</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-4 text-sm font-bold">
+                    <div class="bg-blue-50 text-blue-800 px-3 py-1.5 rounded-xl">
+                        점수: <span id="quiz-score">0</span>점
+                    </div>
+                    <div class="bg-amber-50 text-amber-800 px-3 py-1.5 rounded-xl">
+                        연속 정답: <span id="quiz-streak">0</span>🔥
+                    </div>
+                </div>
+            </div>
+
+            <!-- 퀴즈 문제 카드 -->
+            <div id="quiz-card" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 max-w-2xl mx-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="quiz-badge" class="text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">Q. 1</span>
+                    <button id="quiz-speak-btn" onclick="speakQuizWord()" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-lg">
+                        <span>🔊 발음 듣기</span>
+                    </button>
+                </div>
+
+                <!-- 문제 지문 -->
+                <div class="mb-6">
+                    <p id="quiz-instruction" class="text-xs font-semibold text-slate-400 mb-1">다음 영어 단어의 알맞은 뜻을 고르세요.</p>
+                    <h2 id="quiz-question" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">freight</h2>
+                </div>
+
+                <!-- 4지선다 보기 버튼 영역 -->
+                <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                    <!-- JS로 동적 생성 -->
+                </div>
+
+                <!-- 정답 해설 및 다음 문제 버튼 -->
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-xl border">
+                    <p id="quiz-feedback-title" class="font-extrabold text-base mb-1"></p>
+                    <p id="quiz-feedback-detail" class="text-sm leading-relaxed"></p>
+                    <button onclick="nextQuizQuestion()" class="mt-4 w-full py-3 bg-[#112d4e] hover:bg-[#1e4d7b] text-white font-bold rounded-xl shadow transition">
+                        다음 문제 풀기 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. 오답노트 & 나만의 단어장 섹션 ==================== -->
+        <section id="section-manage" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- 왼쪽: 나만의 토익 단어 추가 폼 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+                        <span>✍️ 나만의 단어 추가</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">공부하면서 새로 알게 된 토익/해사 영어 단어를 직접 등록하세요.</p>
+
+                    <form id="add-word-form" onsubmit="handleAddCustomWord(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">영어 단어 *</label>
+                            <input type="text" id="input-word" required placeholder="예: navigation" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">품사</label>
+                                <select id="input-pos" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <option value="noun (명사)">명사 (n.)</option>
+                                    <option value="verb (동사)">동사 (v.)</option>
+                                    <option value="adjective (형용사)">형용사 (adj.)</option>
+                                    <option value="adverb (부사)">부사 (adv.)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">분야</label>
+                                <select id="input-cat" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <option value="CUSTOM">나만의 단어</option>
+                                    <option value="MARITIME">해운·물류</option>
+                                    <option value="BUSINESS">비즈니스</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">한글 뜻 *</label>
+                            <input type="text" id="input-meaning" required placeholder="예: 항해, 운항" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">영어 예문 (선택)</label>
+                            <input type="text" id="input-ex-en" placeholder="예: Modern ships use satellite navigation." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">예문 해석 (선택)</label>
+                            <input type="text" id="input-ex-ko" placeholder="예: 현대 선박은 위성 항법을 사용한다." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-[#112d4e] hover:bg-[#1e4d7b] text-white font-bold rounded-xl shadow transition text-sm">
+                            + 단어장에 저장하기
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 오른쪽: 전체 단어 목록 & 오답 노트 관리 -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">📚 전체 어휘 및 오답 목록</h3>
+                            <p class="text-xs text-slate-500">퀴즈에서 틀린 단어는 자동으로 <span class="text-rose-600 font-bold">오답</span> 표시됩니다.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="renderWordList('ALL')" id="list-filter-all" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white">전체</button>
+                            <button onclick="renderWordList('WRONG')" id="list-filter-wrong" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">오답만 보기</button>
+                            <button onclick="resetAllProgress()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200" title="학습 기록 초기화">초기화</button>
+                        </div>
+                    </div>
+
+                    <!-- 검색창 -->
+                    <div class="mb-4">
+                        <input type="text" id="search-word-input" oninput="renderWordList(currentListFilter)" placeholder="단어 또는 한글 뜻 검색..." class="w-full px-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+
+                    <!-- 단어 리스트 테이블/카드 컨테이너 -->
+                    <div id="word-list-container" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                        <!-- JS로 동적 생성 -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-5 text-xs mt-10">
+        <p class="font-semibold text-slate-300 mb-1">📘 토익 단어 암기 &amp; 실전 퀴즈</p>
+        <p>매일 10단어씩 꾸준히 학습하다 보면 목표 토익 점수에 반드시 도달합니다!</p>
+    </footer>
+
+    <!-- ==================== 자바스크립트 로직 ==================== -->
+    <script>
+        /**
+         * 1. 기본 내장 토익 빈출 + 해운/무역/물류 핵심 어휘 데이터 (36개)
+         */
+        const DEFAULT_VOCAB = [
+            // [MARITIME] 해운·무역·물류 핵심 토익 어휘
+            { id: 1, word: "vessel", phonetic: "[ˈvesl]", pos: "noun (명사)", meaning: "선박, 대형 배", category: "MARITIME", exampleEn: "The cargo vessel is scheduled to depart from Busan Port tonight.", exampleKo: "그 화물선은 오늘 밤 부산항에서 출항할 예정이다." },
+            { id: 2, word: "freight", phonetic: "[freɪt]", pos: "noun (명사)", meaning: "화물, 화물 운송(료)", category: "MARITIME", exampleEn: "Air freight is much faster than sea transport, though more expensive.", exampleKo: "항공 화물 운송은 해상 운송보다 비용이 더 들지만 훨씬 빠르다." },
+            { id: 3, word: "shipment", phonetic: "[ˈʃɪpmənt]", pos: "noun (명사)", meaning: "수송, 선적, 발송물", category: "MARITIME", exampleEn: "We expect the next shipment of electronics to arrive on Friday.", exampleKo: "우리는 다음 전자제품 선적분이 금요일에 도착할 것으로 예상한다." },
+            { id: 4, word: "cargo", phonetic: "[ˈkɑːrɡoʊ]", pos: "noun (명사)", meaning: "(선박·비행기의) 화물", category: "MARITIME", exampleEn: "Dockworkers are currently unloading cargo from the container ship.", exampleKo: "항만 근로자들이 현재 컨테이너선에서 화물을 하역하고 있다." },
+            { id: 5, word: "customs", phonetic: "[ˈkʌstəmz]", pos: "noun (명사)", meaning: "세관, 관세", category: "MARITIME", exampleEn: "All imported goods must pass through customs inspection.", exampleKo: "모든 수입품은 세관 검사를 통과해야 한다." },
+            { id: 6, word: "departure", phonetic: "[dɪˈpɑːrtʃər]", pos: "noun (명사)", meaning: "출발, 출항", category: "MARITIME", exampleEn: "Bad weather delayed the departure of the ferry by two hours.", exampleKo: "악천후로 인해 여객선의 출항이 2시간 지연되었다." },
+            { id: 7, word: "itinerary", phonetic: "[aɪˈtɪnəreri]", pos: "noun (명사)", meaning: "여행 일정표, 운항 경로", category: "MARITIME", exampleEn: "The captain reviewed the updated voyage itinerary before sailing.", exampleKo: "선장은 출항 전 수정된 항해 일정표를 검토했다." },
+            { id: 8, word: "warehouse", phonetic: "[ˈwerhaʊs]", pos: "noun (명사)", meaning: "창고, 물류 센터", category: "MARITIME", exampleEn: "The goods are stored in a bonded warehouse near the harbor.", exampleKo: "그 물품들은 항구 근처 보세 창고에 보관되어 있다." },
+            { id: 9, word: "logistics", phonetic: "[ləˈdʒɪstɪks]", pos: "noun (명사)", meaning: "물류, 유통 관리", category: "MARITIME", exampleEn: "Efficient maritime logistics is vital for global trade.", exampleKo: "효율적인 해상 물류는 세계 무역에 필수적이다." },
+            { id: 10, word: "merchandise", phonetic: "[ˈmɜːrtʃəndaɪs]", pos: "noun (명사)", meaning: "상품, 물품", category: "MARITIME", exampleEn: "Please inspect the merchandise upon delivery for any damage.", exampleKo: "배송 즉시 상품에 파손이 있는지 검사해 주시기 바랍니다." },
+            { id: 11, word: "dispatch", phonetic: "[dɪˈspætʃ]", pos: "verb (동사)", meaning: "발송하다, 파견하다", category: "MARITIME", exampleEn: "The order will be dispatched within 24 hours of payment.", exampleKo: "결제 후 24시간 이내에 주문 물품이 발송될 것입니다." },
+            { id: 12, word: "harbor", phonetic: "[ˈhɑːrbər]", pos: "noun (명사)", meaning: "항구, 항만", category: "MARITIME", exampleEn: "Several tugboats guided the massive tanker into the harbor.", exampleKo: "예인선 여러 척이 거대한 유조선을 항구 안으로 안내했다." },
+
+            // [BUSINESS] 토익 필수 비즈니스·경제 어휘
+            { id: 13, word: "revenue", phonetic: "[ˈrevənuː]", pos: "noun (명사)", meaning: "수익, 수입", category: "BUSINESS", exampleEn: "The shipping company reported a 15% increase in annual revenue.", exampleKo: "그 해운 회사는 연간 수익이 15% 증가했다고 발표했다." },
+            { id: 14, word: "negotiate", phonetic: "[nɪˈɡoʊʃieɪt]", pos: "verb (동사)", meaning: "협상하다, 교섭하다", category: "BUSINESS", exampleEn: "Managers are negotiating a new freight rate with the carrier.", exampleKo: "관리자들은 운송업체와 새로운 화물 운임을 협상하고 있다." },
+            { id: 15, word: "accommodate", phonetic: "[əˈkɑːmədeɪt]", pos: "verb (동사)", meaning: "수용하다, (요구를) 들어주다", category: "BUSINESS", exampleEn: "The new port terminal can accommodate ultra-large container ships.", exampleKo: "새 항만 터미널은 초대형 컨테이너선을 수용할 수 있다." },
+            { id: 16, word: "agenda", phonetic: "[əˈdʒendə]", pos: "noun (명사)", meaning: "의제, 안건", category: "BUSINESS", exampleEn: "Safety management is the first item on today's meeting agenda.", exampleKo: "안전 관리가 오늘 회의 안건의 첫 번째 항목이다." },
+            { id: 17, word: "collaborate", phonetic: "[kəˈlæbəreɪt]", pos: "verb (동사)", meaning: "협력하다, 공동으로 일하다", category: "BUSINESS", exampleEn: "International ports collaborate to reduce carbon emissions.", exampleKo: "국제 항만들은 탄소 배출을 줄이기 위해 협력하고 있다." },
+            { id: 18, word: "competitor", phonetic: "[kəmˈpetɪtər]", pos: "noun (명사)", meaning: "경쟁사, 경쟁자", category: "BUSINESS", exampleEn: "Our company offers faster delivery times than any competitor.", exampleKo: "우리 회사는 어떤 경쟁사보다도 빠른 배송 시간을 제공한다." },
+            { id: 19, word: "estimate", phonetic: "[ˈestɪmət]", pos: "noun (명사)", meaning: "견적서, 추정치", category: "BUSINESS", exampleEn: "We requested a cost estimate for repairing the ship's engine.", exampleKo: "우리는 선박 엔진 수리에 대한 비용 견적서를 요청했다." },
+            { id: 20, word: "fluctuate", phonetic: "[ˈflʌktʃueɪt]", pos: "verb (동사)", meaning: "변동하다, 오르내리다", category: "BUSINESS", exampleEn: "Global oil prices fluctuate depending on supply and demand.", exampleKo: "국제 유가는 수요와 공급에 따라 변동한다." },
+            { id: 21, word: "implement", phonetic: "[ˈɪmplɪment]", pos: "verb (동사)", meaning: "시행하다, 실행하다", category: "BUSINESS", exampleEn: "The company decided to implement a digital tracking system.", exampleKo: "회사는 디지털 추적 시스템을 도입(시행)하기로 결정했다." },
+            { id: 22, word: "invoice", phonetic: "[ˈɪnvɔɪs]", pos: "noun (명사)", meaning: "송장, 청구서", category: "BUSINESS", exampleEn: "Please pay the attached invoice within thirty days.", exampleKo: "첨부된 청구서를 30일 이내에 결제해 주시기 바랍니다." },
+            { id: 23, word: "manufacturer", phonetic: "[ˌmænjuˈfæktʃərər]", pos: "noun (명사)", meaning: "제조업체, 생산자", category: "BUSINESS", exampleEn: "Korea is home to the world's leading ship manufacturers.", exampleKo: "한국은 세계 최고의 선박 제조업체들이 있는 곳이다." },
+            { id: 24, word: "shortage", phonetic: "[ˈʃɔːrtɪdʒ]", pos: "noun (명사)", meaning: "부족, 결핍", category: "BUSINESS", exampleEn: "A shortage of shipping containers caused delays in global trade.", exampleKo: "선적 컨테이너 부족으로 세계 무역에 지연이 발생했다." },
+
+            // [CONTRACT] 계약·규정·안전 토익 어휘
+            { id: 25, word: "comply", phonetic: "[kəmˈplaɪ]", pos: "verb (동사)", meaning: "(규칙·명령에) 따르다, 준수하다", category: "CONTRACT", exampleEn: "All crew members must comply with maritime safety regulations.", exampleKo: "모든 승무원은 해상 안전 규정을 준수해야 한다." },
+            { id: 26, word: "mandatory", phonetic: "[ˈmændətɔːri]", pos: "adjective (형용사)", meaning: "의무적인, 필수의", category: "CONTRACT", exampleEn: "Wearing a life jacket on deck is mandatory during rough weather.", exampleKo: "악천후 시 갑판에서 구명조끼 착용은 의무 사항이다." },
+            { id: 27, word: "regulation", phonetic: "[ˌreɡjuˈleɪʃn]", pos: "noun (명사)", meaning: "규정, 규칙", category: "CONTRACT", exampleEn: "New environmental regulations apply to all ocean-going vessels.", exampleKo: "새로운 환경 규정은 모든 원양 선박에 적용된다." },
+            { id: 28, word: "authorize", phonetic: "[ˈɔːθəraɪz]", pos: "verb (동사)", meaning: "허가하다, 권한을 부여하다", category: "CONTRACT", exampleEn: "Only authorized personnel are allowed to enter the engine room.", exampleKo: "허가된 인원만 기관실에 출입할 수 있습니다." },
+            { id: 29, word: "certificate", phonetic: "[sərˈtɪfɪkət]", pos: "noun (명사)", meaning: "자격증, 증명서", category: "CONTRACT", exampleEn: "He earned his navigation officer certificate after passing the exam.", exampleKo: "그는 시험에 합격한 후 항해사 면허(자격증)를 취득했다." },
+            { id: 30, word: "inspect", phonetic: "[ɪnˈspekt]", pos: "verb (동사)", meaning: "점검하다, 검사하다", category: "CONTRACT", exampleEn: "Engineers inspect the hull and machinery before every voyage.", exampleKo: "기관사들은 매 항해 전에 선체와 기계를 점검한다." },
+            { id: 31, word: "precaution", phonetic: "[prɪˈkɔːʃn]", pos: "noun (명사)", meaning: "예방 조치, 주의", category: "CONTRACT", exampleEn: "The crew took extra precautions before the typhoon arrived.", exampleKo: "승무원들은 태풍이 도착하기 전에 추가적인 예방 조치를 취했다." },
+            { id: 32, word: "prohibit", phonetic: "[prəˈhɪbɪt]", pos: "verb (동사)", meaning: "금지하다", category: "CONTRACT", exampleEn: "Smoking is strictly prohibited anywhere near the fuel tanks.", exampleKo: "연료 탱크 근처 어디에서든 흡연은 엄격히 금지된다." },
+            { id: 33, word: "renew", phonetic: "[rɪˈnuː]", pos: "verb (동사)", meaning: "갱신하다, 연장하다", category: "CONTRACT", exampleEn: "You must renew your maritime license every five years.", exampleKo: "해기사 면허는 5년마다 갱신해야 한다." },
+            { id: 34, word: "specification", phonetic: "[ˌspesɪfɪˈkeɪʃn]", pos: "noun (명사)", meaning: "사양, 명세서", category: "CONTRACT", exampleEn: "The ship was built according to the client's exact specifications.", exampleKo: "그 선박은 고객의 정확한 사양에 따라 건조되었다." },
+            { id: 35, word: "terminate", phonetic: "[ˈtɜːrmɪneɪt]", pos: "verb (동사)", meaning: "종료하다, 해지하다", category: "CONTRACT", exampleEn: "Either party may terminate the contract with 30 days' notice.", exampleKo: "어느 쪽 당사자든 30일 전 통지로 계약을 해지할 수 있다." },
+            { id: 36, word: "valid", phonetic: "[ˈvælɪd]", pos: "adjective (형용사)", meaning: "유효한, 타당한", category: "CONTRACT", exampleEn: "Make sure your passport is valid for at least six months.", exampleKo: "여권의 유효기간이 최소 6개월 이상 남아 있는지 확인하세요." }
+        ];
+
+        /**
+         * 2. 애플리케이션 상태 관리 및 localStorage 연동
+         */
+        const STORAGE_KEYS = {
+            CUSTOM_WORDS: 'maritime_toeic_custom_words_v1',
+            MASTERED_IDS: 'maritime_toeic_mastered_ids_v1',
+            WRONG_IDS: 'maritime_toeic_wrong_ids_v1'
+        };
+
+        let allVocab = [];
+        let masteredIds = new Set();
+        let wrongIds = new Set();
+
+        // 플래시카드 상태
+        let filteredCards = [];
+        let currentCardIndex = 0;
+
+        // 퀴즈 상태
+        let currentQuizWord = null;
+        let quizScore = 0;
+        let quizStreak = 0;
+        let quizQuestionCount = 0;
+        let quizAnswered = false;
+
+        // 단어장 필터 상태
+        let currentListFilter = 'ALL';
+
+        // 초기화 함수
+        function initApp() {
+            loadStateFromStorage();
+            updateDashboard();
+            applyFlashcardFilter();
+            startNewQuiz();
+            renderWordList('ALL');
+        }
+
+        // localStorage에서 데이터 불러오기
+        function loadStateFromStorage() {
+            try {
+                const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_WORDS) || '[]');
+                const savedMastered = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTERED_IDS) || '[]');
+                const savedWrong = JSON.parse(localStorage.getItem(STORAGE_KEYS.WRONG_IDS) || '[]');
+
+                allVocab = [...DEFAULT_VOCAB, ...savedCustom];
+                masteredIds = new Set(savedMastered);
+                wrongIds = new Set(savedWrong);
+            } catch (e) {
+                console.error("데이터 로드 중 오류:", e);
+                allVocab = [...DEFAULT_VOCAB];
+            }
+        }
+
+        // localStorage에 상태 저장하기
+        function saveStateToStorage() {
+            try {
+                const customOnly = allVocab.filter(item => item.isCustom);
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_WORDS, JSON.stringify(customOnly));
+                localStorage.setItem(STORAGE_KEYS.MASTERED_IDS, JSON.stringify([...masteredIds]));
+                localStorage.setItem(STORAGE_KEYS.WRONG_IDS, JSON.stringify([...wrongIds]));
+            } catch (e) {
+                console.error("데이터 저장 중 오류:", e);
+            }
+            updateDashboard();
+        }
+
+        // 상단 진도율 대시보드 업데이트
+        function updateDashboard() {
+            const total = allVocab.length;
+            const mastered = masteredIds.size;
+            const wrong = wrongIds.size;
+            const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('mastered-count').textContent = mastered;
+            document.getElementById('wrong-count').textContent = wrong;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // 토스트 알림 메시지 띄우기 (alert 대체)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 text-white';
+            if (type === 'success') bgClass = 'bg-emerald-600 text-white';
+            if (type === 'warning') bgClass = 'bg-amber-500 text-slate-950';
+            if (type === 'error') bgClass = 'bg-rose-600 text-white';
+
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-sm font-bold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // 탭 전환 로직
+        function switchTab(tabName) {
+            const tabs = ['flashcard', 'quiz', 'manage'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`section-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    btn.classList.add('bg-[#112d4e]', 'text-white', 'shadow');
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                } else {
+                    sec.classList.add('hidden');
+                    btn.classList.remove('bg-[#112d4e]', 'text-white', 'shadow');
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                }
+            });
+
+            if (tabName === 'manage') {
+                renderWordList(currentListFilter);
+            } else if (tabName === 'flashcard') {
+                renderCurrentFlashcard();
+            }
+        }
+
+        /**
+         * 3. 음성 합성 (Web Speech API TTS) 기능
+         */
+        function speakEnglish(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('현재 브라우저에서는 음성 듣기를 지원하지 않습니다.', 'warning');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakCurrentWord(event) {
+            if (event) event.stopPropagation();
+            if (filteredCards[currentCardIndex]) {
+                speakEnglish(filteredCards[currentCardIndex].word);
+            }
+        }
+
+        function speakCurrentExample(event) {
+            if (event) event.stopPropagation();
+            if (filteredCards[currentCardIndex] && filteredCards[currentCardIndex].exampleEn) {
+                speakEnglish(filteredCards[currentCardIndex].exampleEn);
+            }
+        }
+
+        function speakQuizWord() {
+            if (currentQuizWord) {
+                speakEnglish(currentQuizWord.word);
+            }
+        }
+
+        /**
+         * 4. 플래시카드 암기 모드 로직
+         */
+        function getCategoryLabel(cat) {
+            switch (cat) {
+                case 'MARITIME': return '🚢 해운·무역·물류';
+                case 'BUSINESS': return '💼 필수 비즈니스';
+                case 'CONTRACT': return '📜 계약·규정·안전';
+                case 'CUSTOM': return '⭐ 나만의 단어';
+                default: return '📘 토익 필수';
+            }
+        }
+
+        function applyFlashcardFilter() {
+            const category = document.getElementById('category-filter').value;
+            const unmasteredOnly = document.getElementById('unmastered-only').checked;
+
+            filteredCards = allVocab.filter(item => {
+                const matchCat = (category === 'ALL') || (item.category === category);
+                const matchMaster = !unmasteredOnly || !masteredIds.has(item.id);
+                return matchCat && matchMaster;
+            });
+
+            currentCardIndex = 0;
+            renderCurrentFlashcard();
+        }
+
+        function resetFilter() {
+            document.getElementById('category-filter').value = 'ALL';
+            document.getElementById('unmastered-only').checked = false;
+            applyFlashcardFilter();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = filteredCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+            }
+            currentCardIndex = 0;
+            renderCurrentFlashcard();
+            showToast('단어 카드 순서를 무작위로 섞었습니다! 🔀');
+        }
+
+        function renderCurrentFlashcard() {
+            const cardArea = document.getElementById('flashcard-area');
+            const emptyMsg = document.getElementById('empty-flashcard-msg');
+            const cardEl = document.getElementById('flashcard');
+
+            // 카드 앞면으로 초기화
+            cardEl.classList.remove('flipped');
+
+            if (filteredCards.length === 0) {
+                cardArea.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            cardArea.classList.remove('hidden');
+            emptyMsg.classList.add('hidden');
+
+            if (currentCardIndex >= filteredCards.length) currentCardIndex = 0;
+            const item = filteredCards[currentCardIndex];
+            const isMastered = masteredIds.has(item.id);
+
+            document.getElementById('card-category-badge').textContent = getCategoryLabel(item.category);
+            document.getElementById('card-counter').textContent = `${currentCardIndex + 1} / ${filteredCards.length}`;
+
+            // 앞면 정보
+            document.getElementById('card-pos').textContent = item.pos || 'word';
+            document.getElementById('card-word').textContent = item.word;
+            document.getElementById('card-phonetic').textContent = item.phonetic || '';
+
+            // 뒷면 정보
+            document.getElementById('card-back-word').textContent = item.word;
+            document.getElementById('card-meaning').textContent = item.meaning;
+            document.getElementById('card-example-en').textContent = item.exampleEn || `We need to study the word "${item.word}" for the TOEIC test.`;
+            document.getElementById('card-example-ko').textContent = item.exampleKo || `우리는 토익 시험을 위해 "${item.word}"라는 단어를 공부해야 한다.`;
+
+            // 암기 상태 배지 & 버튼 스타일 업데이트
+            const statusBadge = document.getElementById('card-status-badge');
+            const masterBtn = document.getElementById('btn-toggle-master');
+
+            if (isMastered) {
+                statusBadge.textContent = '✓ 암기 완료';
+                statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700';
+                masterBtn.innerHTML = '<span>↺ 미암기로 변경</span>';
+                masterBtn.className = 'py-3.5 px-4 bg-slate-600 hover:bg-slate-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-1.5';
+            } else {
+                statusBadge.textContent = '학습 중';
+                statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500';
+                masterBtn.innerHTML = '<span>✓ 암기 완료</span>';
+                masterBtn.className = 'py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-1.5';
+            }
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (filteredCards.length === 0) return;
+            currentCardIndex = (currentCardIndex + 1) % filteredCards.length;
+            renderCurrentFlashcard();
+        }
+
+        function prevCard() {
+            if (filteredCards.length === 0) return;
+            currentCardIndex = (currentCardIndex - 1 + filteredCards.length) % filteredCards.length;
+            renderCurrentFlashcard();
+        }
+
+        function toggleMasterCurrent() {
+            if (filteredCards.length === 0) return;
+            const item = filteredCards[currentCardIndex];
+
+            if (masteredIds.has(item.id)) {
+                masteredIds.delete(item.id);
+                showToast(`'${item.word}' 단어를 다시 학습 목록으로 옮겼습니다.`);
+            } else {
+                masteredIds.add(item.id);
+                wrongIds.delete(item.id); // 암기 완료 시 오답 목록에서도 해제
+                showToast(`'${item.word}' 암기 완료! 항해 실력이 늘고 있어요! ⚓`, 'success');
+            }
+            saveStateToStorage();
+
+            // 만약 '미암기 단어만 보기' 체크 상태라면 필터 재적용
+            if (document.getElementById('unmastered-only').checked) {
+                applyFlashcardFilter();
+            } else {
+                renderCurrentFlashcard();
+            }
+        }
+
+        /**
+         * 5. 실전 토익 퀴즈 모드 로직
+         */
+        function startNewQuiz() {
+            quizScore = 0;
+            quizStreak = 0;
+            quizQuestionCount = 0;
+            updateQuizScoreBoard();
+            nextQuizQuestion();
+        }
+
+        function updateQuizScoreBoard() {
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = quizStreak;
+        }
+
+        function nextQuizQuestion() {
+            const quizType = document.getElementById('quiz-type').value;
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.classList.add('hidden');
+            quizAnswered = false;
+
+            // 출제 풀 결정
+            let pool = allVocab;
+            if (quizType === 'WRONG_ONLY') {
+                pool = allVocab.filter(w => wrongIds.has(w.id));
+                if (pool.length === 0) {
+                    showToast('현재 오답 노트에 단어가 없습니다! 일반 퀴즈로 전환합니다.', 'success');
+                    document.getElementById('quiz-type').value = 'EN_TO_KO';
+                    pool = allVocab;
+                }
+            }
+
+            // Part 5 빈칸 추론일 경우 예문이 있는 단어 우선 선택
+            if (quizType === 'PART5') {
+                const withEx = pool.filter(w => w.exampleEn && w.exampleEn.toLowerCase().includes(w.word.toLowerCase()));
+                if (withEx.length >= 4) pool = withEx;
+            }
+
+            // 랜덤 정답 단어 추출
+            currentQuizWord = pool[Math.floor(Math.random() * pool.length)];
+            quizQuestionCount++;
+
+            // 오답 보기 3개 추출
+            const distractors = allVocab
+                .filter(w => w.id !== currentQuizWord.id)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 3);
+
+            const choices = [currentQuizWord, ...distractors].sort(() => 0.5 - Math.random());
+
+            // 문제 화면 구성
+            const badgeEl = document.getElementById('quiz-badge');
+            const instEl = document.getElementById('quiz-instruction');
+            const qEl = document.getElementById('quiz-question');
+            const speakBtn = document.getElementById('quiz-speak-btn');
+            const optionsContainer = document.getElementById('quiz-options');
+
+            badgeEl.textContent = `Q. ${quizQuestionCount}`;
+            optionsContainer.innerHTML = '';
+
+            // 실제 출제 모드 결정 (WRONG_ONLY일 때는 EN_TO_KO 방식으로 출제)
+            const activeMode = (quizType === 'WRONG_ONLY') ? 'EN_TO_KO' : quizType;
+
+            if (activeMode === 'EN_TO_KO') {
+                instEl.textContent = '다음 영어 단어의 알맞은 한국어 뜻을 고르세요.';
+                qEl.textContent = currentQuizWord.word;
+                speakBtn.classList.remove('hidden');
+            } else if (activeMode === 'KO_TO_EN') {
+                instEl.textContent = '다음 뜻에 해당하는 영어 단어를 고르세요.';
+                qEl.textContent = currentQuizWord.meaning;
+                speakBtn.classList.add('hidden');
+            } else if (activeMode === 'PART5') {
+                instEl.textContent = '토익 Part 5 유형: 빈칸에 들어갈 가장 알맞은 어휘를 고르세요.';
+                // 예문에서 해당 단어를 빈칸( _______ )으로 치환
+                const regex = new RegExp(`\\b${currentQuizWord.word}\\b`, 'i');
+                const blankSentence = currentQuizWord.exampleEn.replace(regex, '___________');
+                qEl.textContent = blankSentence;
+                speakBtn.classList.add('hidden');
+            }
+
+            // 보기 버튼 생성
+            choices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 font-bold text-slate-800 transition flex items-center gap-3';
+                
+                const labelChar = ['A', 'B', 'C', 'D'][idx];
+                const optionText = (activeMode === 'EN_TO_KO') ? choice.meaning : choice.word;
+
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-extrabold shrink-0">${labelChar}</span>
+                    <span>${optionText}</span>
+                `;
+
+                btn.onclick = () => handleQuizAnswer(choice.id === currentQuizWord.id, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(isCorrect, clickedBtn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const allBtns = document.querySelectorAll('.quiz-option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackDetail = document.getElementById('quiz-feedback-detail');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+            if (isCorrect) {
+                clickedBtn.classList.remove('border-slate-200');
+                clickedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                
+                quizScore += 10;
+                quizStreak += 1;
+                wrongIds.delete(currentQuizWord.id); // 맞히면 오답 노트에서 제거
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                feedbackTitle.textContent = '🎉 정답입니다! (+10점)';
+                speakEnglish(currentQuizWord.word);
+            } else {
+                clickedBtn.classList.remove('border-slate-200');
+                clickedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+
+                quizStreak = 0;
+                wrongIds.add(currentQuizWord.id); // 틀리면 오답 노트에 자동 등록
+
+                // 정답 버튼 하이라이트
+                allBtns.forEach(b => {
+                    if (b.textContent.includes(currentQuizWord.meaning) || b.textContent.includes(currentQuizWord.word)) {
+                        b.classList.add('border-emerald-500', 'bg-emerald-50');
+                    }
+                });
+
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                feedbackTitle.textContent = '❌ 아쉽네요! 오답 노트에 자동 저장되었습니다.';
+            }
+
+            feedbackDetail.innerHTML = `
+                <strong>${currentQuizWord.word}</strong> (${currentQuizWord.pos}) : <strong>${currentQuizWord.meaning}</strong><br>
+                <span class="text-xs opacity-85 mt-1 block">예문: ${currentQuizWord.exampleEn} (${currentQuizWord.exampleKo})</span>
+            `;
+
+            updateQuizScoreBoard();
+            saveStateToStorage();
+        }
+
+        /**
+         * 6. 오답노트 & 나만의 단어 추가 관리 로직
+         */
+        function handleAddCustomWord(event) {
+            event.preventDefault();
+
+            const word = document.getElementById('input-word').value.trim();
+            const pos = document.getElementById('input-pos').value;
+            const category = document.getElementById('input-cat').value;
+            const meaning = document.getElementById('input-meaning').value.trim();
+            const exampleEn = document.getElementById('input-ex-en').value.trim();
+            const exampleKo = document.getElementById('input-ex-ko').value.trim();
+
+            if (!word || !meaning) return;
+
+            const newEntry = {
+                id: Date.now(),
+                word,
+                phonetic: "",
+                pos,
+                meaning,
+                category,
+                exampleEn: exampleEn || `We learned the new term "${word}" today.`,
+                exampleKo: exampleKo || `우리는 오늘 새로운 용어 "${word}"를 배웠다.`,
+                isCustom: true
+            };
+
+            allVocab.unshift(newEntry);
+            saveStateToStorage();
+            applyFlashcardFilter();
+            renderWordList(currentListFilter);
+
+            document.getElementById('add-word-form').reset();
+            showToast(`'${word}' 단어가 단어장에 추가되었습니다! ⭐`, 'success');
+        }
+
+        function renderWordList(filterType) {
+            currentListFilter = filterType;
+            const container = document.getElementById('word-list-container');
+            const keyword = document.getElementById('search-word-input').value.trim().toLowerCase();
+
+            // 필터 버튼 UI 갱신
+            const btnAll = document.getElementById('list-filter-all');
+            const btnWrong = document.getElementById('list-filter-wrong');
+            if (filterType === 'ALL') {
+                btnAll.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white';
+                btnWrong.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100';
+            } else {
+                btnAll.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
+                btnWrong.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white';
+            }
+
+            const list = allVocab.filter(item => {
+                const matchFilter = (filterType === 'ALL') || wrongIds.has(item.id);
+                const matchSearch = !keyword || item.word.toLowerCase().includes(keyword) || item.meaning.includes(keyword);
+                return matchFilter && matchSearch;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400 text-sm">
+                        표시할 단어가 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const isMastered = masteredIds.has(item.id);
+                const isWrong = wrongIds.has(item.id);
+
+                return `
+                    <div class="p-3.5 rounded-xl border ${isWrong ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50/50'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-extrabold text-slate-900 text-base">${item.word}</span>
+                                <span class="text-xs text-slate-500">${item.pos}</span>
+                                ${isMastered ? '<span class="text-[11px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-md">암기완료</span>' : ''}
+                                ${isWrong ? '<span class="text-[11px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-md">오답</span>' : ''}
+                                ${item.isCustom ? '<span class="text-[11px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-md">직접추가</span>' : ''}
+                            </div>
+                            <p class="text-sm font-semibold text-slate-700 mt-0.5">${item.meaning}</p>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 self-end sm:self-center">
+                            <button onclick="speakEnglish('${item.word.replace(/'/g, "\\'")}')" class="p-2 text-xs bg-white border border-slate-200 hover:bg-blue-50 text-blue-600 rounded-lg font-bold" title="발음 듣기">
+                                🔊
+                            </button>
+                            <button onclick="toggleMasterById(${item.id})" class="px-2.5 py-1.5 text-xs rounded-lg font-bold border ${isMastered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                                ${isMastered ? '암기됨' : '암기체크'}
+                            </button>
+                            ${item.isCustom ? `
+                                <button onclick="deleteCustomWord(${item.id})" class="px-2.5 py-1.5 text-xs rounded-lg font-bold bg-rose-100 text-rose-700 hover:bg-rose-200">
+                                    삭제
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleMasterById(id) {
+            if (masteredIds.has(id)) {
+                masteredIds.delete(id);
+            } else {
+                masteredIds.add(id);
+                wrongIds.delete(id);
+            }
+            saveStateToStorage();
+            renderWordList(currentListFilter);
+        }
+
+        function deleteCustomWord(id) {
+            allVocab = allVocab.filter(item => item.id !== id);
+            masteredIds.delete(id);
+            wrongIds.delete(id);
+            saveStateToStorage();
+            applyFlashcardFilter();
+            renderWordList(currentListFilter);
+            showToast('추가한 단어가 삭제되었습니다.');
+        }
+
+        function resetAllProgress() {
+            masteredIds.clear();
+            wrongIds.clear();
+            saveStateToStorage();
+            applyFlashcardFilter();
+            renderWordList(currentListFilter);
+            showToast('암기 및 오답 기록이 초기화되었습니다.', 'warning');
+        }
+
+        // 페이지 로드 시 앱 시작
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
