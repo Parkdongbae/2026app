@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘 뭐 입지? — 날씨 기반 데일리 코디 & 스타일 추천</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Pretendard & Inter 폰트 로드 (한국어 가독성 최적화) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons (모던 미니멀 아이콘) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f4f6fb',
+              100: '#e8ecf6',
+              500: '#3b66f5',
+              600: '#264ee4',
+              900: '#162456',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 커스텀 스크롤바 및 슬라이더 스타일링 */
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6 0%, #38bdf8 35%, #fbbf24 70%, #f97316 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #ffffff;
+      border: 3px solid #1e293b;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* 부드러운 카드 호버 및 전환 */
+    .lookbook-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .lookbook-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="shirt" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">WEATHER<span class="text-blue-600">.FIT</span></span>
+          <span class="hidden sm:inline-block text-xs text-slate-400 ml-2 font-medium">날씨 기반 데일리 코디 큐레이터</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- API 동기화 상태 뱃지 -->
+        <div id="syncBadge" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="syncText">실시간 날씨 연결됨</span>
+        </div>
+
+        <!-- 코디 요약 복사 버튼 -->
+        <button id="copySummaryBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">오늘 코디 공유</span>
+          <span class="sm:hidden">공유</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 토스트 알림 컨테이너 (alert 대신 사용) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 메인 대시보드 컨텐츠 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    
+    <!-- 상단 컨트롤 & 현재 날씨 요약 그리드 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+      
+      <!-- 왼쪽: 실시간 날씨 요약 비주얼 카드 (5 cols) -->
+      <div id="weatherHeroCard" class="lg:col-span-5 rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-lg transition-all duration-500 bg-gradient-to-br from-slate-800 via-slate-900 to-blue-950 flex flex-col justify-between min-h-[270px]">
+        <!-- 배경 장식 원형 -->
+        <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-blue-400/10 blur-xl pointer-events-none"></div>
+
+        <!-- 상단 지역 & 날짜 정보 -->
+        <div class="relative z-10 flex items-start justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-2">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span id="displayCity">부산광역시</span>
+              <span class="opacity-60">•</span>
+              <span id="displayDate">12월 14일 (월)</span>
+            </div>
+            <h1 id="tempBracketTitle" class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+              쌀쌀한 초겨울 날씨
+            </h1>
+            <p id="tempBracketSubtitle" class="text-sm text-white/80 mt-1">
+              코트나 경량 패딩, 도톰한 니트로 보온을 챙기세요.
+            </p>
+          </div>
+          
+          <!-- 현재 날씨 대형 아이콘 -->
+          <div id="heroWeatherIconBox" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20 shadow-inner">
+            <i data-lucide="sun" class="w-9 h-9 text-amber-300"></i>
+          </div>
+        </div>
+
+        <!-- 하단 기온 수치 & 체감 지표 -->
+        <div class="relative z-10 mt-6 pt-5 border-t border-white/15 flex items-end justify-between">
+          <div class="flex items-baseline gap-2">
+            <span id="displayTemp" class="text-5xl sm:text-6xl font-extrabold tracking-tighter">6°</span>
+            <span class="text-lg font-medium text-white/75">C</span>
+            <span id="displayWeatherLabel" class="ml-2 px-2.5 py-1 rounded-lg bg-white/15 text-xs font-semibold">맑음</span>
+          </div>
+
+          <div class="text-right text-xs text-white/80 space-y-1">
+            <div>체감온도 <strong id="feelsLikeTemp" class="text-white font-semibold">4°C</strong></div>
+            <div>추천 두께감 <strong id="thicknessLevel" class="text-amber-300 font-semibold">두꺼움 (레이어드)</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 지역 선택 & 기온/날씨 직접 조절 패널 (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5">
+        
+        <!-- 1. 지역 선택 및 실시간 API 불러오기 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i data-lucide="navigation" class="w-3.5 h-3.5 text-blue-600"></i>
+              지역 선택 (실시간 날씨 연동)
+            </label>
+            <button id="refreshWeatherBtn" class="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-blue-50 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              실시간 갱신
+            </button>
+          </div>
+          
+          <div id="cityButtons" class="flex flex-wrap gap-2">
+            <!-- JS로 도시 버튼 동적 렌더링 -->
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2. 기온 슬라이더 & 날씨 상태 직접 시뮬레이션 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <!-- 기온 슬라이더 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+                <i data-lucide="thermometer" class="w-4 h-4 text-rose-500"></i>
+                기온 직접 조절
+              </span>
+              <span id="sliderTempBadge" class="text-sm font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 shadow-xs">
+                6°C
+              </span>
+            </div>
+            <input id="tempSlider" type="range" min="-15" max="33" value="6" class="w-full my-2" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-medium px-0.5">
+              <span>-15° 한파</span>
+              <span>6° 겨울</span>
+              <span>18° 봄/가을</span>
+              <span>33° 한여름</span>
+            </div>
+          </div>
+
+          <!-- 날씨 상태 버튼 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/60">
+            <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5 mb-2.5">
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-sky-500"></i>
+              날씨 조건 선택
+            </span>
+            <div id="weatherTypeButtons" class="grid grid-cols-5 gap-1.5">
+              <!-- JS로 날씨 버튼 동적 렌더링 -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 스타일 / 성별 취향 필터 바 -->
+    <section class="mb-8">
+      <div class="bg-white rounded-2xl p-4 sm:px-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+          <span class="text-sm font-bold text-slate-800">선호 스타일 & 핏 선택</span>
+          <span class="text-xs text-slate-400 hidden md:inline">취향에 맞는 룩북을 필터링합니다</span>
+        </div>
+
+        <div id="styleFilterButtons" class="flex flex-wrap gap-2">
+          <!-- JS로 스타일 필터 버튼 생성 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 카테고리별 상세 추천 의류 가이드 (아우터 / 상의 / 하의 / 신발 / 액세서리) -->
+    <section class="mb-10">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">기온별 추천 아이템 가이드</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">현재 설정된 <strong id="guideTempText" class="text-slate-800">6°C (맑음)</strong> 기준 최적의 레이어링 조합입니다.</p>
+        </div>
+      </div>
+
+      <div id="categoryGuideGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <!-- JS로 5개 카테고리 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 추천 코디 룩북 카드 섹션 (2~3개 코디 제안) -->
+    <section class="mb-10">
+      <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            CURATED LOOKBOOK
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">오늘의 추천 코디 스타일링</h2>
+        </div>
+        <span id="lookCountBadge" class="text-xs font-medium text-slate-500 bg-slate-200/70 px-3 py-1 rounded-full">
+          총 3가지 코디 제안
+        </span>
+      </div>
+
+      <div id="lookbookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- JS로 코디 룩북 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 하단 추가 팁: 일교차 레이어링 가이드 & 필수 소지품 체크리스트 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+      
+      <!-- 일교차 및 날씨 대응 스타일링 팁 (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="lightbulb" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">오늘의 날씨 & 일교차 스타일링 팁</h3>
+            <p class="text-xs text-slate-500">실내외 온도 차이와 날씨 변화에 쾌적하게 대응하는 방법</p>
+          </div>
+        </div>
+
+        <div id="layeringTipsList" class="space-y-3">
+          <!-- JS로 동적 팁 리스트 생성 -->
+        </div>
+      </div>
+
+      <!-- 외출 전 필수 소지품 인터랙티브 체크리스트 (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="check-square" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">외출 전 소지품 체크리스트</h3>
+                <p class="text-xs text-slate-500">클릭해서 준비 완료 표시를 해보세요</p>
+              </div>
+            </div>
+            <span id="checklistProgress" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+              0 / 4 완료
+            </span>
+          </div>
+
+          <div id="checklistItems" class="space-y-2.5">
+            <!-- JS로 동적 체크리스트 렌더링 -->
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <span>날씨 조건에 맞춰 자동으로 항목이 갱신됩니다</span>
+          <button id="resetChecklistBtn" class="text-slate-600 hover:text-slate-900 font-medium underline">초기화</button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-slate-200/80 bg-white py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <p>© 2026 WEATHER.FIT — 기온과 날씨를 읽는 스마트 데일리 스타일 가이드</p>
+      <p>기상 데이터 제공: Open-Meteo API (실시간 연동 및 오프라인 폴백 지원)</p>
+    </div>
+  </footer>
+
+  <!-- 애플리케이션 메인 스크립트 -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. 데이터 모델 및 상수 정의
+     * =========================================================================
+     */
+
+    // 대한민국 주요 도시 목록 및 위경도 (Open-Meteo API 호출용)
+    const CITIES = [
+      { id: 'seoul', name: '서울', fullName: '서울특별시', lat: 37.5665, lon: 126.9780, defaultTemp: 4 },
+      { id: 'busan', name: '부산', fullName: '부산광역시', lat: 35.1796, lon: 129.0756, defaultTemp: 6 },
+      { id: 'daegu', name: '대구', fullName: '대구광역시', lat: 35.8714, lon: 128.6014, defaultTemp: 5 },
+      { id: 'incheon', name: '인천', fullName: '인천광역시', lat: 37.4563, lon: 126.7052, defaultTemp: 3 },
+      { id: 'gwangju', name: '광주', fullName: '광주광역시', lat: 35.1595, lon: 126.8526, defaultTemp: 6 },
+      { id: 'daejeon', name: '대전', fullName: '대전광역시', lat: 36.3504, lon: 127.3845, defaultTemp: 4 },
+      { id: 'ulsan', name: '울산', fullName: '울산광역시', lat: 35.5384, lon: 129.3114, defaultTemp: 6 },
+      { id: 'jeju', name: '제주', fullName: '제주특별자치도', lat: 33.4996, lon: 126.5312, defaultTemp: 9 }
+    ];
+
+    // 날씨 상태 정의
+    const WEATHER_TYPES = [
+      { id: 'sunny', label: '맑음', icon: 'sun', color: 'text-amber-500', heroGradient: 'from-slate-800 via-blue-950 to-indigo-950' },
+      { id: 'cloudy', label: '흐림', icon: 'cloud', color: 'text-slate-500', heroGradient: 'from-slate-700 via-slate-800 to-zinc-900' },
+      { id: 'rain', label: '비', icon: 'cloud-rain', color: 'text-blue-500', heroGradient: 'from-slate-800 via-cyan-950 to-slate-900' },
+      { id: 'snow', label: '눈', icon: 'snowflake', color: 'text-sky-400', heroGradient: 'from-indigo-950 via-slate-800 to-sky-950' },
+      { id: 'windy', label: '바람', icon: 'wind', color: 'text-teal-500', heroGradient: 'from-teal-950 via-slate-800 to-slate-900' }
+    ];
+
+    // 스타일 / 성별 취향 필터
+    const STYLE_FILTERS = [
+      { id: 'all', label: '전체 / 유니섹스', icon: 'users' },
+      { id: 'casual', label: '데일리 캐주얼', icon: 'coffee' },
+      { id: 'minimal', label: '미니멀 / 오피스', icon: 'briefcase' },
+      { id: 'street', label: '스트릿 / 고프코어', icon: 'zap' },
+      { id: 'amekaji', label: '아메카지 / 빈티지', icon: 'compass' }
+    ];
+
+    // 기온 구간별 상세 데이터 및 코디 룩북 데이터베이스
+    const OUTFIT_DATABASE = [
+      {
+        id: 'freezing',
+        minTemp: -99,
+        maxTemp: 4,
+        title: '한파 대비 완전 무장 시즌',
+        subtitle: '체온 유지를 최우선으로 두꺼운 롱패딩, 헤비 아우터와 방한용품이 필수입니다.',
+        thickness: '매우 두꺼움 (히트텍 + 3중 레이어드)',
+        categories: {
+          outer: { name: '아우터', items: ['헤비 구스다운 롱패딩', '무스탕 / 숏패딩', '두꺼운 울 더플코트'], icon: 'shield' },
+          top: { name: '상의', items: ['히트텍 발열 내의', '울 터틀넥 니트', '기모 헤비웨이트 후드'], icon: 'shirt' },
+          bottom: { name: '하의', items: ['기모 코듀로이 팬츠', '기모 와이드 데님', '방풍 웜업 슬랙스'], icon: 'columns' },
+          shoes: { name: '신발', items: ['방한 패딩 부츠', '어그 / 스웨이드 부츠', '두꺼운 울 양말 + 스니커즈'], icon: 'footprints' },
+          acc: { name: '방한/액세서리', items: ['캐시미어 머플러', '비니 / 바라클라바', '가죽·니트 방한장갑'], icon: 'sparkles' }
+        },
+        looks: [
+          {
+            style: 'minimal',
+            tag: '미니멀 / 오피스',
+            name: '모노톤 롱패딩 & 터틀넥 비즈니스 룩',
+            desc: '출근길 칼바람을 완벽히 차단하면서도 깔끔한 실루엣을 유지하는 겨울 정석 코디입니다. 어두운 톤의 아우터에 아이보리 니트로 화사함을 더했습니다.',
+            items: ['차콜 헤비 구스다운 롱패딩', '아이보리 캐시미어 터틀넥', '블랙 기모 테이퍼드 슬랙스', '블랙 첼시 부츠 & 울 머플러'],
+            palette: [
+              { name: '차콜', hex: '#27272a' },
+              { name: '아이보리', hex: '#f5f5f4' },
+              { name: '딥블랙', hex: '#09090b' },
+              { name: '실버그레이', hex: '#a1a1aa' }
+            ]
+          },
+          {
+            style: 'street',
+            tag: '스트릿 / 고프코어',
+            name: '볼륨 숏패딩 & 바라클라바 윈터 스트릿',
+            desc: '풍성한 실루엣의 덕다운 숏패딩과 카고 팬츠를 매치해 활동성과 보온성을 모두 잡았습니다. 니트 바라클라바로 트렌디한 방한 포인트를 주었습니다.',
+            items: ['글로시 블랙 숏패딩', '헤비 기모 후드티 (그레이)', '나일론 스트링 카고 팬츠', '트레킹 스니커즈 & 니트 비니'],
+            palette: [
+              { name: '오닉스', hex: '#18181b' },
+              { name: '헤더그레이', hex: '#71717a' },
+              { name: '올리브카키', hex: '#3f6212' },
+              { name: '오프화이트', hex: '#e4e4e7' }
+            ]
+          },
+          {
+            style: 'amekaji',
+            tag: '아메카지 / 빈티지',
+            name: '시어링 무스탕 & 코듀로이 웜 캐주얼',
+            desc: '안감이 양털로 처리된 무스탕 재킷과 도톰한 골덴 팬츠의 조화로 포근하고 클래식한 겨울 무드를 연출합니다.',
+            items: ['다크 브라운 시어링 무스탕', '오트밀 케이블 니트 스웨터', '베이지 기모 코듀로이 팬츠', '브라운 워커 부츠 & 체크 머플러'],
+            palette: [
+              { name: '다크브라운', hex: '#451a03' },
+              { name: '오트밀', hex: '#e7e5e4' },
+              { name: '카멜베이지', hex: '#b45309' },
+              { name: '포레스트', hex: '#14532d' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'winter',
+        minTemp: 5,
+        maxTemp: 8,
+        title: '쌀쌀한 정통 겨울 날씨',
+        subtitle: '울 코트나 숏패딩, 경량 패딩과 니트 레이어링이 가장 멋스럽게 어울리는 기온입니다.',
+        thickness: '두꺼움 (니트/맨투맨 + 겨울 아우터)',
+        categories: {
+          outer: { name: '아우터', items: ['울 맥코트 / 발마칸 코트', '경량 패딩 + 블레이저', '하프 숏패딩 / 플리스 재킷'], icon: 'shield' },
+          top: { name: '상의', items: ['울 크루넥 니트', '기모 스웻셔츠 (맨투맨)', '옥스포드 셔츠 + 니트 베스트'], icon: 'shirt' },
+          bottom: { name: '하의', items: ['생지 와이드 데님', '울 혼방 슬랙스', '치노 팬츠'], icon: 'columns' },
+          shoes: { name: '신발', items: ['더비 슈즈 / 로퍼', '레더 스니커즈', '스웨이드 앵클 부츠'], icon: 'footprints' },
+          acc: { name: '방한/액세서리', items: ['울 머플러 / 쁘띠 스카프', '레더 크로스백', '스마트폰 터치 장갑'], icon: 'sparkles' }
+        },
+        looks: [
+          {
+            style: 'minimal',
+            tag: '미니멀 / 오피스',
+            name: '네이비 발마칸 코트 & 그레이 니트 룩',
+            desc: '여유로운 핏의 울 발마칸 코트 안에 소프트한 그레이 니트를 매치해 세련되고 단정한 겨울 데일리·출근룩을 완성합니다.',
+            items: ['딥 네이비 울 발마칸 코트', '라이트 그레이 울 니트', '크림 컬러 와이드 슬랙스', '블랙 레더 더비 슈즈'],
+            palette: [
+              { name: '딥네이비', hex: '#172554' },
+              { name: '소프트그레이', hex: '#94a3b8' },
+              { name: '크림화이트', hex: '#fafaf9' },
+              { name: '블랙', hex: '#0f172a' }
+            ]
+          },
+          {
+            style: 'casual',
+            tag: '데일리 캐주얼',
+            name: '경량 패딩 베스트 레이어드 & 생지 데님',
+            desc: '도톰한 맨투맨 위에 경량 다운 베스트를 겹쳐 입어 실내에서는 가볍게 벗고 야외에서는 따뜻하게 체온을 조절할 수 있습니다.',
+            items: ['카키 경량 패딩 베스트', '네이비 기모 스웻셔츠', '인디고 생지 스트레이트 데님', '화이트 레더 스니커즈'],
+            palette: [
+              { name: '카키그린', hex: '#365314' },
+              { name: '네이비', hex: '#1e3a8a' },
+              { name: '인디고데님', hex: '#1e293b' },
+              { name: '화이트', hex: '#ffffff' }
+            ]
+          },
+          {
+            style: 'amekaji',
+            tag: '아메카지 / 빈티지',
+            name: '더플 코트 & 셔틀랜드 니트 프레피 룩',
+            desc: '클래식한 토글 단추의 카멜 더플 코트와 포근한 질감의 니트를 조합해 따뜻하고 감성적인 겨울 무드를 살렸습니다.',
+            items: ['카멜 울 더플 코트', '버건디 크루넥 니트', '워시드 베이지 치노 팬츠', '다크 브라운 로퍼'],
+            palette: [
+              { name: '카멜', hex: '#b45309' },
+              { name: '버건디', hex: '#7f1d1d' },
+              { name: '치노베이지', hex: '#d6d3d1' },
+              { name: '에스프레소', hex: '#292524' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'early_winter',
+        minTemp: 9,
+        maxTemp: 11,
+        title: '선선한 초겨울 / 늦가을 날씨',
+        subtitle: '트렌치코트, 자켓, 가디건 등 다양한 아우터 레이어링을 가장 다채롭게 즐길 수 있습니다.',
+        thickness: '적당히 두꺼움 (셔츠/니트 + 자켓·코트)',
+        categories: {
+          outer: { name: '아우터', items: ['트렌치 코트 / 싱글 코트', '레더 블루종 / 라이더 자켓', '트위드 / 울 블레이저'], icon: 'shield' },
+          top: { name: '상의', items: ['얇은 울 니트 / 가디건', '옥스포드 셔츠 + 맨투맨', '와플 긴팔 티셔츠'], icon: 'shirt' },
+          bottom: { name: '하의', items: ['중청 스트레이트 데님', '트윌 면바지', '플리츠 롱 스커트 / 슬랙스'], icon: 'columns' },
+          shoes: { name: '신발', items: ['페니 로퍼', '캔버스·스웨이드 스니커즈', '첼시 부츠'], icon: 'footprints' },
+          acc: { name: '방한/액세서리', items: ['얇은 니트 스카프', '볼캡 / 베레모', '토트백'], icon: 'sparkles' }
+        },
+        looks: [
+          {
+            style: 'minimal',
+            tag: '미니멀 / 오피스',
+            name: '비건 레더 블루종 & 세미 와이드 슬랙스',
+            desc: '은은한 광택의 레더 블루종과 찰랑이는 슬랙스를 매치해 시크하고 도시적인 간절기 끝자락 스타일을 연출합니다.',
+            items: ['블랙 레더 블루종 자켓', '화이트 코튼 긴팔 티셔츠', '차콜 세미 와이드 슬랙스', '블랙 페니 로퍼'],
+            palette: [
+              { name: '레더블랙', hex: '#18181b' },
+              { name: '퓨어화이트', hex: '#ffffff' },
+              { name: '차콜그레이', hex: '#3f3f46' },
+              { name: '실버', hex: '#d4d4d8' }
+            ]
+          },
+          {
+            style: 'casual',
+            tag: '데일리 캐주얼',
+            name: '오버핏 가디건 & 스트라이프 티셔츠 룩',
+            desc: '도톰한 하찌 니트 가디건 안에 경쾌한 스트라이프 티셔츠를 레이어드하여 편안하면서도 센스 있는 주말 나들이 코디입니다.',
+            items: ['모카 브라운 하찌 가디건', '네이비/화이트 보더 티셔츠', '중청 워싱 데님 팬츠', '스웨이드 독일군 스니커즈'],
+            palette: [
+              { name: '모카브라운', hex: '#78350f' },
+              { name: '마린네이비', hex: '#1e3a8a' },
+              { name: '미디엄블루', hex: '#3b82f6' },
+              { name: '스웨이드베이지', hex: '#e7e5e4' }
+            ]
+          },
+          {
+            style: 'street',
+            tag: '스트릿 / 고프코어',
+            name: '바람막이 아노락 & 파라슈트 팬츠 룩',
+            desc: '일교차가 큰 날씨에 바람을 막아주는 나일론 재킷과 입체적인 핏의 파라슈트 팬츠로 활동적인 무드를 강조했습니다.',
+            items: ['스톤 그레이 나일론 윈드브레이커', '블랙 그래픽 롱슬리브', '차콜 파라슈트 카고 팬츠', '테크 러닝화 & 나일론 볼캡'],
+            palette: [
+              { name: '스톤그레이', hex: '#94a3b8' },
+              { name: '매트블랙', hex: '#0f172a' },
+              { name: '슬레이트', hex: '#475569' },
+              { name: '네온포인트', hex: '#84cc16' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mild',
+        minTemp: 12,
+        maxTemp: 19,
+        title: '쾌적하고 선선한 간절기 날씨',
+        subtitle: '가벼운 자켓, 가디건, 셔츠 한 장으로 산뜻하게 활동하기 좋은 기온입니다.',
+        thickness: '보통 (긴팔 셔츠/니트 + 가벼운 아우터)',
+        categories: {
+          outer: { name: '아우터', items: ['데님 트러커 자켓', '가벼운 블레이저 / 셔츠자켓', '얇은 가디건 / 집업'], icon: 'shield' },
+          top: { name: '상의', items: ['옥스포드 셔츠', '얇은 코튼 니트', '긴팔 맨투맨 / 롱슬리브'], icon: 'shirt' },
+          bottom: { name: '하의', items: ['연청·중청 데님', '코튼 치노 팬츠', 'A라인 미디 스커트'], icon: 'columns' },
+          shoes: { name: '신발', items: ['캔버스 스니커즈', '로퍼 / 플랫슈즈', '러닝화'], icon: 'footprints' },
+          acc: { name: '방한/액세서리', items: ['에코백 / 캔버스백', '선글라스', '실버 주얼리'], icon: 'sparkles' }
+        },
+        looks: [
+          {
+            style: 'casual',
+            tag: '데일리 캐주얼',
+            name: '크림 셔츠자켓 & 연청 데님 산뜻 코디',
+            desc: '가볍게 걸치기 좋은 셔츠형 아우터와 밝은 톤의 데님을 매치해 화사하고 경쾌한 간절기 데일리 룩을 완성했습니다.',
+            items: ['크림 코튼 셔츠 자켓', '화이트 크루넥 티셔츠', '라이트 블루 와이드 데님', '화이트 캔버스 스니커즈'],
+            palette: [
+              { name: '크림', hex: '#fef3c7' },
+              { name: '화이트', hex: '#ffffff' },
+              { name: '스카이블루', hex: '#60a5fa' },
+              { name: '샌드', hex: '#d6d3d1' }
+            ]
+          },
+          {
+            style: 'minimal',
+            tag: '미니멀 / 오피스',
+            name: '셋업 블레이저 & 모크넥 이너 룩',
+            desc: '가벼운 원단의 싱글 블레이저 셋업에 깔끔한 무지 이너를 매치해 격식과 편안함을 동시에 챙겼습니다.',
+            items: ['토프 그레이 싱글 블레이저', '블랙 코튼 모크넥 탑', '셋업 스트레이트 슬랙스', '블랙 레더 로퍼'],
+            palette: [
+              { name: '토프그레이', hex: '#78716c' },
+              { name: '블랙', hex: '#18181b' },
+              { name: '라이트베이지', hex: '#f5f5f4' },
+              { name: '골드버클', hex: '#d97706' }
+            ]
+          },
+          {
+            style: 'amekaji',
+            tag: '아메카지 / 빈티지',
+            name: '퍼티그 자켓 & 올리브 치노 워크웨어',
+            desc: '빈티지 밀리터리 무드의 퍼티그 자켓과 여유로운 치노 팬츠로 자연스럽고 멋스러운 아메카지 룩을 연출합니다.',
+            items: ['올리브 코튼 퍼티그 자켓', '화이트 옥스포드 버튼다운 셔츠', '베이지 와이드 치노 팬츠', '브라운 스웨이드 클락스'],
+            palette: [
+              { name: '올리브드랩', hex: '#4d7c0f' },
+              { name: '오프화이트', hex: '#fafaf9' },
+              { name: '샌드베이지', hex: '#d6d3d1' },
+              { name: '체스트넛', hex: '#78350f' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'warm',
+        minTemp: 20,
+        maxTemp: 99,
+        title: '따뜻하고 화창한 초여름 / 여름 날씨',
+        subtitle: '통기성이 좋은 린넨, 코튼 소재와 반팔 위주의 가볍고 시원한 스타일링이 좋습니다.',
+        thickness: '얇음 (반팔 / 얇은 긴팔 셔츠 롤업)',
+        categories: {
+          outer: { name: '아우터', items: ['얇은 린넨 셔츠 (걸침용)', 'UV 차단 얇은 바람막이', '아우터 생략 가능'], icon: 'shield' },
+          top: { name: '상의', items: ['수피마 코튼 반팔 티셔츠', '오픈카라 반팔 셔츠', '린넨 긴팔 셔츠 (소매 롤업)'], icon: 'shirt' },
+          bottom: { name: '하의', items: ['버뮤다 하프 팬츠', '린넨 와이드 팬츠', '얇은 쿨링 슬랙스'], icon: 'columns' },
+          shoes: { name: '신발', items: ['레더 샌들 / 슬라이드', '통기성 메쉬 스니커즈', '로퍼 (페이크삭스)'], icon: 'footprints' },
+          acc: { name: '방한/액세서리', items: ['선글라스 & 볼캡', '라탄·캔버스 백', '자외선 차단 양우산'], icon: 'sparkles' }
+        },
+        looks: [
+          {
+            style: 'minimal',
+            tag: '미니멀 / 오피스',
+            name: '오픈카라 반팔 셔츠 & 린넨 슬랙스',
+            desc: '시원한 린넨 혼방 소재의 오픈카라 셔츠와 넉넉한 핏의 슬랙스로 여름철에도 단정하고 쾌적한 무드를 유지합니다.',
+            items: ['스카이블루 린넨 오픈카라 셔츠', '화이트 슬리브리스 이너', '아이보리 린넨 와이드 슬랙스', '블랙 레더 스트랩 샌들'],
+            palette: [
+              { name: '스카이블루', hex: '#38bdf8' },
+              { name: '아이보리', hex: '#fafaf9' },
+              { name: '화이트', hex: '#ffffff' },
+              { name: '블랙', hex: '#18181b' }
+            ]
+          },
+          {
+            style: 'casual',
+            tag: '데일리 캐주얼',
+            name: '헤비 코튼 반팔 & 버뮤다 데님 쇼츠',
+            desc: '탄탄한 원단의 그래픽 반팔 티셔츠와 무릎 기장의 데님 버뮤다 팬츠를 매치해 경쾌하고 활동적인 서머 룩을 완성했습니다.',
+            items: ['화이트 헤비 코튼 반팔 티', '중청 데님 버뮤다 쇼츠', '화이트 크루 삭스 & 레트로 러닝화', '네이비 나일론 볼캡'],
+            palette: [
+              { name: '퓨어화이트', hex: '#ffffff' },
+              { name: '데님블루', hex: '#2563eb' },
+              { name: '네이비', hex: '#1e3a8a' },
+              { name: '실버그레이', hex: '#cbd5e1' }
+            ]
+          },
+          {
+            style: 'street',
+            tag: '스트릿 / 고프코어',
+            name: '나일론 유틸리티 베스트 & 숏팬츠',
+            desc: '가벼운 반팔 위에 포켓 디테일이 돋보이는 경량 유틸리티 베스트를 더해 밋밋하기 쉬운 여름 코디에 입체감을 주었습니다.',
+            items: ['차콜 경량 나일론 베스트', '라이트 그레이 오버핏 반팔', '블랙 나일론 숏팬츠', '고프코어 아웃도어 샌들'],
+            palette: [
+              { name: '차콜', hex: '#27272a' },
+              { name: '라이트그레이', hex: '#e4e4e7' },
+              { name: '블랙', hex: '#09090b' },
+              { name: '코발트블루', hex: '#3b82f6' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 애플리케이션 상태 관리 (State)
+     * =========================================================================
+     */
+    const state = {
+      selectedCityId: 'busan', // 기본값: 부산 (12월 맑고 쌀쌀한 날씨)
+      temperature: 6,          // 기본 기온: 6°C
+      weatherType: 'sunny',    // 기본 날씨: 맑음
+      selectedStyle: 'all',    // 기본 스타일 필터: 전체
+      isLiveApi: false,        // 실시간 API 데이터 수신 여부
+      checkedItems: {}         // 체크리스트 완료 상태 저장 객체
+    };
+
+    /**
+     * =========================================================================
+     * 3. 유틸리티 함수
+     * =========================================================================
+     */
+
+    // 토스트 알림 띄우기 (alert 대체)
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      const bgClass = type === 'success' ? 'bg-slate-900 text-white' : 'bg-slate-800 text-white';
+      const iconName = type === 'success' ? 'check-circle-2' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons({ root: toast });
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // 현재 기온에 맞는 데이터 구간 반환
+    function getCurrentBracket(temp) {
+      return OUTFIT_DATABASE.find(b => temp >= b.minTemp && temp <= b.maxTemp) || OUTFIT_DATABASE[1];
+    }
+
+    // 체감 온도 계산 (날씨 조건 반영)
+    function calculateFeelsLike(temp, weatherType) {
+      let offset = 0;
+      if (weatherType === 'windy') offset = -3;
+      else if (weatherType === 'rain' || weatherType === 'snow') offset = -2;
+      else if (weatherType === 'cloudy') offset = -1;
+      else if (weatherType === 'sunny' && temp > 15) offset = 1;
+      return temp + offset;
+    }
+
+    // WMO 날씨 코드를 앱 내부 weatherType으로 매핑
+    function mapWmoCodeToWeatherType(code) {
+      if (code === 0 || code === 1) return 'sunny';
+      if (code === 2 || code === 3 || code === 45 || code === 48) return 'cloudy';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rain';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      return 'sunny';
+    }
+
+    // 오늘 날짜 한국어 포맷팅
+    function getFormattedDate() {
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayName = days[now.getDay()];
+      return `${month}월 ${date}일 (${dayName})`;
+    }
+
+    /**
+     * =========================================================================
+     * 4. Open-Meteo 실시간 날씨 API 연동 (폴백 지원)
+     * =========================================================================
+     */
+    async function fetchLiveWeather(cityId, silent = false) {
+      const city = CITIES.find(c => c.id === cityId);
+      if (!city) return;
+
+      const syncBadge = document.getElementById('syncBadge');
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncText');
+
+      syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      syncText.textContent = '날씨 불러오는 중...';
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FSeoul`;
+        const response = await fetch(url);
+        
+        if (!response.ok) throw new Error('API 응답 오류');
+        
+        const data = await response.json();
+        const current = data.current;
+
+        if (current && typeof current.temperature_2m === 'number') {
+          state.temperature = Math.round(current.temperature_2m);
+          let mappedWeather = mapWmoCodeToWeatherType(current.weather_code);
+          
+          // 풍속이 25km/h 이상이고 맑음/흐림일 경우 '바람' 상태로 표시
+          if (current.wind_speed_10m >= 25 && (mappedWeather === 'sunny' || mappedWeather === 'cloudy')) {
+            mappedWeather = 'windy';
+          }
+          
+          state.weatherType = mappedWeather;
+          state.isLiveApi = true;
+
+          syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          syncText.textContent = `실시간 (${city.name} 기준)`;
+          
+          if (!silent) {
+            showToast(`${city.fullName}의 실시간 날씨(${state.temperature}°C)를 반영했습니다.`, 'success');
+          }
+        } else {
+          throw new Error('데이터 형식 오류');
+        }
+      } catch (error) {
+        // API 실패 시 자연스러운 폴백 (12월 겨울 기본값 적용)
+        state.temperature = city.defaultTemp;
+        state.weatherType = 'sunny';
+        state.isLiveApi = false;
+
+        syncDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        syncText.textContent = '기본 날씨 모드 (수동 조절 가능)';
+        
+        if (!silent) {
+          showToast(`${city.name} 기본 겨울 날씨(${city.defaultTemp}°C)로 설정되었습니다.`);
+        }
+      }
+
+      renderAll();
+    }
+
+    /**
+     * =========================================================================
+     * 5. UI 렌더링 함수들
+     * =========================================================================
+     */
+
+    // 5-1. 컨트롤 패널 (도시 버튼, 날씨 버튼, 슬라이더) 렌더링
+    function renderControls() {
+      // 도시 버튼
+      const cityContainer = document.getElementById('cityButtons');
+      cityContainer.innerHTML = CITIES.map(city => {
+        const isActive = city.id === state.selectedCityId;
+        return `
+          <button
+            onclick="handleCitySelect('${city.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+              isActive
+                ? 'bg-slate-900 text-white shadow-sm scale-[1.02]'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+            }"
+          >
+            ${city.name}
+          </button>
+        `;
+      }).join('');
+
+      // 날씨 상태 버튼
+      const weatherContainer = document.getElementById('weatherTypeButtons');
+      weatherContainer.innerHTML = WEATHER_TYPES.map(w => {
+        const isActive = w.id === state.weatherType;
+        return `
+          <button
+            onclick="handleWeatherSelect('${w.id}')"
+            class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs font-medium transition-all ${
+              isActive
+                ? 'bg-white border-slate-900 text-slate-900 shadow-xs ring-1 ring-slate-900'
+                : 'bg-white/60 border-slate-200/80 text-slate-500 hover:bg-white'
+            }"
+          >
+            <i data-lucide="${w.icon}" class="w-4 h-4 mb-1 ${w.color}"></i>
+            <span>${w.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 슬라이더 값 동기화
+      const slider = document.getElementById('tempSlider');
+      const sliderBadge = document.getElementById('sliderTempBadge');
+      slider.value = state.temperature;
+      sliderBadge.textContent = `${state.temperature}°C`;
+
+      // 스타일 필터 버튼
+      const styleContainer = document.getElementById('styleFilterButtons');
+      styleContainer.innerHTML = STYLE_FILTERS.map(s => {
+        const isActive = s.id === state.selectedStyle;
+        return `
+          <button
+            onclick="handleStyleSelect('${s.id}')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+              isActive
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+            }"
+          >
+            <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>
+            <span>${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 5-2. 상단 날씨 히어로 카드 렌더링
+    function renderHeroCard() {
+      const city = CITIES.find(c => c.id === state.selectedCityId) || CITIES[1];
+      const weatherObj = WEATHER_TYPES.find(w => w.id === state.weatherType) || WEATHER_TYPES[0];
+      const bracket = getCurrentBracket(state.temperature);
+      const feelsLike = calculateFeelsLike(state.temperature, state.weatherType);
+
+      const heroCard = document.getElementById('weatherHeroCard');
+      heroCard.className = `lg:col-span-5 rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-lg transition-all duration-500 bg-gradient-to-br ${weatherObj.heroGradient} flex flex-col justify-between min-h-[270px]`;
+
+      document.getElementById('displayCity').textContent = city.fullName;
+      document.getElementById('displayDate').textContent = getFormattedDate();
+      document.getElementById('tempBracketTitle').textContent = bracket.title;
+      document.getElementById('tempBracketSubtitle').textContent = bracket.subtitle;
+      document.getElementById('displayTemp').textContent = `${state.temperature}°`;
+      document.getElementById('displayWeatherLabel').textContent = weatherObj.label;
+      document.getElementById('feelsLikeTemp').textContent = `${feelsLike}°C`;
+      document.getElementById('thicknessLevel').textContent = bracket.thickness;
+
+      // 날씨 아이콘 교체
+      const iconColorClass = weatherObj.id === 'sunny' ? 'text-amber-300' : 'text-sky-200';
+      document.getElementById('heroWeatherIconBox').innerHTML = `
+        <i data-lucide="${weatherObj.icon}" class="w-9 h-9 ${iconColorClass}"></i>
+      `;
+    }
+
+    // 5-3. 5대 의류 카테고리 가이드 카드 렌더링
+    function renderCategoryGuide() {
+      const bracket = getCurrentBracket(state.temperature);
+      const weatherObj = WEATHER_TYPES.find(w => w.id === state.weatherType) || WEATHER_TYPES[0];
+      
+      document.getElementById('guideTempText').textContent = `${state.temperature}°C (${weatherObj.label})`;
+
+      const categoryKeys = ['outer', 'top', 'bottom', 'shoes', 'acc'];
+      const grid = document.getElementById('categoryGuideGrid');
+
+      grid.innerHTML = categoryKeys.map(key => {
+        const cat = bracket.categories[key];
+        // 비나 눈이 올 때 신발/액세서리 추천 보정
+        let displayItems = [...cat.items];
+        if (state.weatherType === 'rain' && key === 'shoes') {
+          displayItems[0] = '레인부츠 / 방수 첼시부츠 (비 추천)';
+        } else if (state.weatherType === 'snow' && key === 'shoes') {
+          displayItems[0] = '미끄럼 방지 방한 부츠 (눈 추천)';
+        } else if (state.weatherType === 'windy' && key === 'acc') {
+          displayItems[0] = '방풍 머플러 / 넥워머 (바람 대비)';
+        }
+
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                  <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-bold text-sm text-slate-900">${cat.name}</h3>
+              </div>
+              <ul class="space-y-1.5">
+                ${displayItems.map((item, idx) => `
+                  <li class="text-xs leading-relaxed flex items-start gap-1.5 ${idx === 0 ? 'font-semibold text-slate-800' : 'text-slate-500'}">
+                    <span class="text-blue-500 mt-0.5">•</span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 5-4. 추천 코디 룩북 카드 렌더링
+    function renderLookbook() {
+      const bracket = getCurrentBracket(state.temperature);
+      const grid = document.getElementById('lookbookGrid');
+      const countBadge = document.getElementById('lookCountBadge');
+
+      // 스타일 필터링
+      let filteredLooks = bracket.looks;
+      if (state.selectedStyle !== 'all') {
+        filteredLooks = bracket.looks.filter(look => look.style === state.selectedStyle);
+        // 해당 기온대에 정확히 일치하는 스타일이 적을 경우 전체 룩 중 유사 룩을 함께 노출
+        if (filteredLooks.length === 0) {
+          filteredLooks = bracket.looks;
+        }
+      }
+
+      countBadge.textContent = `총 ${filteredLooks.length}가지 코디 제안`;
+
+      grid.innerHTML = filteredLooks.map((look, index) => {
+        // 날씨 조건에 따른 룩북 상단 팁 배지
+        let weatherAlert = '';
+        if (state.weatherType === 'rain') {
+          weatherAlert = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md"><i data-lucide="umbrella" class="w-3 h-3"></i> 어두운 하의 & 방수 슈즈 권장</span>`;
+        } else if (state.weatherType === 'snow') {
+          weatherAlert = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md"><i data-lucide="snowflake" class="w-3 h-3"></i> 보온 이너 & 논슬립 부츠 매치</span>`;
+        } else if (state.weatherType === 'windy') {
+          weatherAlert = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-md"><i data-lucide="wind" class="w-3 h-3"></i> 여밈이 좋은 아우터 추천</span>`;
+        }
+
+        return `
+          <article class="lookbook-card bg-white rounded-3xl border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-xs">
+            <!-- 상단 컬러 배색 비주얼 헤더 -->
+            <div>
+              <div class="h-28 p-5 flex flex-col justify-between relative overflow-hidden" style="background: linear-gradient(135deg, ${look.palette[0].hex} 0%, ${look.palette[1].hex} 100%);">
+                <div class="flex items-center justify-between relative z-10">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/90 text-slate-900 shadow-xs">
+                    LOOK 0${index + 1} · ${look.tag}
+                  </span>
+                </div>
+
+                <!-- 컬러 팔레트 스와치 (배색 조합 시각화) -->
+                <div class="flex items-center gap-2 relative z-10 bg-white/90 backdrop-blur-md self-start px-3 py-1.5 rounded-xl shadow-xs">
+                  <span class="text-[10px] font-bold text-slate-500 mr-1">배색 조합</span>
+                  ${look.palette.map(color => `
+                    <div class="group relative flex items-center">
+                      <span class="w-4 h-4 rounded-full border border-slate-300 shadow-inner" style="background-color: ${color.hex};" title="${color.name}"></span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 본문 코디 설명 -->
+              <div class="p-6">
+                ${weatherAlert ? `<div class="mb-2.5">${weatherAlert}</div>` : ''}
+                <h3 class="text-lg font-bold text-slate-900 leading-snug mb-2">${look.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
+                  ${look.desc}
+                </p>
+
+                <!-- 코디 구성 아이템 리스트 -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">OUTFIT ITEMS</div>
+                  <ul class="space-y-2">
+                    ${look.items.map(item => `
+                      <li class="text-xs sm:text-sm font-medium text-slate-800 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-900 shrink-0"></span>
+                        <span>${item}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 컬러칩 텍스트 라벨 -->
+            <div class="px-6 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                ${look.palette.map(c => `
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
+                    <span class="w-2.5 h-2.5 rounded-full border border-slate-300" style="background-color: ${c.hex}"></span>
+                    ${c.name}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 5-5. 일교차 레이어링 팁 & 소지품 체크리스트 렌더링
+    function renderTipsAndChecklist() {
+      const temp = state.temperature;
+      const weather = state.weatherType;
+
+      // 동적 스타일링 팁 생성
+      const tips = [];
+
+      if (temp <= 8) {
+        tips.push({
+          title: '실내외 온도 차이를 고려한 3단 레이어링',
+          desc: '지하철이나 사무실 난방이 강할 수 있으므로, 두꺼운 니트 하나보다는 얇은 이너 + 가디건/셔츠 + 헤비 아우터 조합으로 탈의가 쉽게 입으세요.'
+        });
+        tips.push({
+          title: '체온 손실이 큰 목과 발목 보온',
+          desc: '머플러를 두르는 것만으로도 체감 온도가 약 2~3°C 상승합니다. 발목이 드러나는 양말 대신 긴 울 양말을 착용해 하체 냉기를 막아주세요.'
+        });
+      } else if (temp <= 18) {
+        tips.push({
+          title: '큰 일교차 대비 탈부착 아우터 활용',
+          desc: '낮에는 포근하지만 해가 지면 기온이 빠르게 떨어집니다. 가방에 넣거나 손에 들기 부담 없는 가벼운 자켓이나 가디건을 꼭 챙기세요.'
+        });
+      } else {
+        tips.push({
+          title: '실내 에어컨 냉방 대비 얇은 셔츠 휴대',
+          desc: '야외는 덥지만 실내 냉방이 강할 수 있습니다. 통기성 좋은 린넨 셔츠나 얇은 가디건을 어깨에 걸치면 스타일과 체온 보호를 동시에 잡을 수 있습니다.'
+        });
+      }
+
+      if (weather === 'rain') {
+        tips.push({
+          title: '비 오는 날 젖음 방지 코디 노하우',
+          desc: '바지 밑단이 젖지 않도록 조거 팬츠나 크롭 기장의 하의를 선택하고, 밝은 스웨이드 소재 신발은 피하는 것이 좋습니다.'
+        });
+      } else if (weather === 'snow') {
+        tips.push({
+          title: '눈길 방수 및 미끄럼 주의 스타일링',
+          desc: '눈이 녹으면서 옷이 젖을 수 있으므로 발수 코팅된 패딩 아우터와 접지력이 좋은 러버 솔(고무 밑창) 부츠를 추천합니다.'
+        });
+      } else if (weather === 'windy') {
+        tips.push({
+          title: '강풍 차단 방풍 소재 선택',
+          desc: '니트 단독 착용 시 바람이 그대로 통과해 춥게 느껴집니다. 바람막이, 레더, 촘촘한 울 코트 등 방풍력이 있는 아우터를 겉에 입어주세요.'
+        });
+      }
+
+      document.getElementById('layeringTipsList').innerHTML = tips.map(tip => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+          <h4 class="text-sm font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            ${tip.title}
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-3">
+            ${tip.desc}
+          </p>
+        </div>
+      `).join('');
+
+      // 동적 소지품 체크리스트 구성
+      const items = [
+        { id: 'lipbalm', label: '보습 립밤 & 핸드크림', desc: '건조한 바람으로부터 피부 보호' }
+      ];
+
+      if (temp <= 7) {
+        items.unshift({ id: 'scarf', label: '머플러 / 목도리 & 장갑', desc: '체감온도 3°C 상승 필수 방한템' });
+        items.push({ id: 'hotpack', label: '휴대용 핫팩', desc: '야외 활동 시 주머니 속 보온용' });
+      } else {
+        items.unshift({ id: 'outer_carry', label: '일교차 대비 얇은 겉옷', desc: '해 진 뒤 쌀쌀함 대비' });
+      }
+
+      if (weather === 'rain' || weather === 'snow') {
+        items.unshift({ id: 'umbrella', label: '튼튼한 장우산 / 3단 우산', desc: '비·눈 소식 필수 지참 아이템' });
+      } else if (weather === 'sunny' && temp >= 18) {
+        items.unshift({ id: 'sunglasses', label: '선글라스 & 자외선 차단제', desc: '강한 햇빛 차단' });
+      } else {
+        items.push({ id: 'tumbler', label: '따뜻한 물 / 보온 텀블러', desc: '수분 보충 및 목 보호' });
+      }
+
+      // 체크 상태 렌더링
+      const checklistContainer = document.getElementById('checklistItems');
+      let completedCount = 0;
+
+      checklistContainer.innerHTML = items.map(item => {
+        const isChecked = !!state.checkedItems[item.id];
+        if (isChecked) completedCount++;
+
+        return `
+          <label
+            onclick="toggleChecklistItem('${item.id}')"
+            class="flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all select-none ${
+              isChecked
+                ? 'bg-emerald-50/70 border-emerald-200 text-slate-400'
+                : 'bg-slate-50/80 border-slate-200/70 hover:bg-slate-100/70 text-slate-800'
+            }"
+          >
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded-md flex items-center justify-center transition-colors ${
+                isChecked ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300'
+              }">
+                ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}">
+                  ${item.label}
+                </div>
+                <div class="text-[11px] text-slate-400">${item.desc}</div>
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('checklistProgress').textContent = `${completedCount} / ${items.length} 완료`;
+    }
+
+    // 전체 화면 통합 렌더링
+    function renderAll() {
+      renderControls();
+      renderHeroCard();
+      renderCategoryGuide();
+      renderLookbook();
+      renderTipsAndChecklist();
+      lucide.createIcons();
+    }
+
+    /**
+     * =========================================================================
+     * 6. 이벤트 핸들러
+     * =========================================================================
+     */
+
+    // 도시 버튼 클릭
+    window.handleCitySelect = function(cityId) {
+      state.selectedCityId = cityId;
+      fetchLiveWeather(cityId, false);
+    };
+
+    // 날씨 아이콘 버튼 클릭
+    window.handleWeatherSelect = function(weatherId) {
+      state.weatherType = weatherId;
+      state.isLiveApi = false;
+      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full bg-blue-500';
+      document.getElementById('syncText').textContent = '사용자 시뮬레이션 모드';
+      renderAll();
+    };
+
+    // 스타일 필터 버튼 클릭
+    window.handleStyleSelect = function(styleId) {
+      state.selectedStyle = styleId;
+      renderAll();
+    };
+
+    // 체크리스트 항목 토글
+    window.toggleChecklistItem = function(itemId) {
+      state.checkedItems[itemId] = !state.checkedItems[itemId];
+      renderTipsAndChecklist();
+      lucide.createIcons();
+    };
+
+    // 기온 슬라이더 조작 이벤트
+    document.getElementById('tempSlider').addEventListener('input', (e) => {
+      state.temperature = parseInt(e.target.value, 10);
+      state.isLiveApi = false;
+      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full bg-blue-500';
+      document.getElementById('syncText').textContent = '사용자 시뮬레이션 모드';
+      renderAll();
+    });
+
+    // 실시간 갱신 버튼
+    document.getElementById('refreshWeatherBtn').addEventListener('click', () => {
+      fetchLiveWeather(state.selectedCityId, false);
+    });
+
+    // 체크리스트 초기화 버튼
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+      state.checkedItems = {};
+      renderTipsAndChecklist();
+      lucide.createIcons();
+      showToast('소지품 체크리스트가 초기화되었습니다.');
+    });
+
+    // 오늘 코디 요약 클립보드 복사 (document.execCommand('copy') 사용)
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const city = CITIES.find(c => c.id === state.selectedCityId) || CITIES[1];
+      const weatherObj = WEATHER_TYPES.find(w => w.id === state.weatherType) || WEATHER_TYPES[0];
+      const bracket = getCurrentBracket(state.temperature);
+      const topLook = bracket.looks[0];
+
+      const summaryText = [
+        `[WEATHER.FIT 오늘의 코디 추천]`,
+        `📍 지역/날씨: ${city.fullName} · ${state.temperature}°C (${weatherObj.label})`,
+        `🧥 추천 아우터: ${bracket.categories.outer.items.join(', ')}`,
+        `✨ 추천 스타일: ${topLook.name}`,
+        `   (${topLook.items.join(' + ')})`
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      
+      try {
+        document.execCommand('copy');
+        showToast('오늘의 날씨 & 추천 코디가 클립보드에 복사되었습니다!', 'success');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 다시 시도해주세요.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 7. 초기화 실행
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // 초기 렌더링 후 현재 선택된 도시의 실시간 날씨 불러오기 시도
+      renderAll();
+      fetchLiveWeather(state.selectedCityId, true);
+    });
+  </script>
+</body>
+</html>

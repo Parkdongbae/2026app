@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T04:44:46.215Z",
+  "updatedAt": "2026-12-14T04:59:58.064Z",
   "games": [
     {
       "id": "2203",
@@ -152,6 +152,21 @@
       "updatedAt": "2026-11-26T03:03:38.524Z"
     },
     {
+      "id": "3202",
+      "studentNo": "3202",
+      "name": "김이준",
+      "title": "예비고1 멘탈 약국 | 고딩 생존 스트레스 지수 & 처방전",
+      "desc": "입학 전 불안함은 덜고, 생존력은 채우는 처방전",
+      "category": "health",
+      "file": "3202.html",
+      "driveId": "1emXsBG3h7yAAz2SfYejSB-Qex_haOKNB",
+      "sourceName": "code_artifact (13) - 3202김이준.html",
+      "hash": "8e56d63190f6d2eb",
+      "size": 50811,
+      "addedAt": "2026-12-14T04:59:58.064Z",
+      "updatedAt": "2026-12-14T04:59:58.064Z"
+    },
+    {
       "id": "3203",
       "studentNo": "3203",
       "name": "박건",
@@ -180,6 +195,21 @@
       "size": 102892,
       "addedAt": "2026-11-26T11:17:34.189Z",
       "updatedAt": "2026-11-26T11:17:34.189Z"
+    },
+    {
+      "id": "3213",
+      "studentNo": "3213",
+      "name": "정명진",
+      "title": "오늘 뭐 입지? — 날씨 기반 데일리 코디 & 스타일 추천",
+      "desc": "쌀쌀한 초겨울 날씨",
+      "category": "life",
+      "file": "3213.html",
+      "driveId": "1xnROSZDK1Lu0vqKYkqjnmusx5HL7bOqK",
+      "sourceName": "code_artifact (2) - 3213정명진.html",
+      "hash": "ed8968638c669dbd",
+      "size": 63262,
+      "addedAt": "2026-12-14T04:59:58.064Z",
+      "updatedAt": "2026-12-14T04:59:58.064Z"
     },
     {
       "id": "3301",
