@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>올인원 생활 편의 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard & Noto Sans KR 폰트 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 스크롤바 및 미세 애니메이션 */
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-primary-500 selection:text-white">
+
+    <!-- 상단 알림 토스트 컨테이너 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 전체 레이아웃 래퍼 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- 헤더 영역 -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-primary-600 text-white shadow-md shadow-primary-500/20 text-xl">
+                        ✨
+                    </span>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                            마이 라이프 허브
+                        </h1>
+                        <p id="liveClock" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                            날짜 및 시간 불러오는 중...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 상단 유틸리티 버튼 그룹 -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- HTML 파일 다운로드 버튼 -->
+                <button onclick="downloadSelfAsHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="현재 앱을 index.html 파일로 저장합니다">
+                    <svg class="w-4 h-4 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>index.html 저장</span>
+                </button>
+
+                <!-- 데이터 초기화 버튼 -->
+                <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer" title="모든 기록 초기화">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span class="hidden sm:inline">초기화</span>
+                </button>
+
+                <!-- 다크모드 토글 버튼 -->
+                <button id="themeToggle" onclick="toggleDarkMode()" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="테마 전환">
+                    <span id="themeIcon" class="text-lg">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 메인 벤토 그리드 레이아웃 -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- [1] 오늘의 할 일 & 데일리 루틴 (좌측 5컬럼) -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+                <!-- 할 일 카드 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 card-hover flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">✅</span>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">오늘의 할 일</h2>
+                        </div>
+                        <span id="todoProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400">
+                            0 / 0 완료
+                        </span>
+                    </div>
+
+                    <!-- 할 일 입력 폼 -->
+                    <form id="todoForm" class="flex flex-col sm:flex-row gap-2 mb-4">
+                        <select id="todoPriority" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium border-none focus:ring-2 focus:ring-primary-500 outline-none">
+                            <option value="high">🔴 중요</option>
+                            <option value="medium" selected>🟡 보통</option>
+                            <option value="low">🟢 여유</option>
+                        </select>
+                        <div class="flex flex-1 gap-2">
+                            <input type="text" id="todoInput" placeholder="할 일을 입력하세요..." required
+                                class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm shadow-sm transition shrink-0 cursor-pointer">
+                                추가
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 필터 탭 -->
+                    <div class="flex gap-1.5 mb-3 bg-slate-100 dark:bg-slate-800/70 p-1 rounded-xl">
+                        <button type="button" onclick="setTodoFilter('all')" data-filter="all" class="todo-filter-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">전체</button>
+                        <button type="button" onclick="setTodoFilter('active')" data-filter="active" class="todo-filter-btn flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">진행중</button>
+                        <button type="button" onclick="setTodoFilter('completed')" data-filter="completed" class="todo-filter-btn flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">완료됨</button>
+                    </div>
+
+                    <!-- 할 일 목록 -->
+                    <ul id="todoList" class="space-y-2 overflow-y-auto max-h-64 pr-1 flex-1">
+                        <!-- JS로 렌더링 -->
+                    </ul>
+                </div>
+
+                <!-- 데일리 습관 & 수분 섭취 트래커 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">💧</span>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">오늘의 루틴 & 물 마시기</h2>
+                        </div>
+                        <span id="waterCountText" class="text-xs font-bold text-sky-600 dark:text-sky-400">0 / 8잔 (0L)</span>
+                    </div>
+
+                    <!-- 물 8잔 클릭 버튼 -->
+                    <div class="grid grid-cols-8 gap-1.5 mb-4" id="waterCupsContainer">
+                        <!-- JS로 8개 컵 렌더링 -->
+                    </div>
+
+                    <!-- 기본 데일리 루틴 체크박스 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800" id="habitContainer">
+                        <!-- JS로 루틴 렌더링 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- [2] 가계부 & 빠른 지출 기록 (중앙 4컬럼) -->
+            <section class="lg:col-span-4 flex flex-col gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 card-hover flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">💳</span>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">간편 가계부</h2>
+                        </div>
+                        <span class="text-xs font-medium text-slate-400">이번 달 요약</span>
+                    </div>
+
+                    <!-- 요약 카드 (수입 / 지출 / 잔액) -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <div class="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
+                            <p class="text-xs font-medium text-rose-600 dark:text-rose-400 mb-0.5">총 지출</p>
+                            <p id="totalExpenseText" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">0원</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+                            <p class="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-0.5">총 수입</p>
+                            <p id="totalIncomeText" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">0원</p>
+                        </div>
+                    </div>
+
+                    <!-- 카테고리별 지출 비율 바 -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                            <span>지출 카테고리 비율</span>
+                            <span id="todayExpenseText" class="font-semibold text-slate-700 dark:text-slate-300">오늘 지출: 0원</span>
+                        </div>
+                        <div id="expenseBar" class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+                            <!-- JS로 비율 막대 렌더링 -->
+                        </div>
+                        <div id="expenseLegend" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                            <!-- 범례 렌더링 -->
+                        </div>
+                    </div>
+
+                    <!-- 지출/수입 입력 폼 -->
+                    <form id="expenseForm" class="space-y-2 mb-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex gap-2">
+                            <select id="expType" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                                <option value="expense">지출 (-)</option>
+                                <option value="income">수입 (+)</option>
+                            </select>
+                            <select id="expCategory" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                                <option value="식비">🍽️ 식비</option>
+                                <option value="교통">🚌 교통</option>
+                                <option value="쇼핑">🛍️ 쇼핑</option>
+                                <option value="생활">🏠 생활</option>
+                                <option value="기타">📦 기타</option>
+                            </select>
+                            <input type="text" id="expTitle" placeholder="내역 (예: 점심)" required
+                                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="number" id="expAmount" placeholder="금액 (원)" min="1" required
+                                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-primary-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-primary-600 hover:bg-slate-800 dark:hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">
+                                기록
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 최근 내역 리스트 -->
+                    <ul id="expenseList" class="space-y-2 overflow-y-auto max-h-52 pr-1 flex-1">
+                        <!-- JS로 렌더링 -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- [3] 우측 컬럼: 뽀모도로 타이머 + 빠른 메모 + 실용 계산기 (3컬럼) -->
+            <section class="lg:col-span-3 flex flex-col gap-6">
+                
+                <!-- 뽀모도로 & 집중 타이머 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 card-hover">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">⏱️</span>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">집중 타이머</h2>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="setTimerMode(25, 'focus')" id="btnFocusMode" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 cursor-pointer">집중 25분</button>
+                            <button onclick="setTimerMode(5, 'break')" id="btnBreakMode" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">휴식 5분</button>
+                        </div>
+                    </div>
+
+                    <div class="text-center py-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl mb-3">
+                        <div id="timerDisplay" class="text-4xl font-extrabold tracking-wider text-slate-900 dark:text-white font-mono">
+                            25:00
+                        </div>
+                        <p id="timerStatusText" class="text-xs text-slate-500 dark:text-slate-400 mt-1">집중할 준비가 되셨나요?</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="startTimer()" id="timerStartBtn" class="py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">시작</button>
+                        <button onclick="pauseTimer()" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer">일시정지</button>
+                        <button onclick="resetTimer()" class="py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">리셋</button>
+                    </div>
+                </div>
+
+                <!-- 빠른 메모장 (자동 저장) -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 card-hover flex flex-col">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">📝</span>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">빠른 메모장</h2>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="copyMemo()" class="p-1.5 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="메모 복사">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            </button>
+                            <button onclick="clearMemo()" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="메모 비우기">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="quickMemo" rows="4" placeholder="기억할 내용, 장볼 목록, 아이디어를 적어두세요. 자동으로 저장됩니다..."
+                        class="w-full p-3 rounded-2xl bg-amber-50/60 dark:bg-slate-800/80 border border-amber-200/60 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-primary-500 outline-none resize-none leading-relaxed"></textarea>
+                    <div class="flex justify-between items-center mt-1.5 text-[11px] text-slate-400">
+                        <span id="memoSavedStatus">자동 저장됨</span>
+                        <span id="memoCharCount">0자</span>
+                    </div>
+                </div>
+
+                <!-- 실용 계산기 (더치페이 N빵 & 할인율 계산기) -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 card-hover">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🧮</span>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">생활 계산기</h2>
+                        </div>
+                        <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
+                            <button onclick="switchCalcTab('dutch')" id="tabDutch" class="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer">더치페이</button>
+                            <button onclick="switchCalcTab('discount')" id="tabDiscount" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer">할인율</button>
+                        </div>
+                    </div>
+
+                    <!-- 더치페이 패널 -->
+                    <div id="calcDutchPanel" class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">총 결제 금액 (원)</label>
+                            <input type="number" id="dutchTotal" oninput="calculateDutch()" placeholder="예: 54000"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">인원 수 (명)</label>
+                            <input type="number" id="dutchPeople" oninput="calculateDutch()" value="2" min="1"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="p-3 rounded-2xl bg-primary-50/70 dark:bg-primary-950/30 flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">1인당 금액</span>
+                            <span id="dutchResult" class="text-base font-extrabold text-primary-600 dark:text-primary-400">0원</span>
+                        </div>
+                    </div>
+
+                    <!-- 할인율 계산기 패널 -->
+                    <div id="calcDiscountPanel" class="space-y-2.5 hidden">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">원래 가격 (원)</label>
+                            <input type="number" id="origPrice" oninput="calculateDiscount()" placeholder="예: 39000"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">할인율 (%)</label>
+                            <input type="number" id="discountRate" oninput="calculateDiscount()" placeholder="예: 20" min="0" max="100"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 flex items-center justify-between">
+                            <div>
+                                <span class="block text-[11px] text-slate-500 dark:text-slate-400">최종 할인가</span>
+                                <span id="savedAmountText" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">0원 절약</span>
+                            </div>
+                            <span id="discountResult" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">0원</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- 커스텀 초기화 확인 모달 (alert/confirm 대체) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">데이터 초기화</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">
+                저장된 모든 할 일, 가계부 내역, 메모 및 루틴 기록이 영구적으로 삭제됩니다. 계속하시겠습니까?
+            </p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">취소</button>
+                <button onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition cursor-pointer">모두 삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. 전역 상태 및 LocalStorage 관리
+           ========================================================================== */
+        const STORAGE_KEY = 'life_hub_dashboard_v1';
+
+        const defaultState = {
+            darkMode: false,
+            todos: [
+                { id: 1, text: '아침 스트레칭 및 물 한 잔 마시기', priority: 'high', completed: true },
+                { id: 2, text: '오늘 지출 내역 가계부에 기록하기', priority: 'medium', completed: false },
+                { id: 3, text: '25분 집중 타이머로 독서 또는 공부하기', priority: 'low', completed: false }
+            ],
+            waterCups: 3,
+            habits: [
+                { id: 'h1', label: '💊 영양제', done: true },
+                { id: 'h2', label: '🏃‍♂️ 30분 걷기', done: false },
+                { id: 'h3', label: '📖 독서 15분', done: false }
+            ],
+            expenses: [
+                { id: 101, type: 'expense', category: '식비', title: '점심 식사', amount: 11000, date: new Date().toISOString().slice(0, 10) },
+                { id: 102, type: 'expense', category: '교통', title: '지하철/버스', amount: 3100, date: new Date().toISOString().slice(0, 10) },
+                { id: 103, type: 'income', category: '기타', title: '중고거래 판매', amount: 25000, date: new Date().toISOString().slice(0, 10) }
+            ],
+            memo: '📌 오늘 잊지 말 것:\n- 우유, 계란 사오기\n- 주말 약속 장소 확인하기'
+        };
+
+        let appState = loadState();
+        let currentTodoFilter = 'all';
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return { ...defaultState, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('로컬 스토리지 불러오기 실패:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('로컬 스토리지 저장 실패:', e);
+            }
+        }
+
+        /* ==========================================================================
+           2. 유틸리티: 토스트 알림, 시계, 다크모드, HTML 다운로드
+           ========================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-500 text-white border-amber-400'
+            };
+            toast.className = `px-4 py-2.5 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const day = days[now.getDay()];
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('liveClock').textContent = `${year}년 ${month}월 ${date}일 (${day}) · ${hours}:${minutes}:${seconds}`;
+        }
+
+        function applyTheme() {
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById('themeIcon');
+            if (appState.darkMode) {
+                htmlEl.classList.add('dark');
+                iconEl.textContent = '☀️';
+            } else {
+                htmlEl.classList.remove('dark');
+                iconEl.textContent = '🌙';
+            }
+        }
+
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            saveState();
+            applyTheme();
+        }
+
+        // 현재 페이지를 index.html 파일로 직접 다운로드하는 기능
+        function downloadSelfAsHTML() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('index.html 파일이 다운로드되었습니다!', 'success');
+            } catch (e) {
+                showToast('파일 저장 중 오류가 발생했습니다.', 'warning');
+            }
+        }
+
+        /* ==========================================================================
+           3. 오늘의 할 일 (To-Do) & 루틴/물 마시기 기능
+           ========================================================================== */
+        function renderTodos() {
+            const listEl = document.getElementById('todoList');
+            const badgeEl = document.getElementById('todoProgressBadge');
+
+            const completedCount = appState.todos.filter(t => t.completed).length;
+            badgeEl.textContent = `${completedCount} / ${appState.todos.length} 완료`;
+
+            const filtered = appState.todos.filter(todo => {
+                if (currentTodoFilter === 'active') return !todo.completed;
+                if (currentTodoFilter === 'completed') return todo.completed;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<li class="text-center py-8 text-xs text-slate-400">표시할 할 일이 없습니다.</li>`;
+                return;
+            }
+
+            const priorityBadges = {
+                high: '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">중요</span>',
+                medium: '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">보통</span>',
+                low: '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">여유</span>'
+            };
+
+            listEl.innerHTML = filtered.map(todo => `
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition group">
+                    <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${todo.id})"
+                            class="w-4 h-4 rounded-md text-primary-600 focus:ring-primary-500 border-slate-300 dark:border-slate-600 cursor-pointer">
+                        ${priorityBadges[todo.priority] || ''}
+                        <span class="text-sm truncate ${todo.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100 font-medium'}">
+                            ${escapeHTML(todo.text)}
+                        </span>
+                    </label>
+                    <button onclick="deleteTodo(${todo.id})" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg opacity-70 group-hover:opacity-100 transition cursor-pointer" title="삭제">
+                        ✕
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        document.getElementById('todoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('todoInput');
+            const priority = document.getElementById('todoPriority').value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            appState.todos.unshift({
+                id: Date.now(),
+                text,
+                priority,
+                completed: false
+            });
+            input.value = '';
+            saveState();
+            renderTodos();
+            showToast('할 일이 추가되었습니다.');
+        });
+
+        function toggleTodo(id) {
+            const target = appState.todos.find(t => t.id === id);
+            if (target) {
+                target.completed = !target.completed;
+                saveState();
+                renderTodos();
+            }
+        }
+
+        function deleteTodo(id) {
+            appState.todos = appState.todos.filter(t => t.id !== id);
+            saveState();
+            renderTodos();
+        }
+
+        function setTodoFilter(filter) {
+            currentTodoFilter = filter;
+            document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'todo-filter-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer';
+                } else {
+                    btn.className = 'todo-filter-btn flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer';
+                }
+            });
+            renderTodos();
+        }
+
+        // 물 마시기 & 데일리 습관
+        function renderWaterAndHabits() {
+            const container = document.getElementById('waterCupsContainer');
+            const countText = document.getElementById('waterCountText');
+            const liters = (appState.waterCups * 0.25).toFixed(2);
+            countText.textContent = `${appState.waterCups} / 8잔 (${liters}L)`;
+
+            let cupsHTML = '';
+            for (let i = 1; i <= 8; i++) {
+                const filled = i <= appState.waterCups;
+                cupsHTML += `
+                    <button type="button" onclick="setWaterCups(${i})"
+                        class="h-10 rounded-xl flex items-center justify-center text-base transition cursor-pointer border ${
+                            filled
+                            ? 'bg-sky-500 text-white border-sky-500 shadow-sm shadow-sky-500/20 scale-[1.02]'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-transparent hover:border-sky-300'
+                        }" title="${i}잔째 (${i * 250}ml)">
+                        💧
+                    </button>
+                `;
+            }
+            container.innerHTML = cupsHTML;
+
+            const habitContainer = document.getElementById('habitContainer');
+            habitContainer.innerHTML = appState.habits.map(h => `
+                <button type="button" onclick="toggleHabit('${h.id}')"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition cursor-pointer ${
+                        h.done
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                    }">
+                    <span>${h.label}</span>
+                    <span>${h.done ? '✓' : ''}</span>
+                </button>
+            `).join('');
+        }
+
+        function setWaterCups(num) {
+            appState.waterCups = (appState.waterCups === num) ? num - 1 : num;
+            saveState();
+            renderWaterAndHabits();
+        }
+
+        function toggleHabit(id) {
+            const habit = appState.habits.find(h => h.id === id);
+            if (habit) {
+                habit.done = !habit.done;
+                saveState();
+                renderWaterAndHabits();
+            }
+        }
+
+        /* ==========================================================================
+           4. 간편 가계부 기능
+           ========================================================================== */
+        const categoryColors = {
+            '식비': 'bg-rose-500',
+            '교통': 'bg-amber-500',
+            '쇼핑': 'bg-indigo-500',
+            '생활': 'bg-emerald-500',
+            '기타': 'bg-slate-400'
+        };
+
+        function renderExpenses() {
+            const totalExpenseEl = document.getElementById('totalExpenseText');
+            const totalIncomeEl = document.getElementById('totalIncomeText');
+            const todayExpenseEl = document.getElementById('todayExpenseText');
+            const listEl = document.getElementById('expenseList');
+            const barEl = document.getElementById('expenseBar');
+            const legendEl = document.getElementById('expenseLegend');
+
+            const todayStr = new Date().toISOString().slice(0, 10);
+            let totalExpense = 0;
+            let totalIncome = 0;
+            let todayExpense = 0;
+            const catTotals = { '식비': 0, '교통': 0, '쇼핑': 0, '생활': 0, '기타': 0 };
+
+            appState.expenses.forEach(item => {
+                if (item.type === 'expense') {
+                    totalExpense += item.amount;
+                    if (item.date === todayStr) todayExpense += item.amount;
+                    catTotals[item.category] = (catTotals[item.category] || 0) + item.amount;
+                } else {
+                    totalIncome += item.amount;
+                }
+            });
+
+            totalExpenseEl.textContent = `${totalExpense.toLocaleString()}원`;
+            totalIncomeEl.textContent = `${totalIncome.toLocaleString()}원`;
+            todayExpenseEl.textContent = `오늘 지출: ${todayExpense.toLocaleString()}원`;
+
+            // 카테고리 비율 바 렌더링
+            if (totalExpense > 0) {
+                barEl.innerHTML = Object.entries(catTotals)
+                    .filter(([, amt]) => amt > 0)
+                    .map(([cat, amt]) => {
+                        const pct = ((amt / totalExpense) * 100).toFixed(1);
+                        return `<div class="${categoryColors[cat] || 'bg-slate-400'} h-full transition-all duration-300" style="width: ${pct}%" title="${cat}: ${amt.toLocaleString()}원 (${pct}%)"></div>`;
+                    }).join('');
+
+                legendEl.innerHTML = Object.entries(catTotals)
+                    .filter(([, amt]) => amt > 0)
+                    .map(([cat, amt]) => {
+                        const pct = Math.round((amt / totalExpense) * 100);
+                        return `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ${categoryColors[cat]}"></span>${cat} ${pct}%</span>`;
+                    }).join('');
+            } else {
+                barEl.innerHTML = `<div class="w-full h-full bg-slate-200 dark:bg-slate-800"></div>`;
+                legendEl.innerHTML = `<span>지출 내역을 입력하면 비율이 표시됩니다.</span>`;
+            }
+
+            // 내역 리스트 렌더링
+            if (appState.expenses.length === 0) {
+                listEl.innerHTML = `<li class="text-center py-6 text-xs text-slate-400">기록된 내역이 없습니다.</li>`;
+                return;
+            }
+
+            listEl.innerHTML = appState.expenses.map(item => {
+                const isExp = item.type === 'expense';
+                return `
+                    <li class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded-lg font-bold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-xs shrink-0">
+                                ${escapeHTML(item.category)}
+                            </span>
+                            <div class="truncate">
+                                <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(item.title)}</p>
+                                <p class="text-[10px] text-slate-400">${item.date}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-bold ${isExp ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                                ${isExp ? '-' : '+'}${item.amount.toLocaleString()}원
+                            </span>
+                            <button onclick="deleteExpense(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 cursor-pointer" title="삭제">✕</button>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('expType').value;
+            const category = document.getElementById('expCategory').value;
+            const title = document.getElementById('expTitle').value.trim();
+            const amount = parseInt(document.getElementById('expAmount').value, 10);
+
+            if (!title || isNaN(amount) || amount <= 0) return;
+
+            appState.expenses.unshift({
+                id: Date.now(),
+                type,
+                category,
+                title,
+                amount,
+                date: new Date().toISOString().slice(0, 10)
+            });
+
+            document.getElementById('expTitle').value = '';
+            document.getElementById('expAmount').value = '';
+            saveState();
+            renderExpenses();
+            showToast(`${type === 'expense' ? '지출' : '수입'} 내역이 기록되었습니다.`);
+        });
+
+        function deleteExpense(id) {
+            appState.expenses = appState.expenses.filter(e => e.id !== id);
+            saveState();
+            renderExpenses();
+        }
+
+        /* ==========================================================================
+           5. 뽀모도로 타이머 & Web Audio API 알림음
+           ========================================================================== */
+        let timerMinutes = 25;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let currentTimerMode = 'focus';
+
+        function playChimeSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.15);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.15 + 0.5);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.15);
+                    osc.stop(ctx.currentTime + idx * 0.15 + 0.5);
+                });
+            } catch (e) {
+                console.warn('오디오 재생 불가:', e);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const m = String(timerMinutes).padStart(2, '0');
+            const s = String(timerSeconds).padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+
+        function setTimerMode(mins, mode) {
+            pauseTimer();
+            currentTimerMode = mode;
+            timerMinutes = mins;
+            timerSeconds = 0;
+            updateTimerDisplay();
+
+            const btnFocus = document.getElementById('btnFocusMode');
+            const btnBreak = document.getElementById('btnBreakMode');
+            const statusText = document.getElementById('timerStatusText');
+
+            if (mode === 'focus') {
+                btnFocus.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 cursor-pointer';
+                btnBreak.className = 'px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+                statusText.textContent = '25분 집중 세션 대기 중';
+            } else {
+                btnBreak.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 cursor-pointer';
+                btnFocus.className = 'px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+                statusText.textContent = '5분 휴식 세션 대기 중';
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+            document.getElementById('timerStatusText').textContent = currentTimerMode === 'focus' ? '🔥 집중하는 중...' : '☕ 편안히 휴식 중...';
+            timerInterval = setInterval(() => {
+                if (timerSeconds === 0) {
+                    if (timerMinutes === 0) {
+                        pauseTimer();
+                        playChimeSound();
+                        showToast(currentTimerMode === 'focus' ? '🎉 25분 집중 완료! 잠시 휴식하세요.' : '⏰ 휴식 끝! 다시 집중해볼까요?', 'success');
+                        document.getElementById('timerStatusText').textContent = '세션 완료!';
+                        return;
+                    }
+                    timerMinutes--;
+                    timerSeconds = 59;
+                } else {
+                    timerSeconds--;
+                }
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                document.getElementById('timerStatusText').textContent = '일시정지됨';
+            }
+        }
+
+        function resetTimer() {
+            setTimerMode(currentTimerMode === 'focus' ? 25 : 5, currentTimerMode);
+        }
+
+        /* ==========================================================================
+           6. 빠른 메모장 (자동 저장 & 클립보드 복사)
+           ========================================================================== */
+        const memoEl = document.getElementById('quickMemo');
+
+        function initMemo() {
+            memoEl.value = appState.memo || '';
+            updateMemoCount();
+        }
+
+        function updateMemoCount() {
+            document.getElementById('memoCharCount').textContent = `${memoEl.value.length}자`;
+        }
+
+        memoEl.addEventListener('input', () => {
+            appState.memo = memoEl.value;
+            saveState();
+            updateMemoCount();
+            const statusEl = document.getElementById('memoSavedStatus');
+            statusEl.textContent = '저장 중...';
+            setTimeout(() => {
+                statusEl.textContent = '자동 저장됨';
+            }, 400);
+        });
+
+        function copyMemo() {
+            if (!memoEl.value) {
+                showToast('복사할 메모 내용이 없습니다.', 'warning');
+                return;
+            }
+            memoEl.select();
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            showToast('메모가 클립보드에 복사되었습니다!', 'success');
+        }
+
+        function clearMemo() {
+            memoEl.value = '';
+            appState.memo = '';
+            saveState();
+            updateMemoCount();
+            showToast('메모장이 비워졌습니다.');
+        }
+
+        /* ==========================================================================
+           7. 실용 계산기 (더치페이 & 할인율)
+           ========================================================================== */
+        function switchCalcTab(tab) {
+            const dutchPanel = document.getElementById('calcDutchPanel');
+            const discountPanel = document.getElementById('calcDiscountPanel');
+            const tabDutch = document.getElementById('tabDutch');
+            const tabDiscount = document.getElementById('tabDiscount');
+
+            if (tab === 'dutch') {
+                dutchPanel.classList.remove('hidden');
+                discountPanel.classList.add('hidden');
+                tabDutch.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer';
+                tabDiscount.className = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer';
+            } else {
+                dutchPanel.classList.add('hidden');
+                discountPanel.classList.remove('hidden');
+                tabDiscount.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer';
+                tabDutch.className = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer';
+            }
+        }
+
+        function calculateDutch() {
+            const total = parseFloat(document.getElementById('dutchTotal').value) || 0;
+            const people = parseInt(document.getElementById('dutchPeople').value, 10) || 1;
+            const perPerson = people > 0 ? Math.ceil(total / people) : 0;
+            document.getElementById('dutchResult').textContent = `${perPerson.toLocaleString()}원`;
+        }
+
+        function calculateDiscount() {
+            const orig = parseFloat(document.getElementById('origPrice').value) || 0;
+            const rate = parseFloat(document.getElementById('discountRate').value) || 0;
+            const clampedRate = Math.min(100, Math.max(0, rate));
+            const saved = Math.round(orig * (clampedRate / 100));
+            const finalPrice = orig - saved;
+
+            document.getElementById('discountResult').textContent = `${finalPrice.toLocaleString()}원`;
+            document.getElementById('savedAmountText').textContent = `${saved.toLocaleString()}원 절약`;
+        }
+
+        /* ==========================================================================
+           8. 데이터 초기화 모달 및 보안 헬퍼
+           ========================================================================== */
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAllData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            initApp();
+            closeResetModal();
+            showToast('모든 데이터가 초기 상태로 복원되었습니다.', 'success');
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+        }
+
+        /* ==========================================================================
+           9. 앱 초기화 실행
+           ========================================================================== */
+        function initApp() {
+            applyTheme();
+            updateClock();
+            renderTodos();
+            renderWaterAndHabits();
+            renderExpenses();
+            initMemo();
+            updateTimerDisplay();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            setInterval(updateClock, 1000);
+        });
+    </script>
+</body>
+</html>
