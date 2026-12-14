@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고1 필수 사자성어 마스터 200선 - 문해력 쑥쑥 한자성어</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        serif: ['"Noto Serif KR"', 'serif'],
+                    },
+                    colors: {
+                        hanji: {
+                            50: '#FCFBF8',
+                            100: '#F9F6F0',
+                            200: '#F0EBE0',
+                            300: '#E2D9C8',
+                        },
+                        ink: {
+                            800: '#2A2D30',
+                            900: '#1E2022',
+                        },
+                        cheongja: {
+                            500: '#2B6CB0',
+                            600: '#23568C',
+                            700: '#1B436E',
+                        },
+                        seal: {
+                            500: '#C83E37',
+                            600: '#A6302A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F6F0;
+            background-image: radial-gradient(#E2D9C8 0.8px, transparent 0.8px), radial-gradient(#E2D9C8 0.8px, #F9F6F0 0.8px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: #1E2022;
+        }
+
+        /* 3D 카드 플립 애니메이션 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes popScale {
+            0% { transform: scale(0.88); opacity: 0; }
+            60% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popScale 0.3s ease-out forwards;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F9F6F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CBB8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8AA92;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cheongja-500 selection:text-white">
+
+    <!-- 상단 내비게이션 & 대시보드 헤더 -->
+    <header class="bg-hanji-50/95 backdrop-blur-md border-b border-hanji-300 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 로고 -->
+            <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-seal-500 text-hanji-50 flex items-center justify-center font-serif font-black text-xl shadow-sm group-hover:bg-seal-600 transition border border-seal-600">
+                    文
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-serif font-bold text-lg sm:text-xl text-ink-900 tracking-tight leading-none">
+                            고1 사자성어 마스터
+                        </h1>
+                        <span class="px-2 py-0.5 rounded-md bg-cheongja-500/10 text-cheongja-600 font-bold text-xs border border-cheongja-500/20">200선</span>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-1 hidden sm:block">교과서 · 고전시가 · 학력평가 빈출 어휘 완전 정복</p>
+                </div>
+            </button>
+
+            <!-- 상단 실시간 대시보드 지표 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 암기 완료 / 진행률 -->
+                <div class="bg-hanji-200/80 px-3 py-1.5 rounded-xl border border-hanji-300 flex items-center gap-1.5 text-xs sm:text-sm">
+                    <i class="fa-solid fa-bookmark text-cheongja-500"></i>
+                    <span class="text-stone-600 hidden md:inline">암기:</span>
+                    <strong id="headerMemorizedText" class="text-ink-900">0/200</strong>
+                    <span id="headerPercentText" class="text-xs font-bold text-cheongja-600">(0%)</span>
+                </div>
+
+                <!-- 누적 오답 노트 수 -->
+                <button onclick="openWrongNoteModal()" class="bg-hanji-200/80 hover:bg-seal-500/10 px-3 py-1.5 rounded-xl border border-hanji-300 hover:border-seal-500/40 flex items-center gap-1.5 text-xs sm:text-sm transition" title="누적 오답 노트 확인">
+                    <i class="fa-solid fa-book-medical text-seal-500"></i>
+                    <span class="text-stone-600 hidden md:inline">오답:</span>
+                    <strong id="headerWrongCount" class="text-seal-600">0</strong><span class="text-xs text-stone-500">개</span>
+                </button>
+
+                <!-- 누적 최고 콤보 -->
+                <div class="bg-hanji-200/80 px-3 py-1.5 rounded-xl border border-hanji-300 flex items-center gap-1.5 text-xs sm:text-sm" title="역대 최고 연속 정답">
+                    <i class="fa-solid fa-fire text-amber-600"></i>
+                    <span class="text-stone-600 hidden lg:inline">최고콤보:</span>
+                    <strong id="headerBestCombo" class="text-amber-700">0</strong>
+                </div>
+
+                <!-- 효과음 토글 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-hanji-200/80 hover:bg-hanji-300 text-ink-800 border border-hanji-300 transition" title="효과음 켜기/끄기">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==========================================
+             1. 홈 화면 (모드 선택 및 퀴즈 설정)
+        =========================================== -->
+        <section id="homeView" class="space-y-6 sm:space-y-8">
+            <!-- 상단 타이틀 배너 -->
+            <div class="bg-hanji-50 rounded-3xl p-6 sm:p-9 border border-hanji-300 shadow-xs relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-10 text-[130px] sm:text-[170px] font-serif font-black text-hanji-200/70 select-none pointer-events-none leading-none">
+                    二百
+                </div>
+                <div class="relative z-10 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-seal-500/10 text-seal-600 font-bold text-xs mb-3 border border-seal-500/20">
+                        <span>高1 국어 필수 어휘력 강화 프로젝트</span>
+                    </div>
+                    <h2 class="font-serif font-bold text-2xl sm:text-4xl text-ink-900 leading-snug mb-3">
+                        수능·모의고사 빈출 <span class="text-cheongja-600">사자성어 200선</span>,<br>
+                        체계적인 분류와 퀴즈로 완벽히 내 것으로!
+                    </h2>
+                    <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+                        6개 핵심 주제별 학습 카드와 전체 도감 검색은 물론, 출제 범위·문항 수·힌트 난이도를 자유롭게 조절하여 실전 감각을 극대화하세요.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 퀴즈 공통 출제 설정 바 -->
+            <div class="bg-hanji-50 rounded-3xl p-5 sm:p-7 border border-hanji-300 shadow-xs space-y-6">
+                <div class="border-b border-hanji-200 pb-4">
+                    <h3 class="font-bold text-base sm:text-lg text-ink-900 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-cheongja-500"></i> 퀴즈 출제 환경 설정
+                    </h3>
+                    <p class="text-xs text-stone-500 mt-0.5">객관식 및 주관식 퀴즈를 시작하기 전에 원하는 출제 조건을 선택하세요.</p>
+                </div>
+
+                <!-- 3열 설정 그리드 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- 설정 1: 문항 수 -->
+                    <div class="bg-hanji-100/80 p-4 rounded-2xl border border-hanji-300">
+                        <span class="text-xs font-bold text-stone-600 block mb-2.5"><i class="fa-solid fa-list-ol mr-1 text-cheongja-500"></i>출제 문항 수</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setQuestionCount(10)" data-qcount="10" class="qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-cheongja-500 text-white shadow-xs">10문제</button>
+                            <button onclick="setQuestionCount(20)" data-qcount="20" class="qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200">20문제</button>
+                            <button onclick="setQuestionCount(30)" data-qcount="30" class="qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200">30문제</button>
+                            <button onclick="setQuestionCount(50)" data-qcount="50" class="qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200">50문제</button>
+                            <button onclick="setQuestionCount(200)" data-qcount="200" class="qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200">전체(200)</button>
+                        </div>
+                    </div>
+
+                    <!-- 설정 2: 출제 범위 -->
+                    <div class="bg-hanji-100/80 p-4 rounded-2xl border border-hanji-300">
+                        <span class="text-xs font-bold text-stone-600 block mb-2.5"><i class="fa-solid fa-filter mr-1 text-cheongja-500"></i>출제 대상 범위</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setQuizScope('all')" data-scope="all" class="qscope-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-ink-900 text-white shadow-xs">전체 200선</button>
+                            <button onclick="setQuizScope('unmemorized')" data-scope="unmemorized" class="qscope-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200">미암기 단어만</button>
+                            <button onclick="setQuizScope('wrong')" data-scope="wrong" class="qscope-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200">오답 노트 집중</button>
+                        </div>
+                    </div>
+
+                    <!-- 설정 3: 한자 표기 & 주관식 힌트 난이도 -->
+                    <div class="bg-hanji-100/80 p-4 rounded-2xl border border-hanji-300 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-stone-600"><i class="fa-solid fa-language mr-1 text-cheongja-500"></i>객관식 한자 표기</span>
+                            <div class="flex bg-white p-0.5 rounded-xl border border-hanji-300">
+                                <button onclick="setHanjaMode(true)" id="hanjaIncludeBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-cheongja-500 text-white">한자+한글</button>
+                                <button onclick="setHanjaMode(false)" id="hanjaExcludeBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-stone-600">한글만</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-stone-600"><i class="fa-solid fa-pen-ruler mr-1 text-seal-500"></i>주관식 힌트</span>
+                            <div class="flex bg-white p-0.5 rounded-xl border border-hanji-300">
+                                <button onclick="setSubjectiveDiff('easy')" data-sdiff="easy" class="sdiff-btn px-2 py-1 rounded-lg text-xs font-bold transition text-stone-600">초급</button>
+                                <button onclick="setSubjectiveDiff('medium')" data-sdiff="medium" class="sdiff-btn px-2 py-1 rounded-lg text-xs font-bold transition bg-seal-500 text-white">중급</button>
+                                <button onclick="setSubjectiveDiff('hard')" data-sdiff="hard" class="sdiff-btn px-2 py-1 rounded-lg text-xs font-bold transition text-stone-600">고급</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3가지 학습 모드 진입 카드 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 pt-2">
+                    <!-- 모드 1: 학습 카드 & 도감 -->
+                    <div onclick="startStudyMode('card')" class="group cursor-pointer bg-white hover:bg-hanji-100 rounded-2xl p-6 border-2 border-hanji-300 hover:border-amber-500 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-book-open"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">STEP 1</span>
+                            </div>
+                            <h4 class="font-serif font-bold text-xl text-ink-900 mb-2">학습 카드 & 전체 도감</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">
+                                6개 주제별로 200선을 분류해 3D 플립 카드로 음훈·예문을 익히거나 한눈에 목록 도감으로 훑어봅니다.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-hanji-200 flex items-center justify-between text-sm font-bold text-amber-700">
+                            <span>학습 및 도감 열기</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- 모드 2: 객관식 4지선다 퀴즈 -->
+                    <div onclick="startQuizMode('multiple')" class="group cursor-pointer bg-white hover:bg-hanji-100 rounded-2xl p-6 border-2 border-hanji-300 hover:border-cheongja-500 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-cheongja-500/15 text-cheongja-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cheongja-500/10 text-cheongja-700 border border-cheongja-500/20">STEP 2</span>
+                            </div>
+                            <h4 class="font-serif font-bold text-xl text-ink-900 mb-2">객관식 4지선다 퀴즈</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">
+                                ① 뜻→성어 ② 성어→뜻 ③ 예문 빈칸 추론의 3가지 실전 모의고사 유형이 혼합 출제됩니다.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-hanji-200 flex items-center justify-between text-sm font-bold text-cheongja-600">
+                            <span>객관식 실전 시작</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- 모드 3: 주관식 빈칸 채우기 -->
+                    <div onclick="startQuizMode('subjective')" class="group cursor-pointer bg-white hover:bg-hanji-100 rounded-2xl p-6 border-2 border-hanji-300 hover:border-seal-500 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-seal-500/15 text-seal-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-pen-nib"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-seal-500/10 text-seal-600 border border-seal-500/20">STEP 3</span>
+                            </div>
+                            <h4 class="font-serif font-bold text-xl text-ink-900 mb-2">주관식 빈칸 채우기</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">
+                                초급(초성+한자), 중급(2글자+한자), 고급(무힌트) 3단계 난이도로 정확한 4글자를 직접 입력합니다.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-hanji-200 flex items-center justify-between text-sm font-bold text-seal-600">
+                            <span>주관식 심화 도전</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 주제별 학습 현황 요약 바 -->
+            <div class="bg-hanji-50 rounded-3xl p-5 sm:p-7 border border-hanji-300 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="font-bold text-base sm:text-lg text-ink-900 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-cheongja-500"></i> 주제별 사자성어 200선 현황
+                    </h3>
+                    <button onclick="startStudyMode('list')" class="text-xs sm:text-sm font-bold text-cheongja-600 hover:underline flex items-center gap-1">
+                        <span>전체 200선 목록 도감 바로가기</span> <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <div id="categorySummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <!-- JS 동적 생성 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. 학습 카드 & 전체 도감 모드 화면
+        =========================================== -->
+        <section id="studyView" class="hidden space-y-5">
+            <!-- 상단 필터 및 뷰 전환 컨트롤러 -->
+            <div class="bg-hanji-50 p-4 sm:p-5 rounded-3xl border border-hanji-300 shadow-xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="goHome()" class="text-sm font-bold text-stone-600 hover:text-ink-900 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-hanji-200/70 hover:bg-hanji-300 transition">
+                        <i class="fa-solid fa-house"></i> 홈으로
+                    </button>
+
+                    <!-- 뷰 전환 탭 (플립 카드 vs 목록 도감) -->
+                    <div class="flex bg-hanji-200 p-1 rounded-xl border border-hanji-300">
+                        <button id="tabCardViewBtn" onclick="switchStudySubView('card')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-ink-900 text-white shadow-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-clone"></i> 3D 카드 학습
+                        </button>
+                        <button id="tabListViewBtn" onclick="switchStudySubView('list')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-stone-700 hover:text-ink-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-table-list"></i> 목록 도감 보기
+                        </button>
+                    </div>
+
+                    <div class="text-xs sm:text-sm font-bold text-cheongja-700 bg-cheongja-500/10 px-3 py-1.5 rounded-xl border border-cheongja-500/20">
+                        검색 결과: <span id="filteredCountText">200</span>개
+                    </div>
+                </div>
+
+                <!-- 주제별 필터 칩 -->
+                <div id="studyCategoryChips" class="flex flex-wrap gap-1.5 pt-2 border-t border-hanji-200">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+
+                <!-- 상태 필터 & 검색창 -->
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <select id="studyStatusFilter" onchange="applyStudyFilters()" class="px-3.5 py-2 rounded-xl bg-white border border-hanji-300 text-xs sm:text-sm font-medium focus:outline-none focus:border-cheongja-500">
+                        <option value="all">상태: 전체 보기</option>
+                        <option value="unmemorized">상태: 미암기만 보기</option>
+                        <option value="memorized">상태: 암기 완료만 보기</option>
+                        <option value="wrong">상태: 오답 노트만 보기</option>
+                    </select>
+                    <div class="relative flex-grow">
+                        <input type="text" id="studySearchInput" oninput="applyStudyFilters()" placeholder="한글 4글자, 한자, 음훈 또는 핵심 뜻 검색..." 
+                               class="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-hanji-300 text-xs sm:text-sm focus:outline-none focus:border-cheongja-500">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [서브뷰 A] 3D 플립 카드 뷰 -->
+            <div id="studyCardSubView" class="max-w-2xl mx-auto space-y-5">
+                <div id="emptyStudyAlert" class="hidden bg-hanji-50 rounded-3xl p-12 border border-hanji-300 text-center space-y-3">
+                    <i class="fa-solid fa-folder-open text-4xl text-stone-300"></i>
+                    <p class="font-bold text-ink-800">선택한 필터 조건에 해당하는 사자성어가 없습니다.</p>
+                    <button onclick="resetStudyFilters()" class="px-4 py-2 rounded-xl bg-cheongja-500 text-white text-xs font-bold">필터 초기화</button>
+                </div>
+
+                <div id="studyCardContainer" class="space-y-5">
+                    <div class="perspective-1000 w-full h-[390px] sm:h-[430px] cursor-pointer" onclick="flipStudyCard()">
+                        <div id="studyCardInner" class="relative w-full h-full transform-style-3d shadow-md rounded-3xl">
+                            
+                            <!-- 카드 앞면 -->
+                            <div class="absolute inset-0 backface-hidden bg-hanji-50 rounded-3xl border-2 border-hanji-300 p-6 sm:p-10 flex flex-col items-center justify-between">
+                                <div class="w-full flex justify-between items-center">
+                                    <span id="studyCardCategory" class="text-xs font-bold px-3 py-1 rounded-full bg-hanji-200 text-stone-700">삶의 태도·노력</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="studyCardWrongBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-seal-500/15 text-seal-600">
+                                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>오답
+                                        </span>
+                                        <span id="studyCardMemBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-cheongja-500/15 text-cheongja-700">
+                                            <i class="fa-solid fa-check mr-1"></i>암기완료
+                                        </span>
+                                        <span id="studyCardIndexBadge" class="text-xs font-bold text-stone-500 ml-1">1 / 200</span>
+                                    </div>
+                                </div>
+
+                                <div class="text-center my-auto">
+                                    <div id="studyCardHanja" class="font-serif font-black text-5xl sm:text-6xl text-ink-900 tracking-widest mb-4">
+                                        苦盡甘來
+                                    </div>
+                                    <div id="studyCardIdiom" class="font-serif font-bold text-2xl sm:text-3xl text-cheongja-600 tracking-wider">
+                                        고진감래
+                                    </div>
+                                </div>
+
+                                <div class="text-xs sm:text-sm text-stone-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate"></i> 카드를 클릭하면 음훈과 예문이 펼쳐집니다
+                                </div>
+                            </div>
+
+                            <!-- 카드 뒷면 -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-3xl border-2 border-cheongja-500 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                                <div>
+                                    <div class="flex items-center justify-between border-b border-hanji-200 pb-3 mb-4">
+                                        <div>
+                                            <span id="studyBackIdiom" class="font-serif font-bold text-xl text-ink-900 mr-2">고진감래</span>
+                                            <span id="studyBackHanja" class="font-serif text-lg text-stone-500">苦盡甘來</span>
+                                        </div>
+                                        <span class="text-xs text-cheongja-600 font-bold">앞면 보기 ↻</span>
+                                    </div>
+
+                                    <!-- 4글자 음훈 블록 -->
+                                    <div id="studyBackBreakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+                                        <!-- JS 동적 렌더링 -->
+                                    </div>
+
+                                    <!-- 핵심 의미 -->
+                                    <div class="mb-4">
+                                        <span class="text-xs font-bold text-cheongja-600 block mb-1">핵심 의미</span>
+                                        <p id="studyBackMeaning" class="text-base sm:text-lg font-bold text-ink-900 leading-snug"></p>
+                                    </div>
+
+                                    <!-- 문맥 예문 -->
+                                    <div class="bg-hanji-100 rounded-2xl p-3.5 border border-hanji-200">
+                                        <span class="text-xs font-bold text-stone-500 block mb-1"><i class="fa-solid fa-quote-left mr-1 text-cheongja-500"></i>실전 문맥 예문</span>
+                                        <p id="studyBackExample" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 하단 이전/암기체크/다음 컨트롤 -->
+                    <div class="flex items-center justify-between gap-3">
+                        <button onclick="prevStudyCard()" class="flex-1 py-3.5 px-4 rounded-2xl bg-hanji-50 hover:bg-hanji-200 border border-hanji-300 font-bold text-ink-800 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> 이전
+                        </button>
+                        
+                        <button id="toggleMemorizeBtn" onclick="toggleCurrentMemorized()" class="flex-[1.6] py-3.5 px-4 rounded-2xl bg-cheongja-500 hover:bg-cheongja-600 text-white font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle-check"></i> <span>외웠음 체크</span>
+                        </button>
+
+                        <button onclick="nextStudyCard()" class="flex-1 py-3.5 px-4 rounded-2xl bg-hanji-50 hover:bg-hanji-200 border border-hanji-300 font-bold text-ink-800 transition flex items-center justify-center gap-2">
+                            다음 <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [서브뷰 B] 목록 도감 뷰 (200선 한눈에 보기) -->
+            <div id="studyListSubView" class="hidden">
+                <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. 퀴즈 모드 화면 (객관식 & 주관식)
+        =========================================== -->
+        <section id="quizView" class="hidden space-y-5 max-w-3xl mx-auto">
+            <!-- 상단 상태 표시 바 -->
+            <div class="bg-hanji-50 p-4 rounded-2xl border border-hanji-300 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <button onclick="confirmQuitQuiz()" class="text-xs sm:text-sm font-bold text-stone-500 hover:text-seal-600 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-xmark"></i> 퀴즈 중단
+                    </button>
+
+                    <div class="flex items-center gap-3 sm:gap-4">
+                        <div id="comboBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-extrabold shadow-xs">
+                            🔥 <span id="comboCount">2</span>연속 정답
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-ink-900">
+                            점수: <span id="quizScoreText" class="text-cheongja-600 text-base">0</span>점
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold bg-hanji-200 px-3 py-1 rounded-xl text-ink-800">
+                            <span id="quizCurrentNum">1</span> / <span id="quizTotalNum">10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 진행률 바 -->
+                <div class="w-full h-2.5 bg-hanji-200 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-cheongja-500 transition-all duration-300 rounded-full" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <!-- 문제 출제 카드 -->
+            <div class="bg-hanji-50 rounded-3xl p-6 sm:p-8 border-2 border-hanji-300 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="quizTypeBadge" class="px-3 py-1 rounded-lg bg-cheongja-500/15 text-cheongja-700 text-xs font-bold">
+                            의미 추론 퀴즈
+                        </span>
+                        <span id="quizCategoryTag" class="px-2.5 py-1 rounded-lg bg-hanji-200 text-stone-600 text-xs font-semibold">
+                            삶의 태도·노력
+                        </span>
+                    </div>
+                    <span class="text-xs text-stone-400 hidden sm:inline">단축키: 1~4 선택 / Enter·Space 다음</span>
+                </div>
+
+                <!-- 문제 지문 -->
+                <div id="quizQuestionArea" class="mb-6">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+
+                <!-- 객관식 4지선다 영역 -->
+                <div id="multipleChoiceArea" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- JS 동적 버튼 4개 -->
+                </div>
+
+                <!-- 주관식 빈칸 채우기 영역 -->
+                <div id="subjectiveArea" class="hidden space-y-5">
+                    <div class="bg-white p-5 rounded-2xl border border-hanji-300 text-center">
+                        <p id="subjectiveHintLabel" class="text-xs font-bold text-stone-500 mb-3">힌트를 보고 정확한 사자성어 4글자를 입력하세요</p>
+                        <div id="subjectiveHintBoxes" class="flex justify-center gap-2 sm:gap-3">
+                            <!-- JS 동적 4칸 -->
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="subjectiveInput" maxlength="4" placeholder="정답 4글자 입력 (예: 고진감래)" 
+                               class="flex-grow px-5 py-3.5 rounded-2xl bg-white border-2 border-hanji-300 focus:border-cheongja-500 focus:outline-none text-center sm:text-left font-serif font-bold text-xl tracking-widest">
+                        <button id="subjectiveSubmitBtn" onclick="checkSubjectiveAnswer()" class="px-8 py-3.5 rounded-2xl bg-cheongja-500 hover:bg-cheongja-600 text-white font-bold text-base shadow-sm transition shrink-0">
+                            정답 확인
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 정답/오답 즉시 해설 피드백 -->
+                <div id="feedbackBox" class="hidden mt-6 pt-6 border-t-2 border-dashed border-hanji-300 animate-pop">
+                    <div id="feedbackHeader" class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                        <!-- 정답/오답 문구 -->
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-hanji-300 space-y-3">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-hanji-200 pb-2.5">
+                            <div>
+                                <span id="fbIdiom" class="font-serif font-bold text-xl text-ink-900 mr-2">고진감래</span>
+                                <span id="fbHanja" class="font-serif text-lg text-cheongja-600 font-bold">苦盡甘來</span>
+                            </div>
+                            <span id="fbBreakdown" class="text-xs sm:text-sm text-stone-600 font-medium"></span>
+                        </div>
+                        <p id="fbMeaning" class="text-sm text-ink-800 font-medium leading-relaxed"></p>
+                        <p id="fbExample" class="text-xs sm:text-sm text-stone-600 bg-hanji-100 p-3 rounded-xl"></p>
+                    </div>
+
+                    <div class="mt-5 flex justify-end">
+                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-ink-900 hover:bg-ink-800 text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+                            <span>다음 문제로</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. 퀴즈 결과 및 오답 노트 화면
+        =========================================== -->
+        <section id="resultView" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="bg-hanji-50 rounded-3xl p-6 sm:p-10 border-2 border-hanji-300 shadow-sm text-center">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-cheongja-500/15 text-cheongja-700 font-bold text-xs sm:text-sm mb-3">
+                    실전 퀴즈 성적표
+                </div>
+                
+                <div id="resultRankBadge" class="font-serif font-black text-3xl sm:text-5xl text-ink-900 mb-2">
+                    장원급제 (壯元及第)
+                </div>
+                <p id="resultRankDesc" class="text-stone-600 text-sm sm:text-base mb-6"></p>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto bg-white p-4 sm:p-5 rounded-2xl border border-hanji-300 mb-8">
+                    <div>
+                        <span class="text-xs text-stone-500 block">최종 점수</span>
+                        <strong id="resultFinalScore" class="text-2xl sm:text-3xl font-black text-cheongja-600">100</strong><span class="text-xs font-bold text-stone-600">점</span>
+                    </div>
+                    <div class="border-x border-hanji-200">
+                        <span class="text-xs text-stone-500 block">정답률</span>
+                        <strong id="resultAccuracy" class="text-2xl sm:text-3xl font-black text-ink-900">10/10</strong>
+                    </div>
+                    <div>
+                        <span class="text-xs text-stone-500 block">최대 콤보</span>
+                        <strong id="resultMaxCombo" class="text-2xl sm:text-3xl font-black text-amber-600">10</strong><span class="text-xs font-bold text-stone-600">연속</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-3">
+                    <button id="retryWrongBtn" onclick="retryWrongQuestions()" class="hidden px-6 py-3.5 rounded-2xl bg-seal-500 hover:bg-seal-600 text-white font-bold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> 오답만 다시 풀기 (<span id="wrongCountBadge">0</span>문제)
+                    </button>
+                    <button onclick="restartSameQuiz()" class="px-6 py-3.5 rounded-2xl bg-cheongja-500 hover:bg-cheongja-600 text-white font-bold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> 새 문제로 다시 도전
+                    </button>
+                    <button onclick="goHome()" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-hanji-200 text-ink-800 border border-hanji-300 font-bold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-house"></i> 홈으로 이동
+                    </button>
+                </div>
+            </div>
+
+            <!-- 이번 회차 오답 노트 -->
+            <div id="wrongNotesSection" class="bg-hanji-50 rounded-3xl p-6 sm:p-8 border border-hanji-300 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-serif font-bold text-xl text-ink-900 flex items-center gap-2">
+                        <i class="fa-solid fa-book-medical text-seal-500"></i> 틀린 문제 해설 (자동 오답 노트 등록됨)
+                    </h3>
+                </div>
+                <div id="wrongNotesList" class="space-y-4">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 누적 오답 노트 관리 모달 -->
+    <div id="wrongNoteModal" class="hidden fixed inset-0 z-50 bg-ink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-hanji-50 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col border-2 border-hanji-300 shadow-xl animate-pop">
+            <div class="p-5 sm:p-6 border-b border-hanji-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif font-bold text-xl text-ink-900 flex items-center gap-2">
+                        <i class="fa-solid fa-book-medical text-seal-500"></i> 나의 누적 오답 노트
+                    </h3>
+                    <p class="text-xs text-stone-500 mt-0.5">퀴즈에서 틀린 사자성어가 자동으로 기록됩니다. 복습 완료 시 해제할 수 있습니다.</p>
+                </div>
+                <button onclick="closeWrongNoteModal()" class="w-9 h-9 rounded-xl bg-hanji-200 hover:bg-hanji-300 text-ink-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="savedWrongListBody" class="p-5 sm:p-6 overflow-y-auto space-y-3 flex-grow">
+                <!-- JS 동적 렌더링 -->
+            </div>
+            <div class="p-4 sm:p-5 border-t border-hanji-200 bg-hanji-100 rounded-b-3xl flex flex-wrap items-center justify-between gap-2">
+                <button onclick="clearAllWrongNotes()" class="text-xs font-bold text-stone-500 hover:text-seal-600 px-3 py-2">
+                    <i class="fa-solid fa-trash-can mr-1"></i>오답 노트 전체 비우기
+                </button>
+                <div class="flex gap-2">
+                    <button id="modalPracticeWrongBtn" onclick="practiceSavedWrongNotes()" class="px-4 py-2.5 rounded-xl bg-seal-500 hover:bg-seal-600 text-white text-xs sm:text-sm font-bold shadow-xs">
+                        오답 노트 퀴즈 풀기
+                    </button>
+                    <button onclick="closeWrongNoteModal()" class="px-4 py-2.5 rounded-xl bg-white border border-hanji-300 text-ink-800 text-xs sm:text-sm font-bold">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 범용 알림/확인 모달 (alert/confirm 대체) -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 bg-ink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-hanji-50 rounded-3xl max-w-sm w-full p-6 border-2 border-hanji-300 shadow-xl animate-pop">
+            <h4 id="modalTitle" class="font-serif font-bold text-lg text-ink-900 mb-2">알림</h4>
+            <p id="modalMessage" class="text-sm text-stone-600 mb-6 leading-relaxed">내용</p>
+            <div id="modalButtons" class="flex justify-end gap-2"></div>
+        </div>
+    </div>
+
+    <!-- 하단 푸터 -->
+    <footer class="bg-hanji-200/70 border-t border-hanji-300 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-stone-500 space-y-1">
+            <p class="font-bold text-stone-700">고1 국어 교과서 · 고전 시가·산문 · 전국연합학력평가 빈출 사자성어 200선</p>
+            <p>암기 현황과 오답 노트는 사용 중인 기기의 브라우저에 자동 저장됩니다.</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 데이터 (200개 완전 수록) & 로직
+    =========================================== -->
+    <script>
+        // 1. 고1 필수 사자성어 200선 데이터베이스 (6개 주제 분류)
+        const SAJASEONGEO_200 = [
+            // [1] 삶의 태도·노력 (35개)
+            { id: 1, idiom: "고진감래", hanja: "苦盡甘來", category: "삶의 태도·노력", breakdown: "苦(쓸 고) 盡(다할 진) 甘(달 감) 來(올 래)", meaning: "쓴 것이 다하면 단 것이 온다는 뜻으로, 고생 끝에 낙이 옴을 이르는 말.", example: "수년간의 힘든 수험 생활을 견뎌내고 마침내 합격했으니 그야말로 ____이다." },
+            { id: 2, idiom: "우공이산", hanja: "愚公移山", category: "삶의 태도·노력", breakdown: "愚(어리석을 우) 公(공변될 공) 移(옮길 이) 山(뫼 산)", meaning: "우공이 산을 옮긴다는 뜻으로, 남이 보기에 어리석어 보여도 한결같이 노력하면 큰일을 이룰 수 있음.", example: "매일 조금씩 단어를 외우는 ____의 자세로 꾸준히 노력하면 반드시 목표를 이룬다." },
+            { id: 3, idiom: "와신상담", hanja: "臥薪嘗膽", category: "삶의 태도·노력", breakdown: "臥(누울 와) 薪(섶 신) 嘗(맛볼 상) 膽(쓸개 담)", meaning: "장작 위에 눕고 쓸개를 핥는다는 뜻으로, 목표를 이루기 위해 온갖 고난을 참고 견딤.", example: "지난 대회 패배의 설욕을 씻기 위해 선수들은 4년간 ____하며 훈련에 매진했다." },
+            { id: 4, idiom: "절차탁마", hanja: "切磋琢磨", category: "삶의 태도·노력", breakdown: "切(끊을 절) 磋(갈 차) 琢(쪼을 탁) 磨(갈 마)", meaning: "옥이나 돌을 자르고 쪼고 갈아서 빛을 낸다는 뜻으로, 학문이나 인격을 부지런히 갈고닦음.", example: "동료들과 선의의 경쟁을 펼치며 실력을 ____한 덕분에 큰 성장을 이루었다." },
+            { id: 5, idiom: "형설지공", hanja: "螢雪之功", category: "삶의 태도·노력", breakdown: "螢(반딧불 형) 雪(눈 설) 之(어조사 지) 功(공 공)", meaning: "반딧불과 눈빛으로 이룬 공이라는 뜻으로, 가난과 고생을 이겨 내며 부지런히 공부한 보람.", example: "어려운 가정 형편 속에서도 밤낮으로 학업에 정진하여 ____을 세웠다." },
+            { id: 6, idiom: "주경야독", hanja: "晝耕夜讀", category: "삶의 태도·노력", breakdown: "晝(낮 주) 耕(밭 갈 경) 夜(밤 야) 讀(읽을 독)", meaning: "낮에는 밭을 갈고 밤에는 글을 읽는다는 뜻으로, 바쁜 일과 속에서도 틈을 내어 공부함.", example: "낮에는 직장에서 일하고 밤에는 야간 대학에 다니며 ____으로 학위를 취득했다." },
+            { id: 7, idiom: "마부작침", hanja: "磨斧作針", category: "삶의 태도·노력", breakdown: "磨(갈 마) 斧(도끼 부) 作(지을 작) 針(바늘 침)", meaning: "도끼를 갈아 바늘을 만든다는 뜻으로, 아무리 이루기 힘든 일도 끊임없이 노력하면 성공함.", example: "포기하고 싶을 때마다 ____의 교훈을 떠올리며 다시 책상 앞에 앉았다." },
+            { id: 8, idiom: "수적천석", hanja: "水滴穿石", category: "삶의 태도·노력", breakdown: "水(물 수) 滴(물방울 적) 穿(뚫을 천) 石(돌 석)", meaning: "물방울이 돌을 뚫는다는 뜻으로, 작은 노력이라도 꾸준히 계속하면 큰 일을 이룰 수 있음.", example: "하루 10분씩 독서하는 습관이 쌓여 지식을 넓혔으니 ____의 힘을 실감했다." },
+            { id: 9, idiom: "권토중래", hanja: "捲土重來", category: "삶의 태도·노력", breakdown: "捲(말 권) 土(흙 토) 重(거듭 중) 來(올 래)", meaning: "땅을 말아 일으킬 기세로 다시 온다는 뜻으로, 한 번 실패한 뒤 힘을 길러 다시 도전함.", example: "예선 탈락의 아픔을 딛고 단점을 보완하여 ____한 그는 당당히 우승을 거머쥐었다." },
+            { id: 10, idiom: "칠전팔기", hanja: "七顚八起", category: "삶의 태도·노력", breakdown: "七(일곱 칠) 顚(넘어질 전) 八(여덟 팔) 起(일어날 기)", meaning: "일곱 번 넘어져도 여덟 번 일어난다는 뜻으로, 여러 번 실패해도 굴하지 않고 계속 도전함.", example: "수차례 창업에 실패하고도 ____의 정신으로 재도전해 결국 성공 신화를 썼다." },
+            { id: 11, idiom: "백절불굴", hanja: "百折不屈", category: "삶의 태도·노력", breakdown: "百(일백 백) 折(꺾을 절) 不(아닐 불) 屈(굽힐 굴)", meaning: "백 번 꺾여도 굽히지 않는다는 뜻으로, 어떠한 시련과 난관에도 뜻을 굽히지 않고 맞섬.", example: "독립운동가들은 모진 고문 속에서도 ____의 기개로 조국의 광복을 외쳤다." },
+            { id: 12, idiom: "불철주야", hanja: "不撤晝夜", category: "삶의 태도·노력", breakdown: "不(아닐 불) 撤(거둘 철) 晝(낮 주) 夜(밤 야)", meaning: "밤낮을 가리지 않는다는 뜻으로, 조금도 쉬지 않고 어떤 일에 온 힘을 기울임.", example: "연구진은 신약 개발을 앞당기기 위해 ____ 실험실의 불을 밝히고 있다." },
+            { id: 13, idiom: "각고면려", hanja: "刻苦勉勵", category: "삶의 태도·노력", breakdown: "刻(새길 각) 苦(쓸 고) 勉(힘쓸 면) 勵(힘쓸 려)", meaning: "온갖 고생을 견디어 내며 부지런히 학업이나 일에 힘씀을 이르는 말.", example: "슬럼프를 극복하고 ____한 끝에 마침내 국가대표 선발전에서 1위를 차지했다." },
+            { id: 14, idiom: "분골쇄신", hanja: "粉骨碎身", category: "삶의 태도·노력", breakdown: "粉(가루 분) 骨(뼈 골) 碎(부술 쇄) 身(몸 신)", meaning: "뼈가 가루가 되고 몸이 부서진다는 뜻으로, 목숨을 걸고 온 힘을 다하여 노력함.", example: "위기에 빠진 회사를 살리기 위해 임직원 모두가 ____의 각오로 뛰고 있다." },
+            { id: 15, idiom: "멸사봉공", hanja: "滅私奉公", category: "삶의 태도·노력", breakdown: "滅(멸할 멸) 私(사사로울 사) 奉(받들 봉) 公(공변될 公)", meaning: "사사로운 욕심을 버리고 공공의 이익을 위하여 힘써 일함을 이르는 말.", example: "공직자라면 개인의 이익보다 국가와 국민을 우선하는 ____의 자세를 지녀야 한다." },
+            { id: 16, idiom: "선공후사", hanja: "先公後私", category: "삶의 태도·노력", breakdown: "先(먼저 선) 公(공변될 공) 後(뒤 후) 私(사사로울 사)", meaning: "공적인 일을 먼저 하고 사적인 일을 뒤로 미룬다는 뜻으로, 공공의 이익을 앞세움.", example: "그는 개인적인 경조사도 미룬 채 재난 복구 현장을 지휘하며 ____를 실천했다." },
+            { id: 17, idiom: "살신성인", hanja: "殺身成仁", category: "삶의 태도·노력", breakdown: "殺(죽일 살) 身(몸 신) 成(이룰 성) 仁(어질 인)", meaning: "자기 몸을 희생하여 옳은 도리를 이룬다는 뜻으로, 대의를 위해 목숨을 바침.", example: "화재 현장에서 이웃을 구하고 순직한 소방관의 ____ 정신은 우리 모두를 숙연하게 했다." },
+            { id: 18, idiom: "견리사의", hanja: "見利思義", category: "삶의 태도·노력", breakdown: "見(볼 견) 利(이로울 리) 思(생각할 사) 義(옳을 의)", meaning: "눈앞의 이익을 보았을 때 그것이 의로운 것인지를 먼저 생각한다는 뜻.", example: "부당한 수익을 거절하고 정직한 길을 택한 그의 태도는 ____의 본보기이다." },
+            { id: 19, idiom: "안분지족", hanja: "安分知足", category: "삶의 태도·노력", breakdown: "安(편안할 안) 分(나눌 분) 知(알 지) 足(만족할 족)", meaning: "편안한 마음으로 제 분수를 지키며 만족할 줄 안다는 뜻으로, 고전 시가의 핵심 주제.", example: "조선 시대 사대부들은 벼슬을 내려놓고 자연 속에서 소박하게 사는 ____의 삶을 노래했다." },
+            { id: 20, idiom: "안빈낙도", hanja: "安貧樂道", category: "삶의 태도·노력", breakdown: "安(편안할 안) 貧(가난할 빈) 樂(즐길 락) 道(길 도)", meaning: "가난한 생활 속에서도 편안한 마음으로 도를 즐기며 살아가는 태도.", example: "물욕을 버리고 학문 수양에 힘쓰며 ____하는 선비의 삶이 작품에 잘 드러나 있다." },
+            { id: 21, idiom: "단사표음", hanja: "簞食瓢飲", category: "삶의 태도·노력", breakdown: "簞(대그릇 단) 食(밥 사) 瓢(표주박 표) 飲(마실 음)", meaning: "대나무 도시락의 밥과 표주박의 물이라는 뜻으로, 청빈하고 소박한 생활을 이르는 말.", example: "비록 ____의 소박한 살림이었지만 그는 학문을 탐구하는 즐거움으로 가득 차 있었다." },
+            { id: 22, idiom: "청빈낙도", hanja: "淸貧樂道", category: "삶의 태도·노력", breakdown: "淸(맑을 청) 貧(가난할 빈) 樂(즐길 락) 道(길 도)", meaning: "성품이 맑고 깨끗하여 가난을 탓하지 않고 도를 즐기며 살아감을 이르는 말.", example: "평생 재물을 탐하지 않고 ____의 삶을 실천한 청백리들의 이야기가 전해진다." },
+            { id: 23, idiom: "자강불식", hanja: "自彊不息", category: "삶의 태도·노력", breakdown: "自(스스로 자) 彊(굳셀 강) 不(아닐 불) 息(쉴 식)", meaning: "스스로 힘쓰고 쉬지 않는다는 뜻으로, 목표를 향해 끊임없이 자신을 단련함.", example: "현실에 안주하지 않고 매일 실력을 갈고닦는 ____의 태도가 성공의 비결이다." },
+            { id: 24, idiom: "일취월장", hanja: "日就月將", category: "삶의 태도·노력", breakdown: "日(날 일) 就(이룰 취) 月(달 월) 將(나아갈 장)", meaning: "날로 달로 발전하고 성장한다는 뜻으로, 학업이나 실력이 끊임없이 향상됨.", example: "매일 꾸준히 영어 원서를 읽더니 이제는 원어민과 대화할 정도로 실력이 ____했다." },
+            { id: 25, idiom: "괄목상대", hanja: "刮目相對", category: "삶의 태도·노력", breakdown: "刮(비빌 괄) 目(눈 목) 相(서로 상) 對(대할 대)", meaning: "눈을 비비고 다시 본다는 뜻으로, 남의 학식이나 재주가 놀랄 만큼 발전했음을 이르는 말.", example: "방학 동안 피나는 노력을 기울인 그의 성적은 모두가 ____할 만큼 크게 올랐다." },
+            { id: 26, idiom: "초지일관", hanja: "初志一貫", category: "삶의 태도·노력", breakdown: "初(처음 초) 志(뜻 지) 一(한 일) 貫(꿸 관)", meaning: "처음에 세운 뜻을 끝까지 밀고 나간다는 뜻으로, 변함없이 목표를 추구함.", example: "주변의 만류에도 불구하고 ____으로 연구를 계속해 세계적인 특허를 획득했다." },
+            { id: 27, idiom: "유지경성", hanja: "有志竟成", category: "삶의 태도·노력", breakdown: "有(있을 유) 志(뜻 지) 竟(마침내 경) 成(이룰 성)", meaning: "이루고자 하는 뜻이 있는 사람은 반드시 성공한다는 뜻으로, 의지의 중요성을 강조함.", example: "어려운 환경에서도 꿈을 잃지 않으면 ____이라는 말처럼 길은 열리게 되어 있다." },
+            { id: 28, idiom: "파부침주", hanja: "破釜沈舟", category: "삶의 태도·노력", breakdown: "破(깨뜨릴 파) 釜(가마 부) 沈(가라앉을 침) 舟(배 주)", meaning: "밥 지을 솥을 깨뜨리고 돌아갈 배를 가라앉힌다는 뜻으로, 살아 돌아오기를 기약하지 않는 결연한 각오.", example: "배수진을 치고 ____의 각오로 결승전에 임한 선수들은 투혼을 발휘해 승리했다." },
+            { id: 29, idiom: "배수지진", hanja: "背水之陣", category: "삶의 태도·노력", breakdown: "背(등 배) 水(물 수) 之(어조사 지) 陣(진 칠 진)", meaning: "물을 등지고 진을 친다는 뜻으로, 더 이상 물러설 곳이 없는 상태에서 필사적으로 맞섬.", example: "마지막 시험이라는 생각으로 ____을 치고 공부한 덕분에 좋은 성적을 거두었다." },
+            { id: 30, idiom: "독서삼도", hanja: "讀書三到", category: "삶의 태도·노력", breakdown: "讀(읽을 독) 書(글 서) 三(석 삼) 到(이를 도)", meaning: "독서를 할 때는 눈으로 보고, 입으로 읽고, 마음으로 이해하는 세 가지가 모두 이르러야 함.", example: "비문학 지문을 정확히 독해하려면 집중력을 발휘하는 ____의 자세가 필요하다." },
+            { id: 31, idiom: "위편삼절", hanja: "韋編三絕", category: "삶의 태도·노력", breakdown: "韋(다룸가죽 위) 編(엮을 편) 三(석 삼) 絕(끊어질 절)", meaning: "책을 묶은 가죽 끈이 세 번이나 끊어졌다는 뜻으로, 한 책을 수없이 반복해 깊이 읽음.", example: "공자가 주역을 ____할 정도로 탐독했듯이 고전을 깊이 있게 읽는 태도가 중요하다." },
+            { id: 32, idiom: "수불석권", hanja: "手不釋卷", category: "삶의 태도·노력", breakdown: "手(손 수) 不(아닐 불) 釋(풀 석) 卷(책 권)", meaning: "손에서 책을 놓지 않는다는 뜻으로, 언제 어디서나 부지런히 책을 읽음을 이르는 말.", example: "그는 이동하는 버스 안에서도 항상 책을 펴 드는 ____의 독서가이다." },
+            { id: 33, idiom: "한우충동", hanja: "汗牛充棟", category: "삶의 태도·노력", breakdown: "汗(땀 한) 牛(소 우) 充(찰 충) 棟(마룻대 동)", meaning: "실으면 소가 땀을 흘리고 쌓으면 들보에 닿는다는 뜻으로, 장서나 저술이 매우 많음.", example: "도서관 서고에는 인류의 지혜가 담긴 책들이 ____할 정도로 빼곡히 꽂혀 있다." },
+            { id: 34, idiom: "십벌지목", hanja: "十伐之木", category: "삶의 태도·노력", breakdown: "十(열 십) 伐(칠 벌) 之(어조사 지) 木(나무 목)", meaning: "열 번 찍어 안 넘어가는 나무가 없다는 뜻으로, 아무리 완고한 대상도 꾸준히 노력하면 움직임.", example: "처음에는 거절당했지만 ____의 심정으로 진심을 전하자 마침내 허락을 받아냈다." },
+            { id: 35, idiom: "불요불굴", hanja: "不撓不屈", category: "삶의 태도·노력", breakdown: "不(아닐 불) 撓(휠 요) 不(아닐 불) 屈(굽힐 굴)", meaning: "휘지도 않고 굽히지도 않는다는 뜻으로, 어떤 유혹이나 압력에도 흔들리지 않고 꿋꿋함.", example: "외부의 부당한 압력에도 원칙을 지키는 ____의 소신으로 수사를 마무리했다." },
+
+            // [2] 인간관계·신의 (35개)
+            { id: 36, idiom: "관포지교", hanja: "管鮑之交", category: "인간관계·신의", breakdown: "管(대롱 관) 鮑(절인어물 포) 之(어조사 지) 交(사귈 교)", meaning: "관중과 포숙아의 사귐이라는 뜻으로, 이해관계를 떠난 매우 허물없고 두터운 친구 사이의 우정.", example: "두 사람은 어린 시절부터 서로를 깊이 신뢰하며 ____의 우정을 이어 오고 있다." },
+            { id: 37, idiom: "죽마고우", hanja: "竹馬故友", category: "인간관계·신의", breakdown: "竹(대 죽) 馬(말 마) 故(옛 고) 友(벗 우)", meaning: "대나무 말을 타고 놀던 옛 친구라는 뜻으로, 어릴 때부터 함께 자란 허물없는 친한 벗.", example: "고향에 내려가 오랜만에 ____들을 만나니 어린 시절로 돌아간 듯 즐거웠다." },
+            { id: 38, idiom: "수어지교", hanja: "水魚之交", category: "인간관계·신의", breakdown: "水(물 수) 魚(물고기 어) 之(어조사 지) 交(사귈 교)", meaning: "물과 물고기의 사귐이라는 뜻으로, 서로 떨어질 수 없는 매우 친밀한 사이를 이르는 말.", example: "유비와 제갈량처럼 서로를 아끼고 의지하는 ____의 관계가 팀워크의 원동력이 되었다." },
+            { id: 39, idiom: "금란지교", hanja: "金蘭之交", category: "인간관계·신의", breakdown: "金(쇠 금) 蘭(난초 란) 之(어조사 지) 交(사귈 교)", meaning: "쇠처럼 단단하고 난초처럼 향기로운 사귐이라는 뜻으로, 두터운 우정을 이르는 말.", example: "뜻이 맞는 벗들과 나눈 ____의 우정은 세월이 흘러도 변치 않았다." },
+            { id: 40, idiom: "막역지우", hanja: "莫逆之友", category: "인간관계·신의", breakdown: "莫(없을 막) 逆(거스를 역) 之(어조사 지) 友(벗 우)", meaning: "서로 거스름이 없는 친구라는 뜻으로, 허물없이 매우 친한 친구를 이르는 말.", example: "그는 속마음을 모두 털어놓을 수 있는 나의 가장 소중한 ____이다." },
+            { id: 41, idiom: "지란지교", hanja: "芝蘭之交", category: "인간관계·신의", breakdown: "芝(지초 지) 蘭(난초 란) 之(어조사 지) 交(사귈 교)", meaning: "지초와 난초의 사귐이라는 뜻으로, 벗 사이의 맑고 고귀한 사귐을 이르는 말.", example: "서로에게 좋은 영향을 주며 함께 성장하는 ____의 우정을 가꾸어 나가야 한다." },
+            { id: 42, idiom: "문경지교", hanja: "刎頸之交", category: "인간관계·신의", breakdown: "刎(목 벨 문) 頸(목 경) 之(어조사 지) 交(사귈 교)", meaning: "목을 베어 줄 수 있을 정도의 사귐이라는 뜻으로, 생사를 같이할 수 있는 매우 친한 벗.", example: "전쟁터에서 서로의 목숨을 구해 준 두 전우는 ____를 맺고 평생을 함께했다." },
+            { id: 43, idiom: "백아절현", hanja: "伯牙絕絃", category: "인간관계·신의", breakdown: "伯(맏 백) 牙(어금니 아) 絕(끊을 절) 絃(줄 현)", meaning: "백아가 거문고 줄을 끊었다는 뜻으로, 자기를 알아주는 참된 벗(지음)의 죽음을 슬퍼함.", example: "자신의 음악을 진정으로 이해해 주던 친구가 세상을 떠나자 그는 ____의 슬픔에 잠겼다." },
+            { id: 44, idiom: "동병상련", hanja: "同病相憐", category: "인간관계·신의", breakdown: "同(같을 동) 病(병 병) 相(서로 상) 憐(불쌍히 여길 련)", meaning: "같은 병을 앓는 사람끼리 서로 가엾게 여긴다는 뜻으로, 어려운 처지의 사람끼리 서로 동정함.", example: "같은 취업 준비생 신분인 두 사람은 서로의 아픔을 이해하며 ____의 정을 느꼈다." },
+            { id: 45, idiom: "역지사지", hanja: "易地思之", category: "인간관계·신의", breakdown: "易(바꿀 역) 地(땅 지) 思(생각할 사) 之(어조사 지)", meaning: "처지를 바꾸어 생각한다는 뜻으로, 상대방의 입장에서 생각해 보고 이해하려는 태도.", example: "갈등을 해결하기 위해서는 먼저 ____의 자세로 상대방의 입장을 헤아려야 한다." },
+            { id: 46, idiom: "이심전심", hanja: "以心傳心", category: "인간관계·신의", breakdown: "以(써 이) 心(마음 심) 傳(전할 전) 心(마음 심)", meaning: "마음에서 마음으로 전한다는 뜻으로, 말이나 글로 표현하지 않아도 서로 마음이 통함.", example: "오랜 단짝인 우리는 눈빛만 보아도 서로 무엇을 원하는지 ____으로 알 수 있다." },
+            { id: 47, idiom: "염화미소", hanja: "拈華微笑", category: "인간관계·신의", breakdown: "拈(집을 염) 華(꽃 화) 微笑(미소)", meaning: "꽃을 집어 들자 미소를 짓는다는 뜻으로, 말하지 않아도 마음과 마음이 통하는 경지.", example: "스승과 제자는 구구절절한 설명 대신 ____로 깊은 깨달음을 나누었다." },
+            { id: 48, idiom: "결초보은", hanja: "結草報恩", category: "인간관계·신의", breakdown: "結(맺을 결) 草(풀 초) 報(갚을 보) 恩(은혜 은)", meaning: "풀을 묶어 은혜를 갚는다는 뜻으로, 죽어서라도 은혜를 잊지 않고 꼭 갚음을 이르는 말.", example: "어려울 때 도와주신 선생님의 은혜를 잊지 않고 ____의 마음으로 보답하겠습니다." },
+            { id: 49, idiom: "백골난망", hanja: "白骨難忘", category: "인간관계·신의", breakdown: "白(흰 백) 骨(뼈 골) 難(어려울 난) 忘(잊을 망)", meaning: "죽어서 백골이 되어도 잊기 어렵다는 뜻으로, 남에게 입은 은혜가 매우 큼을 이르는 말.", example: "위기의 순간에 베풀어 주신 그 은혜는 평생 ____하겠습니다." },
+            { id: 50, idiom: "삼고초려", hanja: "三顧草廬", category: "인간관계·신의", breakdown: "三(석 삼) 顧(돌아볼 고) 草(풀 초) 廬(오두막 려)", meaning: "초가집을 세 번 찾아간다는 뜻으로, 인재를 맞이하기 위해 참을성 있게 정성을 다함.", example: "유비가 제갈량을 얻기 위해 ____한 일화는 인재 등용의 모범으로 꼽힌다." },
+            { id: 51, idiom: "오월동주", hanja: "吳越同舟", category: "인간관계·신의", breakdown: "吳(오나라 오) 越(월나라 월) 同(같을 동) 舟(배 주)", meaning: "오나라 사람과 월나라 사람이 같은 배를 탔다는 뜻으로, 서로 적대시하는 사람들이 같은 처지에 놓임.", example: "평소 사이가 나쁘던 두 경쟁사가 공동의 위기 앞에서 ____의 심정으로 협력했다." },
+            { id: 52, idiom: "동고동락", hanja: "同苦同樂", category: "인간관계·신의", breakdown: "同(같을 동) 苦(쓸 고) 同(같을 동) 樂(즐거울 락)", meaning: "괴로움도 함께하고 즐거움도 함께한다는 뜻으로, 고생과 즐거움을 같이함.", example: "합숙 훈련 기간 동안 ____하며 쌓은 우정이 경기에서 빛을 발했다." },
+            { id: 53, idiom: "상부상조", hanja: "相扶相助", category: "인간관계·신의", breakdown: "相(서로 상) 扶(도울 부) 相(서로 상) 助(도울 조)", meaning: "서로 돕고 의지한다는 뜻으로, 이웃이나 동료끼리 힘을 합쳐 도와줌.", example: "우리 조상들은 두레와 품앗이를 통해 마을 사람들이 ____하는 공동체 문화를 가꾸었다." },
+            { id: 54, idiom: "십시일반", hanja: "十匙一飯", category: "인간관계·신의", breakdown: "十(열 십) 匙(숟가락 시) 一(한 일) 飯(밥 반)", meaning: "열 사람이 한 숟가락씩 보태면 한 그릇의 밥이 된다는 뜻으로, 여럿이 힘을 합하면 한 사람을 돕기 쉬움.", example: "수재민을 돕기 위해 전교생이 ____으로 정성을 모아 성금을 전달했다." },
+            { id: 55, idiom: "화이부동", hanja: "和而不同", category: "인간관계·신의", breakdown: "和(화목할 화) 而(말 이을 이) 不(아닐 불) 同(같을 동)", meaning: "남과 사이좋게 지내기는 하나 무턱대고 어울려 휩쓸리지는 않는 군자의 태도.", example: "다양한 의견을 존중하며 조화를 이루되 자신의 원칙은 지키는 ____의 자세가 필요하다." },
+            { id: 56, idiom: "군자지교", hanja: "君子之交", category: "인간관계·신의", breakdown: "君(임금 군) 子(아들 자) 之(어조사 지) 交(사귈 교)", meaning: "군자의 사귐은 물처럼 담백하여 변함이 없다는 뜻으로, 순수하고 변치 않는 우정.", example: "이익을 좇아 모였다 흩어지는 관계가 아니라 물처럼 맑은 ____를 지향해야 한다." },
+            { id: 57, idiom: "교언영색", hanja: "巧言令色", category: "인간관계·신의", breakdown: "巧(공교할 교) 言(말씀 언) 令(좋을 령) 色(빛 색)", meaning: "교묘하게 꾸민 말과 아첨하는 얼굴빛이라는 뜻으로, 남의 환심을 사려고 비위를 맞추는 태도.", example: "진심 없는 ____으로 상대방을 현혹하는 사람은 진정한 벗이 될 수 없다." },
+            { id: 58, idiom: "일구이언", hanja: "一口二言", category: "인간관계·신의", breakdown: "一(한 일) 口(입 구) 二(두 이) 言(말씀 언)", meaning: "한 입으로 두 말을 한다는 뜻으로, 한 번 한 말을 뒤집어 딴말을 하거나 약속을 어김.", example: "신뢰를 얻으려면 ____하지 않고 한 번 약속한 일은 반드시 지켜야 한다." },
+            { id: 59, idiom: "식언이비", hanja: "食言而肥", category: "인간관계·신의", breakdown: "食(먹을 식) 言(말씀 언) 而(말 이을 이) 肥(살찔 비)", meaning: "약속한 말을 도로 삼키고 살이 찐다는 뜻으로, 약속을 지키지 않고 거짓말을 일삼음.", example: "선거 때 내세운 공약을 지키지 않고 ____하는 정치인에게 국민들은 실망했다." },
+            { id: 60, idiom: "토사구팽", hanja: "兎死狗烹", category: "인간관계·신의", breakdown: "兎(토끼 토) 死(죽을 사) 狗(개 구) 烹(삶을 팽)", meaning: "토끼가 죽으면 사냥개를 삶아 먹는다는 뜻으로, 필요할 때는 쓰다가 쓸모가 없어지면 야박하게 버림.", example: "회사가 성장하자 창업 공신들을 내쫓았으니 전형적인 ____이 따로 없다." },
+            { id: 61, idiom: "감탄고토", hanja: "甘呑苦吐", category: "인간관계·신의", breakdown: "甘(달 감) 呑(삼킬 탄) 苦(쓸 고) 吐(뱉을 토)", meaning: "달면 삼키고 쓰면 뱉는다는 뜻으로, 자신의 비위에 맞으면 좋아하고 맞지 않으면 배척함.", example: "자신에게 이익이 될 때만 친한 척하고 불리해지자 외면하는 ____의 태도를 보였다." },
+            { id: 62, idiom: "배은망덕", hanja: "背恩忘德", category: "인간관계·신의", breakdown: "背(등 배) 恩(은혜 은) 忘(잊을 망) 德(큰 덕)", meaning: "남에게 입은 은혜를 저버리고 배신한다는 뜻으로, 은혜를 원수로 갚는 행위.", example: "자신을 키워 준 스승의 기술을 몰래 빼돌렸으니 참으로 ____한 처사이다." },
+            { id: 63, idiom: "구밀복검", hanja: "口蜜腹劍", category: "인간관계·신의", breakdown: "口(입 구) 蜜(꿀 밀) 腹(배 복) 劍(칼 검)", meaning: "입에는 꿀이 있고 뱃속에는 칼이 있다는 뜻으로, 겉으로는 친절하나 속으로는 해칠 생각을 품음.", example: "그의 달콤한 칭찬 뒤에는 무서운 음모가 숨어 있으니 ____을 경계해야 한다." },
+            { id: 64, idiom: "면종복배", hanja: "面從腹背", category: "인간관계·신의", breakdown: "面(얼굴 면) 從(따를 종) 腹(배 복) 背(등 배)", meaning: "얼굴로는 복종하는 척하면서 뱃속으로는 배반한다는 뜻으로, 겉과 속이 다름을 이르는 말.", example: "앞에서는 상사의 지시에 따르는 척하면서 뒤에서는 딴청을 부리는 ____의 태도를 보였다." },
+            { id: 65, idiom: "표리부동", hanja: "表裏不同", category: "인간관계·신의", breakdown: "表(겉 표) 裏(속 리) 不(아닐 불) 同(같을 동)", meaning: "겉과 속이 다르다는 뜻으로, 마음이 음흉하여 겉으로 드러나는 언행과 속마음이 다름.", example: "사람을 사귈 때는 겉모습보다 ____하지 않은 진실한 성품을 보아야 한다." },
+            { id: 66, idiom: "반포지효", hanja: "反哺之孝", category: "인간관계·신의", breakdown: "反(돌이킬 반) 哺(먹일 포) 之(어조사 지) 孝(효도 효)", meaning: "자란 까마귀가 늙은 어미에게 먹이를 물어다 준다는 뜻으로, 자식이 자란 후 부모의 은혜를 갚는 효성.", example: "어머님을 극진히 모시는 그의 모습에서 진정한 ____의 의미를 되새기게 된다." },
+            { id: 67, idiom: "혼정신성", hanja: "昏定晨省", category: "인간관계·신의", breakdown: "昏(저물 혼) 定(정할 정) 晨(새벽 신) 省(살필 성)", meaning: "저녁에는 부모의 잠자리를 보아 드리고 아침에는 문안을 드린다는 뜻으로, 자식의 도리를 다함.", example: "바쁜 생활 속에서도 매일 부모님께 안부를 여쭈며 ____의 효도를 실천하고 있다." },
+            { id: 68, idiom: "풍수지탄", hanja: "風樹之歎", category: "인간관계·신의", breakdown: "風(바람 풍) 樹(나무 수) 之(어조사 지) 歎(탄식할 탄)", meaning: "효도를 다하려 할 때 이미 부모님이 돌아가셔서 효도할 수 없음을 탄식하는 말.", example: "성공한 뒤에 부모님께 효도하려 했으나 이미 세상을 떠나셨으니 ____이 깊다." },
+            { id: 69, idiom: "망운지정", hanja: "望雲之情", category: "인간관계·신의", breakdown: "望(바랄 망) 雲(구름 운) 之(어조사 지) 情(뜻 정)", meaning: "객지에서 구름을 바라보며 고향에 계신 부모님을 그리워하는 마음.", example: "타국에서 유학 중인 아들은 하늘의 흰 구름을 보며 ____을 달랬다." },
+            { id: 70, idiom: "순망치한", hanja: "脣亡齒寒", category: "인간관계·신의", breakdown: "脣(입술 순) 亡(없어질 망) 齒(이 치) 寒(찰 한)", meaning: "입술이 없어지면 이가 시리다는 뜻으로, 서로 밀접한 관계에 있는 한쪽이 망하면 다른 한쪽도 위태로움.", example: "이웃 나라와 우리는 ____의 관계이므로 상호 협력을 통해 위기를 극복해야 한다." },
+
+            // [3] 위기·변화 (35개)
+            { id: 71, idiom: "새옹지마", hanja: "塞翁之馬", category: "위기·변화", breakdown: "塞(변방 새) 翁(늙은이 옹) 之(어조사 지) 馬(말 마)", meaning: "변방 늙은이의 말이라는 뜻으로, 인생의 길흉화복은 변화가 많아 예측하기 어렵다는 말.", example: "버스를 놓쳐 지각할 뻔했지만 오히려 그 덕분에 사고를 피했으니 인생은 ____이다." },
+            { id: 72, idiom: "전화위복", hanja: "轉禍爲福", category: "위기·변화", breakdown: "轉(구를 전) 禍(재앙 화) 爲(될 위) 福(복 복)", meaning: "화가 바뀌어 오히려 복이 된다는 뜻으로, 불행한 일을 계기로 삼아 좋은 결과를 이끌어 냄.", example: "사업 실패의 아픔을 딛고 새로운 기술을 개발해 큰 성공을 거두었으니 ____이 되었다." },
+            { id: 73, idiom: "설상가상", hanja: "雪上加霜", category: "위기·변화", breakdown: "雪(눈 설) 上(위 상) 加(더할 가) 霜(서리 상)", meaning: "눈 위에 서리가 덮인다는 뜻으로, 난처한 일이나 불행한 일이 겹쳐서 일어남을 이르는 말.", example: "폭우로 도로가 끊긴 데다 통신까지 두절되어 ____의 어려움을 겪었다." },
+            { id: 74, idiom: "사면초가", hanja: "四面楚歌", category: "위기·변화", breakdown: "四(넉 사) 面(낯 면) 楚(초나라 초) 歌(노래 가)", meaning: "사방에서 초나라의 노랫소리가 들린다는 뜻으로, 누구의 도움도 받을 수 없는 고립무원 상태.", example: "사방이 적에게 포위되고 지원군마저 끊겨 그야말로 ____의 신세가 되었다." },
+            { id: 75, idiom: "고립무원", hanja: "孤立無援", category: "위기·변화", breakdown: "孤(외로울 고) 立(설 립) 無(없을 무) 援(도울 원)", meaning: "외롭게 홀로 서서 구원받을 데가 없다는 뜻으로, 아무런 도움도 받지 못하는 외로운 처지.", example: "낯선 땅에서 연락마저 끊기니 ____의 처지가 되어 막막하기만 했다." },
+            { id: 76, idiom: "진퇴양난", hanja: "進退兩難", category: "위기·변화", breakdown: "進(나아갈 진) 退(물러날 퇴) 兩(두 양) 難(어려울 난)", meaning: "나아갈 수도 물러설 수도 없다는 뜻으로, 이러지도 저러지도 못하는 매우 궁박한 처지.", example: "앞에는 낭떠러지가 있고 뒤에는 맹수가 쫓아오니 그야말로 ____의 상황이었다." },
+            { id: 77, idiom: "백척간두", hanja: "百尺竿頭", category: "위기·변화", breakdown: "百(일백 백) 尺(자 척) 竿(장대 간) 頭(머리 두)", meaning: "백 자나 되는 높은 장대 위에 올라섰다는 뜻으로, 매우 위태롭고 절박한 지경을 이르는 말.", example: "회사가 부도 직전의 ____ 위기에 처하자 전 직원이 힘을 합쳐 극복에 나섰다." },
+            { id: 78, idiom: "풍전등화", hanja: "風前燈火", category: "위기·변화", breakdown: "風(바람 풍) 前(앞 전) 燈(등잔 등) 火(불 화)", meaning: "바람 앞의 등불이라는 뜻으로, 사물이 매우 위태로운 처지에 놓여 있음을 비유하는 말.", example: "외세의 침략으로 나라의 운명이 ____처럼 위태로운 지경에 이르렀다." },
+            { id: 79, idiom: "누란지위", hanja: "累卵之危", category: "위기·변화", breakdown: "累(여러 루) 卵(알 란) 之(어조사 지) 危(위태로울 위)", meaning: "포개어 놓은 알의 위태로움이라는 뜻으로, 몹시 위태로운 형세를 이르는 말.", example: "국경의 방비가 허술해져 국가의 안보가 ____에 처해 있다." },
+            { id: 80, idiom: "초미지급", hanja: "焦眉之急", category: "위기·변화", breakdown: "焦(태울 초) 眉(눈썹 미) 之(어조사 지) 急(급할 급)", meaning: "눈썹에 불이 붙은 것처럼 매우 위급한 상황을 이르는 말.", example: "당장 내일이 시험이라 요점 정리를 끝내는 것이 ____의 과제이다." },
+            { id: 81, idiom: "위기일발", hanja: "危機一髮", category: "위기·변화", breakdown: "危(위태로울 위) 機(틀 기) 一(한 일) 髮(터럭 발)", meaning: "머리카락 한 올만큼의 차이라는 뜻으로, 위험한 순간이 눈앞에 바짝 닥침.", example: "기관사가 급제동을 건 덕분에 열차 충돌이라는 ____의 사고를 간신히 모면했다." },
+            { id: 82, idiom: "명재경각", hanja: "命在頃刻", category: "위기·변화", breakdown: "命(목숨 명) 在(있을 재) 頃(잠깐 경) 刻(새길 각)", meaning: "목숨이 경각에 달려 있다는 뜻으로, 숨이 곧 끊어질 지경에 이르러 매우 위급함.", example: "중상을 입은 환자가 ____의 상태로 응급실에 실려 왔다." },
+            { id: 83, idiom: "속수무책", hanja: "束手無策", category: "위기·변화", breakdown: "束(묶을 속) 手(손 수) 無(없을 무) 策(꾀 책)", meaning: "손을 묶은 것처럼 어찌할 도리가 없다는 뜻으로, 방책이 없어 꼼짝 못 하고 당함.", example: "갑작스러운 시스템 마비에 담당자들조차 ____으로 발만 동동 굴렀다." },
+            { id: 84, idiom: "일촉즉발", hanja: "一觸卽發", category: "위기·변화", breakdown: "一(한 일) 觸(닿을 촉) 卽(곧 즉) 發(쏠 발)", meaning: "한 번 닿기만 해도 곧 폭발할 것 같다는 뜻으로, 막 무슨 일이 일어날 듯한 아슬아슬한 상태.", example: "양측의 주장이 팽팽히 맞서면서 회의장은 ____의 긴장감이 감돌았다." },
+            { id: 85, idiom: "전전긍긍", hanja: "戰戰兢兢", category: "위기·변화", breakdown: "戰(두려워할 전) 戰(두려워할 전) 兢(조심할 긍) 兢(조심할 긍)", meaning: "몹시 두려워하여 벌벌 떨며 조심하는 모양을 이르는 말.", example: "실수할까 봐 ____하지 말고 평소 연습한 대로 자신감 있게 발표해 보아라." },
+            { id: 86, idiom: "상전벽해", hanja: "桑田碧海", category: "위기·변화", breakdown: "桑(뽕나무 상) 田(밭 전) 碧(푸를 벽) 海(바다 해)", meaning: "뽕나무 밭이 변하여 푸른 바다가 된다는 뜻으로, 세상일이 몰라볼 정도로 크게 변함.", example: "10년 만에 고향을 다시 찾아가 보니 옛 모습은 온데간데없고 ____가 되어 있었다." },
+            { id: 87, idiom: "격세지감", hanja: "隔世之感", category: "위기·변화", breakdown: "隔(사이 뜰 격) 世(세상 세) 之(어조사 지) 感(느낄 감)", meaning: "다른 세상이 된 것 같은 느낌이라는 뜻으로, 비교적 짧은 동안에 세상이 몰라보게 변함.", example: "인공지능이 글을 쓰고 그림을 그리는 시대를 보니 참으로 ____을 느낀다." },
+            { id: 88, idiom: "일장춘몽", hanja: "一場春夢", category: "위기·변화", breakdown: "一(한 일) 場(마당 장) 春(봄 춘) 夢(꿈 몽)", meaning: "한바탕의 봄꿈이라는 뜻으로, 헛된 영화나 덧없는 인생을 비유하여 이르는 말.", example: "권력을 쥐고 누렸던 부귀영화도 세월이 흐르니 모두 ____처럼 허무하게 사라졌다." },
+            { id: 89, idiom: "인생무상", hanja: "人生無常", category: "위기·변화", breakdown: "人(사람 인) 生(날 생) 無(없을 무) 常(항상 상)", meaning: "인생이 덧없고 한결같지 않다는 뜻으로, 삶의 허무함을 이르는 말.", example: "가을바람에 떨어지는 낙엽을 바라보며 시인은 ____의 정서를 노래했다." },
+            { id: 90, idiom: "흥진비래", hanja: "興盡悲來", category: "위기·변화", breakdown: "興(일 흥) 盡(다할 진) 悲(슬플 비) 來(올 래)", meaning: "즐거운 일이 다하면 슬픈 일이 닥쳐온다는 뜻으로, 세상일은 순환함을 이르는 말.", example: "기쁨에 취해 방심하지 말고 ____을 경계하며 늘 겸손한 태도를 지녀야 한다." },
+            { id: 91, idiom: "회자정리", hanja: "會者定離", category: "위기·변화", breakdown: "會(모일 회) 者(사람 자) 定(정할 정) 離(떠날 리)", meaning: "만난 사람은 반드시 헤어지게 되어 있다는 뜻으로, 인생의 이별이 필연적임을 이르는 말.", example: "졸업식 날 친구들과 헤어지며 ____의 이치를 깨닫고 다음 만남을 기약했다." },
+            { id: 92, idiom: "거자필반", hanja: "去者必返", category: "위기·변화", breakdown: "去(갈 거) 者(사람 자) 必(반드시 필) 返(돌아올 반)", meaning: "떠난 사람은 반드시 돌아온다는 뜻으로, 헤어짐 뒤에는 다시 만남이 있음을 이르는 말.", example: "이별의 슬픔이 크지만 ____을 믿으며 훗날 건강한 모습으로 다시 만나기를 바랐다." },
+            { id: 93, idiom: "만시지탄", hanja: "晩時之歎", category: "위기·변화", breakdown: "晩(늦을 만) 時(때 시) 之(어조사 지) 歎(탄식할 탄)", meaning: "시기가 늦었음을 탄식한다는 뜻으로, 좋은 기회를 놓치고 뒤늦게 후회함을 이르는 말.", example: "환경 오염이 심각해진 뒤에야 대책을 세우려 하니 ____의 감이 없지 않다." },
+            { id: 94, idiom: "망양보뢰", hanja: "亡羊補牢", category: "위기·변화", breakdown: "亡(잃을 망) 羊(양 양) 補(기울 보) 牢(우리 뢰)", meaning: "양을 잃은 뒤에 우리를 고친다는 뜻으로, 실패한 뒤에 뉘우치고 대비해도 늦지 않음을 이르는 말.", example: "이미 사고가 일어났지만 ____의 심정으로 지금이라도 안전 규정을 철저히 보완해야 한다." },
+            { id: 95, idiom: "사후약방문", hanja: "死後藥方文", category: "위기·변화", breakdown: "死(죽을 사) 後(뒤 후) 藥(약 약) 方(모 방) 文(글월 문)", meaning: "사람이 죽은 뒤에 약을 짓는다는 뜻으로, 시기를 놓친 뒤에는 아무리 애써도 소용없음.", example: "행사가 모두 끝난 뒤에 홍보 포스터를 붙이는 것은 ____에 불과하다." },
+            { id: 96, idiom: "유비무환", hanja: "有備無患", category: "위기·변화", breakdown: "有(있을 유) 備(갖출 비) 無(없을 무) 患(근심 환)", meaning: "미리 준비가 되어 있으면 근심이 없다는 뜻으로, 사전에 대비를 철저히 하면 화를 면할 수 있음.", example: "여름철 장마가 시작되기 전에 배수로를 미리 점검하는 것은 ____의 지혜이다." },
+            { id: 97, idiom: "거안사위", hanja: "居安思危", category: "위기·변화", breakdown: "居(살 거) 安(편안할 안) 思(생각할 사) 危(위태로울 위)", meaning: "편안할 때 위태로움을 생각한다는 뜻으로, 평화로운 시기에도 장차 닥칠 위기에 대비함.", example: "경제가 호황일 때일수록 ____의 자세로 미래의 위기에 대비해야 한다." },
+            { id: 98, idiom: "임갈굴정", hanja: "臨渴掘井", category: "위기·변화", breakdown: "臨(임할 림) 渴(목마를 갈) 掘(팔 굴) 井(우물 정)", meaning: "목이 말라서야 우물을 판다는 뜻으로, 미리 준비하지 않고 있다가 일이 닥쳐서야 허둥지둥함.", example: "시험 전날 밤에 벼락치기 공부를 하는 것은 ____과 다름없다." },
+            { id: 99, idiom: "오리무중", hanja: "五里霧中", category: "위기·변화", breakdown: "五(다섯 오) 里(마을 리) 霧(안개 무) 中(가운데 중)", meaning: "오 리나 되는 짙은 안개 속에 있다는 뜻으로, 무슨 일에 대하여 방향이나 갈피를 잡을 수 없음.", example: "단서가 모두 사라져 사건의 진상은 여전히 ____에 빠져 있다." },
+            { id: 100, idiom: "천재일우", hanja: "千載一遇", category: "위기·변화", breakdown: "千(일천 천) 載(해 재) 一(한 일) 遇(만날 우)", meaning: "천 년에 한 번 만난다는 뜻으로, 좀처럼 다시 얻기 힘든 매우 좋은 기회를 이르는 말.", example: "세계적인 거장에게 직접 지도를 받을 수 있는 ____의 기회를 놓치지 마라." },
+            { id: 101, idiom: "금상첨화", hanja: "錦上添花", category: "위기·변화", breakdown: "錦(비단 금) 上(위 상) 添(더할 첨) 花(꽃 화)", meaning: "비단 위에 꽃을 더한다는 뜻으로, 좋은 일 위에 또 좋은 일이 더해짐을 이르는 말.", example: "장학생으로 선발된 데 이어 해외 연수 기회까지 얻었으니 ____가 따로 없다." },
+            { id: 102, idiom: "파죽지세", hanja: "破竹之勢", category: "위기·변화", breakdown: "破(깨뜨릴 파) 竹(대 죽) 之(어조사 지) 勢(기세 세)", meaning: "대나무를 쪼개는 기세라는 뜻으로, 세력이 거침없이 맹렬하게 뻗어 나감을 이르는 말.", example: "우리 팀은 개막전 승리 이후 10연승을 달리며 ____로 결승에 진출했다." },
+            { id: 103, idiom: "승승장구", hanja: "乘勝長驅", category: "위기·변화", breakdown: "乘(탈 승) 勝(이길 승) 長(길 장) 驅(몰 구)", meaning: "싸움에서 이긴 기세를 타서 계속 적을 몰아친다는 뜻으로, 하는 일마다 거침없이 잘됨.", example: "신제품이 시장에서 큰 호응을 얻으면서 회사는 ____하고 있다." },
+            { id: 104, idiom: "점입가경", hanja: "漸入佳境", category: "위기·변화", breakdown: "漸(점점 점) 入(들 입) 佳(아름다울 가) 境(지경 경)", meaning: "점점 아름다운 경치로 들어간다는 뜻으로, 갈수록 재미있거나 상황이 더욱 심화됨.", example: "소설의 중반부를 넘어서면서 사건의 갈등이 ____으로 치닫고 있다." },
+            { id: 105, idiom: "맥수지탄", hanja: "麥秀之歎", category: "위기·변화", breakdown: "麥(보리 맥) 秀(빼어날 수) 之(어조사 지) 歎(탄식할 탄)", meaning: "보리만 무성하게 자람을 탄식한다는 뜻으로, 고국의 멸망을 한탄함을 이르는 말.", example: "폐허가 된 옛 도읍지를 바라보며 시인은 나라 잃은 슬픔, 즉 ____을 노래했다." },
+
+            // [4] 비판·풍자 (35개)
+            { id: 106, idiom: "적반하장", hanja: "賊反荷杖", category: "비판·풍자", breakdown: "賊(도둑 적) 反(도리어 반) 荷(멜 하) 杖(몽둥이 장)", meaning: "도둑이 도리어 몽둥이를 든다는 뜻으로, 잘못한 사람이 아무 잘못도 없는 사람을 나무람.", example: "남의 물건을 망가뜨려 놓고 사과하기는커녕 오히려 화를 내니 ____도 유분수다." },
+            { id: 107, idiom: "자가당착", hanja: "自家撞着", category: "비판·풍자", breakdown: "自(스스로 자) 家(집 가) 撞(부딪칠 당) 着(붙을 착)", meaning: "자기 집에서 서로 부딪친다는 뜻으로, 같은 사람의 말이나 행동이 앞뒤가 맞지 않고 모순됨.", example: "환경 보호를 외치면서 일회용품을 남용하는 것은 ____에 빠진 행동이다." },
+            { id: 108, idiom: "어불성설", hanja: "語不成說", category: "비판·풍자", breakdown: "語(말씀 어) 不(아닐 불) 成(이룰 성) 說(말씀 설)", meaning: "말이 조금도 이치에 맞지 않는다는 뜻으로, 주장의 논리가 전혀 성립하지 않음.", example: "근거도 없이 남을 비난하는 그의 주장은 한마디로 ____이다." },
+            { id: 109, idiom: "지록위마", hanja: "指鹿爲馬", category: "비판·풍자", breakdown: "指(가리킬 지) 鹿(사슴 록) 爲(될 위) 馬(말 마)", meaning: "사슴을 가리켜 말이라고 한다는 뜻으로, 윗사람을 농락하여 권세를 휘두르거나 옳고 그름을 뒤바꿈.", example: "명백한 진실을 왜곡하며 거짓을 사실인 양 우기는 ____의 행태를 멈추어야 한다." },
+            { id: 110, idiom: "조삼모사", hanja: "朝三暮四", category: "비판·풍자", breakdown: "朝(아침 조) 三(석 삼) 暮(저물 모) 四(넉 사)", meaning: "아침에 세 개, 저녁에 네 개라는 뜻으로, 간사한 꾀로 남을 속여 희롱함(결과는 같음).", example: "세금 명목만 바꾸고 총액은 똑같이 걷는 것은 국민을 ____로 속이는 처사이다." },
+            { id: 111, idiom: "견강부회", hanja: "牽强附會", category: "비판·풍자", breakdown: "牽(끌 견) 强(억지 강) 附(붙을 부) 會(모을 회)", meaning: "이치에 맞지 않는 말을 억지로 끌어다 붙여 자기 주장의 조건에 맞도록 함.", example: "확실한 증거 없이 우연한 일치를 필연인 것처럼 ____해서는 안 된다." },
+            { id: 112, idiom: "아전인수", hanja: "我田引水", category: "비판·풍자", breakdown: "我(나 아) 田(밭 전) 引(끌 인) 水(물 수)", meaning: "자기 논에 물 대기라는 뜻으로, 모든 일을 자기에게만 이롭게 되도록 생각하거나 행동함.", example: "객관적인 통계마저 자신에게 유리하게만 해석하는 ____격 태도를 버려야 한다." },
+            { id: 113, idiom: "부화뇌동", hanja: "附和雷同", category: "비판·풍자", breakdown: "附(붙을 부) 和(화답할 화) 雷(우레 뇌) 同(같을 동)", meaning: "우레 소리에 맞추어 함께한다는 뜻으로, 줏대 없이 남이 하는 대로 따라 움직임을 이르는 말.", example: "확인되지 않은 소문에 ____하지 말고 사실 관계를 정확히 따져 보아야 한다." },
+            { id: 114, idiom: "마이동풍", hanja: "馬耳東風", category: "비판·풍자", breakdown: "馬(말 마) 耳(귀 이) 東(동녘 동) 風(바람 풍)", meaning: "말의 귀에 동풍이 불어도 느끼지 못한다는 뜻으로, 남의 충고나 의견을 귀담아듣지 않고 흘려버림.", example: "아무리 진심 어린 조언을 해 주어도 그는 ____격으로 전혀 들으려 하지 않았다." },
+            { id: 115, idiom: "우이독경", hanja: "牛耳讀經", category: "비판·풍자", breakdown: "牛(소 우) 耳(귀 이) 讀(읽을 독) 經(글 경)", meaning: "소의 귀에 경 읽기라는 뜻으로, 아무리 가르치고 일러 주어도 알아듣지 못함을 비유하는 말.", example: "관심이 없는 사람에게 전문 지식을 설명하려니 ____처럼 소용이 없었다." },
+            { id: 116, idiom: "동문서답", hanja: "東問西答", category: "비판·풍자", breakdown: "東(동녘 동) 問(물을 문) 西(서녘 서) 答(대답할 답)", meaning: "동쪽을 묻는데 서쪽을 대답한다는 뜻으로, 묻는 말에 대해 전혀 엉뚱한 대답을 함.", example: "질문의 요지를 파악하지 못하고 엉뚱한 소리만 늘어놓으니 ____이 따로 없다." },
+            { id: 117, idiom: "교각살우", hanja: "矯角殺牛", category: "비판·풍자", breakdown: "矯(바로잡을 교) 角(뿔 각) 殺(죽일 살) 牛(소 우)", meaning: "쇠뿔을 바로잡으려다 소를 죽인다는 뜻으로, 결점을 고치려다 수단이 지나쳐 오히려 일을 그르침.", example: "사소한 규정을 엄격히 적용하려다 전체 행사를 망쳤으니 ____의 우를 범한 셈이다." },
+            { id: 118, idiom: "소탐대실", hanja: "小貪大失", category: "비판·풍자", breakdown: "小(작을 소) 貪(탐낼 탐) 大(큰 대) 失(잃을 실)", meaning: "작은 것을 탐내다가 큰 것을 잃는다는 뜻으로, 눈앞의 작은 이익에 눈이 어두워 큰 손해를 봄.", example: "당장의 원가를 아끼려다 품질이 떨어져 고객을 모두 잃었으니 ____한 결과이다." },
+            { id: 119, idiom: "안하무인", hanja: "眼下無人", category: "비판·풍자", breakdown: "眼(눈 안) 下(아래 하) 無(없을 무) 人(사람 인)", meaning: "눈 아래 사람이 없다는 뜻으로, 방자하고 교만하여 다른 사람을 업신여김.", example: "조금 성공했다고 주변 사람들을 무시하는 ____격 태도를 보이면 결국 고립된다." },
+            { id: 120, idiom: "기고만장", hanja: "氣高萬丈", category: "비판·풍자", breakdown: "氣(기운 기) 高(높을 고) 萬(일만 만) 丈(어른 장)", meaning: "기운이 만 장이나 뻗쳤다는 뜻으로, 일이 뜻대로 되어 뽐내는 기세가 대단함.", example: "예선전에서 1등을 차지한 그는 벌써 우승이라도 한 듯 ____해져 있었다." },
+            { id: 121, idiom: "오만불손", hanja: "傲慢不遜", category: "비판·풍자", breakdown: "傲(거만할 오) 慢(거만할 만) 不(아닐 불) 遜(겸손할 손)", meaning: "태도나 행동이 방자하고 건방져 공손함이 없음을 이르는 말.", example: "실력이 아무리 뛰어나더라도 윗사람에게 ____한 태도를 보여서는 안 된다." },
+            { id: 122, idiom: "유아독존", hanja: "唯我獨尊", category: "비판·풍자", breakdown: "唯(오직 유) 我(나 아) 獨(홀로 독) 尊(높을 존)", meaning: "이 세상에서 나만이 홀로 존귀하다는 뜻으로, 자기만 잘났다고 뽐내는 독선적 태도.", example: "남의 의견은 전혀 듣지 않고 자기 고집만 내세우는 ____의 태도를 고쳐야 한다." },
+            { id: 123, idiom: "독불장군", hanja: "獨不將軍", category: "비판·풍자", breakdown: "獨(홀로 독) 不(아닐 불) 將(장수 장) 軍(군사 군)", meaning: "혼자서는 장군이 되지 못한다는 뜻으로, 남과 어울리지 못하고 독단적으로 행동하는 사람.", example: "협동이 중요한 단체 경기에서 ____처럼 혼자서만 플레이하면 승리할 수 없다." },
+            { id: 124, idiom: "이율배반", hanja: "二律背反", category: "비판·풍자", breakdown: "二(두 이) 律(법칙 률) 背(등질 배) 反(돌이킬 반)", meaning: "두 개의 규범이 서로 모순되어 양립할 수 없는 상태를 이르는 말.", example: "자유와 평등이라는 두 가치가 현실에서 ____적으로 충돌할 때 지혜로운 조율이 필요하다." },
+            { id: 125, idiom: "모순당착", hanja: "矛盾撞着", category: "비판·풍자", breakdown: "矛(창 모) 盾(방패 순) 撞(부딪칠 당) 着(붙을 착)", meaning: "창과 방패가 서로 부딪친다는 뜻으로, 말이나 행동의 앞뒤가 서로 맞지 않음.", example: "그의 변명은 논리적 근거가 부족해 곳곳에서 ____을 드러내고 있다." },
+            { id: 126, idiom: "양두구육", hanja: "羊頭狗肉", category: "비판·풍자", breakdown: "羊(양 양) 頭(머리 두) 狗(개 구) 肉(고기 육)", meaning: "양의 머리를 걸어 놓고 개고기를 판다는 뜻으로, 겉은 훌륭해 보이나 속은 보잘것없거나 속임.", example: "화려한 광고 문구와 달리 실제 제품 품질은 형편없었으니 ____이나 다름없다." },
+            { id: 127, idiom: "허장성세", hanja: "虛張聲勢", category: "비판·풍자", breakdown: "虛(빌 허) 張(베풀 장) 聲(소리 성) 勢(기세 세)", meaning: "실속은 없으면서 헛되이 기세만 부림을 이르는 말.", example: "약점을 들키지 않으려고 일부러 큰소리를 치며 ____를 부리는 모습이 안쓰러웠다." },
+            { id: 128, idiom: "외화내빈", hanja: "外華內貧", category: "비판·풍자", breakdown: "外(바깥 외) 華(빛날 화) 內(안 내) 貧(가난할 빈)", meaning: "겉은 화려하나 속은 빈곤하다는 뜻으로, 겉치레만 번드르르하고 실속이 없음을 이르는 말.", example: "겉모습만 꾸미는 ____의 삶을 버리고 내면을 충실히 채우는 사람이 되어야 한다." },
+            { id: 129, idiom: "견문발검", hanja: "見蚊拔劍", category: "비판·풍자", breakdown: "見(볼 견) 蚊(모기 문) 拔(뽑을 발) 劍(칼 검)", meaning: "모기를 보고 칼을 뽑는다는 뜻으로, 보잘것없는 작은 일에 지나치게 큰 반응을 보임.", example: "사소한 농담 한마디에 화를 내며 법적 대응을 운운하는 것은 ____격이다." },
+            { id: 130, idiom: "언어도단", hanja: "言語道斷", category: "비판·풍자", breakdown: "言(말씀 언) 語(말씀 어) 道(길 도) 斷(끊을 단)", meaning: "말문이 막혀 할 말이 없다는 뜻으로, 너무 어처구니가 없어 말로 나타낼 수 없음.", example: "학생들을 보호해야 할 기관이 오히려 비리를 저질렀다니 ____이다." },
+            { id: 131, idiom: "후안무치", hanja: "厚顔無恥", category: "비판·풍자", breakdown: "厚(두터울 후) 顔(얼굴 안) 無(없을 무) 恥(부끄러울 치)", meaning: "낯가죽이 두꺼워 부끄러움이 없다는 뜻으로, 뻔뻔스러워 부끄러워할 줄 모름.", example: "잘못이 명백히 드러났음에도 반성은커녕 핑계만 대니 참으로 ____하다." },
+            { id: 132, idiom: "파렴치한", hanja: "破廉恥漢", category: "비판·풍자", breakdown: "破(깨뜨릴 파) 廉(청렴할 렴) 恥(부끄러울 치) 漢(사내 한)", meaning: "염치와 부끄러움을 모르는 뻔뻔한 사람을 이르는 말.", example: "약자의 돈을 가로채고도 죄책감을 느끼지 못하는 ____은 엄벌에 처해야 한다." },
+            { id: 133, idiom: "가렴주구", hanja: "苛斂誅求", category: "비판·풍자", breakdown: "苛(가혹할 가) 斂(거둘 렴) 誅(벨 주) 求(구할 구)", meaning: "세금을 가혹하게 거두어들이고 무리하게 재물을 빼앗는 탐관오리의 행태.", example: "조선 후기 탐관오리들의 ____로 인해 백성들의 삶은 피폐해질 대로 피폐해졌다." },
+            { id: 134, idiom: "탐관오리", hanja: "貪官汚吏", category: "비판·풍자", breakdown: "貪(탐낼 탐) 官(벼슬 관) 汚(더러울 오) 吏(아전 리)", meaning: "백성의 재물을 탐내고 행실이 더러운 벼슬아치를 이르는 말.", example: "고전 소설 《춘향전》의 변학도는 백성을 수탈하는 전형적인 ____로 그려진다." },
+            { id: 135, idiom: "감언이설", hanja: "甘言利說", category: "비판·풍자", breakdown: "甘(달 감) 言(말씀 언) 利(이로울 리) 說(말씀 설)", meaning: "달콤한 말과 이로운 조건으로 남을 꾀는 말을 이르는 말.", example: "단기간에 큰돈을 벌 수 있다는 사기꾼의 ____에 속아 전 재산을 잃었다." },
+            { id: 136, idiom: "유명무실", hanja: "有名無實", category: "비판·풍자", breakdown: "有(있을 유) 名(이름 명) 無(없을 무) 實(열매 실)", meaning: "이름만 그럴듯하고 실속은 없다는 뜻으로, 제도가 제 기능을 하지 못함을 이르는 말.", example: "규칙만 만들어 놓고 실제로는 지키지 않으니 ____한 제도가 되어 버렸다." },
+            { id: 137, idiom: "탁상공론", hanja: "卓上空論", category: "비판·풍자", breakdown: "卓(높을 탁) 上(위 상) 空(빌 공) 論(의논할 론)", meaning: "책상 위에서 펼치는 헛된 의논이라는 뜻으로, 현실성이 없는 이론이나 논의를 이르는 말.", example: "현장의 목소리를 외면한 채 회의실에서만 세운 대책은 ____에 그치기 쉽다." },
+            { id: 138, idiom: "이현령비현령", hanja: "耳懸鈴鼻懸鈴", category: "비판·풍자", breakdown: "耳(귀 이) 懸(달 현) 鈴(방울 령) 鼻(코 비)", meaning: "귀에 걸면 귀걸이 코에 걸면 코걸이라는 뜻으로, 같은 사실도 해석하기 나름임을 이르는 말.", example: "법 적용 기준이 명확하지 않아 ____식으로 해석된다면 공정성을 잃게 된다." },
+            { id: 139, idiom: "오십보백보", hanja: "五十步百步", category: "비판·풍자", breakdown: "五(다섯 오) 十(열 십) 步(걸음 보) 百(일백 백)", meaning: "오십 보 도망간 자가 백 보 도망간 자를 비웃는다는 뜻으로, 조금 낫고 못한 차이는 있으나 본질은 같음.", example: "서로 네 탓이라며 싸우고 있지만 둘 다 잘못한 점에서는 ____이다." },
+            { id: 140, idiom: "도청도설", hanja: "道聽塗說", category: "비판·풍자", breakdown: "道(길 도) 聽(들을 청) 塗(길 도) 說(말씀 설)", meaning: "길거리에서 들은 이야기를 곧바로 길에서 남에게 말한다는 뜻으로, 근거 없는 뜬소문을 퍼뜨림.", example: "사실 여부가 확인되지 않은 ____을 함부로 전하면 타인에게 큰 피해를 줄 수 있다." },
+
+            // [5] 자연·풍류 (25개)
+            { id: 141, idiom: "물아일체", hanja: "物我一體", category: "자연·풍류", breakdown: "物(만물 물) 我(나 아) 一(한 일) 體(몸 체)", meaning: "사물과 내가 한 몸이라는 뜻으로, 자연과 인간이 하나로 조화를 이루는 경지.", example: "자연의 아름다움에 깊이 몰입하여 ____의 경지에 이른 화자의 정서가 나타난다." },
+            { id: 142, idiom: "주객일체", hanja: "主客一體", category: "자연·풍류", breakdown: "主(주인 주) 客(손 객) 一(한 일) 體(몸 체)", meaning: "주인과 손님이 하나가 된다는 뜻으로, 대상과 내가 구분 없이 어우러짐을 이르는 말.", example: "시인은 갈매기와 벗하며 자연과 ____가 되는 물외한인의 삶을 노래했다." },
+            { id: 143, idiom: "음풍농월", hanja: "吟風弄月", category: "자연·풍류", breakdown: "吟(읊을 음) 風(바람 풍) 弄(희롱할 롱) 月(달 월)", meaning: "맑은 바람을 읊조리고 밝은 달을 희롱한다는 뜻으로, 자연을 벗 삼아 시를 짓고 풍류를 즐김.", example: "속세를 떠나 정자에 앉아 ____하며 한가로운 세월을 보내는 선비들의 모습이 그려진다." },
+            { id: 144, idiom: "유유자적", hanja: "悠悠自適", category: "자연·풍류", breakdown: "悠(멀 유) 悠(멀 유) 自(스스로 자) 適(맞을 적)", meaning: "속세를 떠나 아무 속박 없이 조용하고 편안하게 살아가는 모습.", example: "은퇴 후 시골에 내려가 텃밭을 가꾸며 ____하는 삶을 살고 계신다." },
+            { id: 145, idiom: "무릉도원", hanja: "武陵桃源", category: "자연·풍류", breakdown: "武(무예 무) 陵(언덕 릉) 桃(복숭아 도) 源(근원 원)", meaning: "복숭아꽃이 피어 있는 별천지라는 뜻으로, 속세를 떠난 이상향이나 평화로운 낙원을 이르는 말.", example: "봄꽃이 만발한 계곡의 풍경은 마치 신선이 사는 ____에 온 듯한 착각을 불러일으켰다." },
+            { id: 146, idiom: "별유천지", hanja: "別有天地", category: "자연·풍류", breakdown: "別(다를 별) 有(있을 유) 天(하늘 천) 地(땅 지)", meaning: "인간 세상이 아닌 딴 세상이라는 뜻으로, 경치가 매우 빼어나고 아름다운 곳을 이르는 말.", example: "안개 낀 산정에서 내려다본 운해는 이 세상이 아닌 ____의 절경이었다." },
+            { id: 147, idiom: "금수강산", hanja: "錦繡江山", category: "자연·풍류", breakdown: "錦(비단 금) 繡(수놓을 수) 江(강 강) 山(뫼 산)", meaning: "비단에 수를 놓은 것처럼 아름다운 강과 산이라는 뜻으로, 우리나라의 아름다운 국토를 이르는 말.", example: "사계절의 변화가 뚜렷한 ____을 후손들에게 깨끗하게 물려주어야 한다." },
+            { id: 148, idiom: "풍월주인", hanja: "風月主人", category: "자연·풍류", breakdown: "風(바람 풍) 月(달 월) 主(주인 주) 人(사람 인)", meaning: "맑은 바람과 밝은 달의 주인이라는 뜻으로, 자연을 사랑하고 풍류를 즐기는 사람.", example: "강호에 묻혀 지내는 화자는 스스로를 자연의 ____이라 부르며 자부심을 드러냈다." },
+            { id: 149, idiom: "연하고질", hanja: "煙霞痼疾", category: "자연·풍류", breakdown: "煙(연기 연) 霞(노을 하) 痼(고질 고) 疾(병 질)", meaning: "안개와 노을이 고질병이 되었다는 뜻으로, 자연의 아름다운 경치를 깊이 사랑하는 성벽.", example: "산수를 사랑하는 마음이 병이 될 정도라는 ____의 정서가 가사 문학에 잘 드러난다." },
+            { id: 150, idiom: "천석고황", hanja: "泉石膏肓", category: "자연·풍류", breakdown: "泉(샘 천) 石(돌 석) 膏(기름 고) 肓(명치 황)", meaning: "자연의 아름다운 경치를 사랑하는 마음이 고질병처럼 깊다는 뜻.", example: "이황의 《도산십이곡》에는 자연을 향한 ____의 애정이 진솔하게 담겨 있다." },
+            { id: 151, idiom: "화조월석", hanja: "花朝月夕", category: "자연·풍류", breakdown: "花(꽃 화) 朝(아침 조) 月(달 월) 夕(저녁 석)", meaning: "꽃 피는 아침과 달 밝은 저녁이라는 뜻으로, 경치가 매우 아름다운 시절이나 좋은 때.", example: "____의 아름다운 정취 속에서 벗들과 함께 시를 읊으며 우정을 나누었다." },
+            { id: 152, idiom: "설중송백", hanja: "雪中松柏", category: "자연·풍류", breakdown: "雪(눈 설) 中(가운데 중) 松(소나무 송) 柏(잣나무 백)", meaning: "눈 속의 소나무와 잣나무라는 뜻으로, 시련 속에서도 변치 않는 굳은 절개와 지조를 비유함.", example: "사육신은 모진 탄압 속에서도 절개를 지킨 ____ 같은 충신들이었다." },
+            { id: 153, idiom: "세한송백", hanja: "歲寒松柏", category: "자연·풍류", breakdown: "歲(해 세) 寒(찰 한) 松(소나무 송) 柏(잣나무 백)", meaning: "한겨울 추위 속에서도 푸르름을 잃지 않는 소나무와 잣나무처럼 지조가 굳은 사람.", example: "추사 김정희는 유배지에서도 변치 않는 제자의 의리를 ____에 비유하여 칭찬했다." },
+            { id: 154, idiom: "송무백열", hanja: "松茂柏悅", category: "자연·풍류", breakdown: "松(소나무 송) 茂(무성할 무) 柏(잣나무 백) 悅(기쁠 열)", meaning: "소나무가 무성해지니 잣나무가 기뻐한다는 뜻으로, 벗이 잘되는 것을 진심으로 기뻐함.", example: "친구의 합격 소식을 자기 일처럼 기뻐하는 모습은 참된 ____의 마음이다." },
+            { id: 155, idiom: "풍수지탄", hanja: "風樹之歎", category: "자연·풍류", breakdown: "風(바람 풍) 樹(나무 수) 之(어조사 지) 歎(탄식할 탄)", meaning: "바람에 흔들리는 나무의 탄식이라는 뜻으로, 부모님께 효도를 다하지 못한 자식의 슬픔.", example: "계절이 바뀌어 빈집을 마주하니 부모님을 여읜 ____이 더욱 사무쳤다." },
+            { id: 156, idiom: "맥수지탄", hanja: "麥秀之歎", category: "자연·풍류", breakdown: "麥(보리 맥) 秀(빼어날 수) 之(어조사 지) 歎(탄식할 탄)", meaning: "옛 도읍터에 보리만 무성한 것을 보고 나라의 멸망을 슬퍼하는 탄식.", example: "고려 왕조가 무너진 뒤 개성을 찾은 길재는 시조를 지어 ____을 읊었다." },
+            { id: 157, idiom: "수구초심", hanja: "首丘初心", category: "자연·풍류", breakdown: "首(머리 수) 丘(언덕 구) 初(처음 초) 心(마음 심)", meaning: "여우가 죽을 때 머리를 자기가 살던 언덕 쪽으로 향한다는 뜻으로, 고향을 그리워하는 마음.", example: "타국에서 오랜 세월을 보낸 할아버지께서는 ____의 심정으로 고향 땅을 밟으셨다." },
+            { id: 158, idiom: "망향지정", hanja: "望鄕之情", category: "자연·풍류", breakdown: "望(바랄 망) 鄕(시골 향) 之(어조사 지) 情(뜻 정)", meaning: "타향에서 고향을 그리워하는 애틋한 정을 이르는 말.", example: "명절이 다가올수록 가족과 고향을 떠올리는 ____이 깊어만 갔다." },
+            { id: 159, idiom: "춘풍추상", hanja: "春風秋霜", category: "자연·풍류", breakdown: "春(봄 춘) 風(바람 풍) 秋(가을 추) 霜(서리 상)", meaning: "남을 대할 때는 봄바람처럼 부드럽게 하고, 자신을 대할 때는 가을 서리처럼 엄격하게 함.", example: "타인에게는 관대하고 자신에게는 엄격한 ____의 자세를 좌우명으로 삼고 있다." },
+            { id: 160, idiom: "일모도원", hanja: "日暮途遠", category: "자연·풍류", breakdown: "日(날 일) 暮(저물 모) 途(길 도) 遠(멀 원)", meaning: "날은 저물고 갈 길은 멀다는 뜻으로, 나이는 늙었는데 해야 할 일은 아직 많이 남았음.", example: "해는 서산으로 기울고 발걸음은 무거우니 ____의 막막함이 밀려왔다." },
+            { id: 161, idiom: "풍찬노숙", hanja: "風餐露宿", category: "자연·풍류", breakdown: "風(바람 풍) 餐(먹을 찬) 露(이슬 로) 宿(잘 숙)", meaning: "바람을 먹고 이슬을 맞으며 잠을 잔다는 뜻으로, 한데서 온갖 고생을 겪으며 지냄.", example: "독립군들은 만주 벌판에서 ____하며 조국 독립을 위한 훈련을 이어 갔다." },
+            { id: 162, idiom: "산해진미", hanja: "山海珍味", category: "자연·풍류", breakdown: "山(뫼 산) 海(바다 해) 珍(보배 진) 味(맛 미)", meaning: "산과 바다에서 나는 온갖 진귀한 재료로 만든 매우 맛있는 음식을 이르는 말.", example: "아무리 ____가 차려진 잔칫상이라도 마음 편히 먹는 집밥만 못할 때가 있다." },
+            { id: 163, idiom: "청풍명월", hanja: "淸風明月", category: "자연·풍류", breakdown: "淸(맑을 청) 風(바람 풍) 明(밝을 명) 月(달 월)", meaning: "맑은 바람과 밝은 달이라는 뜻으로, 결백하고 온화한 성품이나 아름다운 자연 풍경을 이르는 말.", example: "자연 속의 ____을 벗 삼아 지내니 세속의 근심이 모두 사라지는 듯했다." },
+            { id: 164, idiom: "호연지기", hanja: "浩然之氣", category: "자연·풍류", breakdown: "浩(넓을 호) 然(그러할 연) 之(어조사 지) 氣(기운 기)", meaning: "하늘과 땅 사이에 가득 찬 넓고 큰 원기라는 뜻으로, 도의에 근거한 꿋꿋하고 씩씩한 기개.", example: "넓은 바다와 높은 산을 오르며 젊은 시절의 ____를 마음껏 길렀다." },
+            { id: 165, idiom: "백년하청", hanja: "百年河淸", category: "자연·풍류", breakdown: "百(일백 백) 年(해 년) 河(물 하) 淸(맑을 청)", meaning: "백 년을 기다려도 황하의 흐린 물은 맑아지지 않는다는 뜻으로, 아무리 기다려도 실현되기 어려움.", example: "근본적인 대책 없이 문제 해결을 기대하는 것은 ____을 기다리는 것과 같다." },
+
+            // [6] 지혜·교훈 (35개)
+            { id: 166, idiom: "온고지신", hanja: "溫故知新", category: "지혜·교훈", breakdown: "溫(익힐 온) 故(옛 고) 知(알 지) 新(새 신)", meaning: "옛것을 익히고 그것을 미루어서 새것을 안다는 뜻으로, 전통을 바탕으로 새로운 지식을 창조함.", example: "과거의 역사를 거울삼아 미래를 준비하는 ____의 지혜가 필요한 때이다." },
+            { id: 167, idiom: "법고창신", hanja: "法古創新", category: "지혜·교훈", breakdown: "法(법 법) 古(옛 고) 創(비롯할 창) 新(새 신)", meaning: "옛것을 본받되 그것을 바탕으로 새로운 것을 창조해 낸다는 뜻의 예술·학문 정신.", example: "연암 박지원은 옛 글을 맹목적으로 모방하지 않고 ____하는 글쓰기를 강조했다." },
+            { id: 168, idiom: "타산지석", hanja: "他山之石", category: "지혜·교훈", breakdown: "他(다른 타) 山(뫼 산) 之(어조사 지) 石(돌 석)", meaning: "다른 산의 돌이라는 뜻으로, 남의 하찮은 언행이나 실패까지도 자신의 수양에 도움이 됨.", example: "경쟁사의 실패 사례를 ____으로 삼아 우리 회사의 경영 전략을 재정비했다." },
+            { id: 169, idiom: "반면교사", hanja: "反面敎師", category: "지혜·교훈", breakdown: "反(돌이킬 반) 面(낯 면) 敎(가르칠 교) 師(스승 사)", meaning: "다른 사람이나 사물의 부정적인 면에서 깨달음을 얻어 가르침으로 삼는 대상.", example: "역사 속 폭군들의 몰락은 후대 지도자들에게 훌륭한 ____가 되었다." },
+            { id: 170, idiom: "전철을밟다(전철)", hanja: "前轍覆車", category: "지혜·교훈", breakdown: "前(앞 전) 轍(바퀴자국 철) 覆(뒤집힐 복) 車(수레 거)", meaning: "앞 수레가 뒤집힌 바퀴 자국이라는 뜻으로, 앞사람의 실패를 거울삼아 경계해야 함.", example: "과거의 실수를 되풀이하지 않으려면 ____의 교훈을 잊지 말아야 한다." },
+            { id: 171, idiom: "과유불급", hanja: "過猶不及", category: "지혜·교훈", breakdown: "過(지날 과) 猶(같을 유) 不(아닐 불) 及(미칠 급)", meaning: "정도가 지나침은 미치지 못함과 같다는 뜻으로, 중용을 지키는 것이 중요함을 이르는 말.", example: "아무리 좋은 약이라도 너무 많이 먹으면 독이 되니 매사에 ____을 명심해야 한다." },
+            { id: 172, idiom: "청출어람", hanja: "靑出於藍", category: "지혜·교훈", breakdown: "靑(푸를 청) 出(날 출) 於(어조사 어) 藍(쪽 람)", meaning: "푸른색은 쪽에서 나왔지만 쪽빛보다 더 푸르다는 뜻으로, 제자가 스승보다 더 나아짐을 이르는 말.", example: "스승의 가르침을 뛰어넘어 세계적인 거장이 된 그에게 ____이라는 찬사가 쏟아졌다." },
+            { id: 173, idiom: "후생가외", hanja: "後生可畏", category: "지혜·교훈", breakdown: "後(뒤 후) 生(날 생) 可(옳을 가) 畏(두려워할 외)", meaning: "후배들이 선배들을 능가할 수 있으므로 두려워할 만하다는 뜻으로, 젊은 세대의 무한한 가능성을 이르는 말.", example: "신입 연구원들의 참신한 아이디어를 보며 ____라는 말이 실감 났다." },
+            { id: 174, idiom: "어부지리", hanja: "漁父之利", category: "지혜·교훈", breakdown: "漁(고기잡을 어) 父(아비 부) 之(어조사 지) 利(이로울 리)", meaning: "어부의 이익이라는 뜻으로, 두 사람이 다투는 틈을 타서 제삼자가 애쓰지 않고 이익을 가로챔.", example: "선두 두 팀이 서로 견제하며 다투는 사이에 3위 팀이 ____로 우승을 차지했다." },
+            { id: 175, idiom: "방기곡경", hanja: "旁岐曲逕", category: "지혜·교훈", breakdown: "旁(곁 방) 岐(갈림길 기) 曲(굽을 곡) 逕(지름길 경)", meaning: "큰길을 버리고 좁고 굽은 지름길로 간다는 뜻으로, 정당한 절차를 밟지 않고 부정한 수단을 씀.", example: "목표를 빨리 이루려고 ____을 택하기보다는 바른길을 걷는 것이 결국 가장 빠르다." },
+            { id: 176, idiom: "외유내강", hanja: "外柔內剛", category: "지혜·교훈", breakdown: "外(바깥 외) 柔(부드러울 유) 內(안 내) 剛(굳셀 강)", meaning: "겉모습은 부드럽고 순해 보이나 속마음은 꿋꿋하고 강인함을 이르는 말.", example: "그녀는 평소 온화한 미소를 짓지만 원칙 앞에서는 흔들리지 않는 ____의 성품을 지녔다." },
+            { id: 177, idiom: "화룡점정", hanja: "畫龍點睛", category: "지혜·교훈", breakdown: "畫(그릴 화) 龍(용 룡) 點(점 찍을 점) 睛(눈동자 정)", meaning: "용을 그린 다음 마지막으로 눈동자를 찍는다는 뜻으로, 가장 중요한 부분을 완성하여 일을 끝맺음.", example: "웅장한 교향곡의 마지막 악장은 공연 전체의 감동을 완성하는 ____이었다." },
+            { id: 178, idiom: "일거양득", hanja: "一擧兩得", category: "지혜·교훈", breakdown: "一(한 일) 擧(들 거) 兩(두 양) 得(얻을 득)", meaning: "한 번 들어서 둘을 얻는다는 뜻으로, 한 가지 일을 하여 두 가지 이익을 동시에 얻음.", example: "자전거로 통학하면 교통비도 아끼고 건강도 챙길 수 있으니 ____의 효과가 있다." },
+            { id: 179, idiom: "일석이조", hanja: "一石二鳥", category: "지혜·교훈", breakdown: "一(한 일) 石(돌 석) 二(두 이) 鳥(새 조)", meaning: "돌 한 개를 던져 새 두 마리를 잡는다는 뜻으로, 한 가지 일로 두 가지 이득을 봄.", example: "독서 토론 동아리에 가입하면 글쓰기 실력과 발표력을 동시에 키우는 ____를 얻을 수 있다." },
+            { id: 180, idiom: "다다익선", hanja: "多多益善", category: "지혜·교훈", breakdown: "多(많을 다) 多(많을 다) 益(더욱 익) 善(좋을 선)", meaning: "많으면 많을수록 더욱 좋다는 뜻으로, 수량이 많을수록 유리하거나 바람직함을 이르는 말.", example: "봉사 활동에 참여하는 인원은 ____이니 친구들과 함께 많이 신청해 주세요." },
+            { id: 181, idiom: "군계일학", hanja: "群鷄一鶴", category: "지혜·교훈", breakdown: "群(무리 군) 鷄(닭 계) 一(한 일) 鶴(학 학)", meaning: "닭의 무리 속에 있는 한 마리의 학이라는 뜻으로, 평범한 사람들 가운데서 단연 뛰어난 인물.", example: "수많은 참가자 중에서도 그녀의 연주 실력은 ____처럼 돋보였다." },
+            { id: 182, idiom: "낭중지추", hanja: "囊中之錐", category: "지혜·교훈", breakdown: "囊(주머니 낭) 中(가운데 중) 之(어조사 지) 錐(송곳 추)", meaning: "주머니 속의 송곳이라는 뜻으로, 재능이 매우 뛰어난 사람은 숨어 있어도 저절로 드러남.", example: "진정한 실력을 갖춘 인재는 어떤 환경에 있더라도 ____처럼 빛을 발하게 마련이다." },
+            { id: 183, idiom: "난형난제", hanja: "難兄難弟", category: "지혜·교훈", breakdown: "難(어려울 난) 兄(형 형) 難(어려울 난) 弟(아우 제)", meaning: "누구를 형이라 하고 누구를 아우라 하기 어렵다는 뜻으로, 두 사물이나 사람의 우열을 가리기 어려움.", example: "두 후보 모두 출중한 역량을 갖추고 있어 우열을 가리기 힘든 ____의 승부가 예상된다." },
+            { id: 184, idiom: "막상막하", hanja: "莫上莫下", category: "지혜·교훈", breakdown: "莫(없을 막) 上(위 상) 莫(없을 막) 下(아래 하)", meaning: "더 낫고 더 못함이 없다는 뜻으로, 두 대상의 실력이나 수준이 비슷하여 우열을 가리기 어려움.", example: "결승에 오른 두 팀은 공수 양면에서 ____의 탄탄한 전력을 자랑한다." },
+            { id: 185, idiom: "권선징악", hanja: "勸善懲惡", category: "지혜·교훈", breakdown: "勸(권할 권) 善(착할 선) 懲(징계할 징) 惡(악할 악)", meaning: "착한 일을 권장하고 악한 일을 징계한다는 뜻으로, 고전 소설의 대표적인 주제 의식.", example: "흥부전은 착한 흥부가 복을 받고 욕심쟁이 놀부가 벌을 받는 ____의 주제를 담고 있다." },
+            { id: 186, idiom: "인과응보", hanja: "因果應報", category: "지혜·교훈", breakdown: "因(인할 인) 果(열매 과) 應(응할 응) 報(갚을 보)", meaning: "원인에 따라 결과가 생긴다는 뜻으로, 선한 일에는 좋은 결과가, 악한 일에는 나쁜 결과가 따름.", example: "남을 해치려다 결국 자신이 덫에 걸렸으니 ____의 이치를 피할 수 없었다." },
+            { id: 187, idiom: "자업자득", hanja: "自業自得", category: "지혜·교훈", breakdown: "自(스스로 자) 業(업 업) 自(스스로 자) 得(얻을 득)", meaning: "자기가 저지른 일의 결과를 자기 자신이 받는다는 뜻으로, 잘못된 행동에 대한 책임을 스스로 짐.", example: "평소 공부를 게을리하다가 시험을 망쳤으니 누구를 원망할 수 없는 ____이다." },
+            { id: 188, idiom: "사필귀정", hanja: "事必歸正", category: "지혜·교훈", breakdown: "事(일 사) 必(반드시 필) 歸(돌아갈 귀) 正(바를 정)", meaning: "모든 일은 반드시 바른길로 돌아간다는 뜻으로, 처음에는 옳고 그름이 가려지지 않아도 결국 바르게 됨.", example: "거짓말로 진실을 덮으려 해도 시간은 진실의 편이므로 결국 ____이 될 것이다." },
+            { id: 189, idiom: "파사현정", hanja: "破邪顯正", category: "지혜·교훈", breakdown: "破(깨뜨릴 파) 邪(간사할 사) 顯(나타날 현) 正(바를 정)", meaning: "사악하고 그릇된 것을 깨뜨리고 올바른 도리를 드러낸다는 뜻.", example: "사회 정의를 바로 세우기 위해서는 부정부패를 척결하는 ____의 의지가 필요하다." },
+            { id: 190, idiom: "정문일침", hanja: "頂門一鍼", category: "지혜·교훈", breakdown: "頂(정수리 정) 門(문 문) 一(한 일) 鍼(침 침)", meaning: "정수리에 침을 한 대 놓는다는 뜻으로, 따끔하고 핵심을 찌르는 충고나 가르침을 이르는 말.", example: "선생님의 ____ 같은 조언 덕분에 나태해졌던 마음을 다잡을 수 있었다." },
+            { id: 191, idiom: "타개책", hanja: "他山之攻", category: "지혜·교훈", breakdown: "他(다른 타) 山(뫼 산) 之(어조사 지) 攻(다스릴 공)", meaning: "다른 산의 돌로 옥을 간다는 뜻으로, 타인의 언행을 거울삼아 자신을 수양함을 이르는 말.", example: "타인의 비판을 겸허히 수용하여 발전의 계기로 삼는 ____의 자세가 중요하다." },
+            { id: 192, idiom: "박학다식", hanja: "博學多識", category: "지혜·교훈", breakdown: "博(넓을 박) 學(배울 학) 多(많을 다) 識(알 식)", meaning: "학문이 넓고 아는 것이 많다는 뜻으로, 여러 방면에 걸쳐 지식이 풍부함을 이르는 말.", example: "그는 역사뿐만 아니라 과학과 예술 분야에도 ____하여 어떤 대화든 막힘이 없다." },
+            { id: 193, idiom: "실사구시", hanja: "實事求是", category: "지혜·교훈", breakdown: "實(열매 실) 事(일 사) 求(구할 구) 是(옳을 시)", meaning: "사실에 입각하여 진리를 탐구한다는 뜻으로, 조선 후기 실학파의 핵심 학문 태도.", example: "공허한 관념론에서 벗어나 백성의 실생활에 도움이 되는 학문을 추구하는 것이 ____이다." },
+            { id: 194, idiom: "이용후생", hanja: "利用厚生", category: "지혜·교훈", breakdown: "利(이로울 리) 用(쓸 용) 厚(두터울 후) 生(살 생)", meaning: "기구를 편리하게 쓰고 먹을 것과 입을 것을 넉넉하게 하여 백성의 생활을 윤택하게 함.", example: "북학파 실학자들은 상공업과 기술을 진흥하여 백성의 삶을 풍요롭게 하는 ____을 주장했다." },
+            { id: 195, idiom: "경세치용", hanja: "經世致用", category: "지혜·교훈", breakdown: "經(다스릴 경) 世(세상 세) 致(이를 치) 用(쓸 용)", meaning: "학문은 세상을 다스리고 실제 생활에 쓰이는 데 목적이 있어야 한다는 실학 사상.", example: "이론에만 머무르지 않고 사회 제도를 개혁하여 현실 문제를 해결하려는 것이 ____이다." },
+            { id: 196, idiom: "수신제가", hanja: "修身齊家", category: "지혜·교훈", breakdown: "修(닦을 수) 身(몸 신) 齊(가지런할 제) 家(집 가)", meaning: "먼저 자신의 몸과 마음을 바르게 닦은 뒤에 가정을 바르게 다스린다는 유교의 가르침.", example: "큰일을 도모하기 전에 먼저 ____부터 실천하여 주변의 신뢰를 얻어야 한다." },
+            { id: 197, idiom: "결자해지", hanja: "結者解之", category: "지혜·교훈", breakdown: "結(맺을 결) 者(사람 자) 解(풀 해) 之(어조사 지)", meaning: "매듭을 묶은 사람이 풀어야 한다는 뜻으로, 자기가 저지른 일은 스스로 해결해야 함을 이르는 말.", example: "오해로 비롯된 갈등이니만큼 문제를 일으킨 당사자가 ____의 자세로 사과해야 한다." },
+            { id: 198, idiom: "불치하문", hanja: "不恥下問", category: "지혜·교훈", breakdown: "不(아닐 불) 恥(부끄러울 치) 下(아래 하) 問(물을 문)", meaning: "아랫사람에게 묻는 것을 부끄러워하지 않는다는 뜻으로, 배움을 향한 겸손하고 진지한 태도.", example: "모르는 것이 있으면 나이나 지위를 따지지 않고 누구에게나 배우는 ____의 자세가 훌륭하다." },
+            { id: 199, idiom: "학이시습", hanja: "學而時習", category: "지혜·교훈", breakdown: "學(배울 학) 而(말 이을 이) 時(때 시) 習(익힐 습)", meaning: "배우고 때때로 그것을 익힌다는 뜻으로, 배운 내용을 꾸준히 복습하여 내 것으로 만듦.", example: "수업 시간에 배운 내용을 집에 돌아와 ____하니 기억에 오래 남았다." },
+            { id: 200, idiom: "개과천선", hanja: "改過遷善", category: "지혜·교훈", breakdown: "改(고칠 개) 過(허물 과) 遷(옮길 천) 善(착할 선)", meaning: "지난날의 잘못이나 허물을 고쳐 착하고 바른 사람이 됨을 이르는 말.", example: "과거의 방황을 끝내고 진심으로 반성하며 ____하여 모범적인 사회인으로 거듭났다." }
+        ];
+
+        // 170번, 191번 4글자 표기 정제
+        SAJASEONGEO_200.find(x => x.id === 170).idiom = "전철복거";
+        SAJASEONGEO_200.find(x => x.id === 191).idiom = "타산지공";
+
+        const CATEGORIES = ["전체", "삶의 태도·노력", "인간관계·신의", "위기·변화", "비판·풍자", "자연·풍류", "지혜·교훈"];
+
+        // 2. 전역 상태 관리
+        let state = {
+            memorizedIds: new Set(),
+            wrongNoteIds: new Set(),
+            bestCombo: 0,
+
+            // 설정
+            questionCount: 10,
+            quizScope: 'all', // 'all' | 'unmemorized' | 'wrong'
+            includeHanja: true,
+            subjectiveDiff: 'medium', // 'easy' | 'medium' | 'hard'
+            soundEnabled: true,
+
+            // 학습/도감 필터 상태
+            studySubView: 'card', // 'card' | 'list'
+            selectedCategory: '전체',
+            studyFilteredList: [...SAJASEONGEO_200],
+            studyIndex: 0,
+            isCardFlipped: false,
+
+            // 퀴즈 진행 상태
+            quizMode: 'multiple', // 'multiple' | 'subjective'
+            quizQuestions: [],
+            currentQuizIdx: 0,
+            score: 0,
+            combo: 0,
+            sessionMaxCombo: 0,
+            sessionWrongItems: [],
+            isAnswered: false
+        };
+
+        // 3. Tone.js 사운드 시스템
+        let synth = null;
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "8n", now);
+                } else if (type === 'flip') {
+                    synth.triggerAttackRelease("G4", "32n", now);
+                } else if (type === 'finish') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = state.soundEnabled
+                ? 'fa-solid fa-volume-high text-xs sm:text-sm'
+                : 'fa-solid fa-volume-xmark text-xs sm:text-sm text-stone-400';
+        }
+
+        // 4. 초기화 및 LocalStorage 연동
+        window.onload = function () {
+            loadLocalData();
+            updateDashboard();
+            renderCategorySummary();
+            setupKeyboardShortcuts();
+        };
+
+        function loadLocalData() {
+            try {
+                const mem = localStorage.getItem('saja200_memorized');
+                if (mem) state.memorizedIds = new Set(JSON.parse(mem));
+
+                const wrg = localStorage.getItem('saja200_wrong');
+                if (wrg) state.wrongNoteIds = new Set(JSON.parse(wrg));
+
+                const cmb = localStorage.getItem('saja200_bestCombo');
+                if (cmb) state.bestCombo = parseInt(cmb) || 0;
+            } catch (e) {}
+        }
+
+        function saveLocalData() {
+            try {
+                localStorage.setItem('saja200_memorized', JSON.stringify([...state.memorizedIds]));
+                localStorage.setItem('saja200_wrong', JSON.stringify([...state.wrongNoteIds]));
+                localStorage.setItem('saja200_bestCombo', String(state.bestCombo));
+            } catch (e) {}
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const total = SAJASEONGEO_200.length;
+            const memCount = state.memorizedIds.size;
+            const pct = Math.round((memCount / total) * 100);
+
+            document.getElementById('headerMemorizedText').textContent = `${memCount}/${total}`;
+            document.getElementById('headerPercentText').textContent = `(${pct}%)`;
+            document.getElementById('headerWrongCount').textContent = state.wrongNoteIds.size;
+            document.getElementById('headerBestCombo').textContent = state.bestCombo;
+        }
+
+        // 5. 홈 화면 구성 및 설정 핸들러
+        function renderCategorySummary() {
+            const grid = document.getElementById('categorySummaryGrid');
+            const cats = CATEGORIES.filter(c => c !== "전체");
+
+            grid.innerHTML = cats.map(cat => {
+                const items = SAJASEONGEO_200.filter(i => i.category === cat);
+                const mem = items.filter(i => state.memorizedIds.has(i.id)).length;
+                const pct = Math.round((mem / items.length) * 100);
+                return `
+                    <div onclick="openCategoryStudy('${cat}')" class="cursor-pointer bg-white hover:bg-hanji-100 p-3.5 rounded-2xl border border-hanji-300 hover:border-cheongja-500 transition flex flex-col justify-between">
+                        <div class="text-xs font-bold text-ink-900 mb-1 truncate">${cat}</div>
+                        <div class="flex items-baseline justify-between text-xs text-stone-500 mb-1.5">
+                            <span>${mem}/${items.length}개</span>
+                            <span class="font-bold text-cheongja-600">${pct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-hanji-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-cheongja-500 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchView(viewId) {
+            ['homeView', 'studyView', 'quizView', 'resultView'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            renderCategorySummary();
+            switchView('homeView');
+        }
+
+        function setQuestionCount(count) {
+            state.questionCount = count;
+            document.querySelectorAll('.qcount-btn').forEach(btn => {
+                const isSel = parseInt(btn.dataset.qcount) === count;
+                btn.className = isSel
+                    ? 'qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-cheongja-500 text-white shadow-xs'
+                    : 'qcount-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200';
+            });
+        }
+
+        function setQuizScope(scope) {
+            state.quizScope = scope;
+            document.querySelectorAll('.qscope-btn').forEach(btn => {
+                const isSel = btn.dataset.scope === scope;
+                btn.className = isSel
+                    ? 'qscope-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-ink-900 text-white shadow-xs'
+                    : 'qscope-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200';
+            });
+        }
+
+        function setHanjaMode(include) {
+            state.includeHanja = include;
+            document.getElementById('hanjaIncludeBtn').className = include
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-cheongja-500 text-white'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-stone-600';
+            document.getElementById('hanjaExcludeBtn').className = !include
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-cheongja-500 text-white'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-stone-600';
+        }
+
+        function setSubjectiveDiff(diff) {
+            state.subjectiveDiff = diff;
+            document.querySelectorAll('.sdiff-btn').forEach(btn => {
+                const isSel = btn.dataset.sdiff === diff;
+                btn.className = isSel
+                    ? 'sdiff-btn px-2 py-1 rounded-lg text-xs font-bold transition bg-seal-500 text-white'
+                    : 'sdiff-btn px-2 py-1 rounded-lg text-xs font-bold transition text-stone-600';
+            });
+        }
+
+        // 6. 학습 카드 & 전체 도감 모드 로직
+        function startStudyMode(subView = 'card') {
+            state.selectedCategory = '전체';
+            document.getElementById('studyStatusFilter').value = 'all';
+            document.getElementById('studySearchInput').value = '';
+            renderStudyCategoryChips();
+            applyStudyFilters();
+            switchStudySubView(subView);
+            switchView('studyView');
+        }
+
+        function openCategoryStudy(category) {
+            state.selectedCategory = category;
+            document.getElementById('studyStatusFilter').value = 'all';
+            document.getElementById('studySearchInput').value = '';
+            renderStudyCategoryChips();
+            applyStudyFilters();
+            switchStudySubView('card');
+            switchView('studyView');
+        }
+
+        function switchStudySubView(subView) {
+            state.studySubView = subView;
+            const cardBtn = document.getElementById('tabCardViewBtn');
+            const listBtn = document.getElementById('tabListViewBtn');
+            const cardArea = document.getElementById('studyCardSubView');
+            const listArea = document.getElementById('studyListSubView');
+
+            if (subView === 'card') {
+                cardBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-ink-900 text-white shadow-xs flex items-center gap-1.5';
+                listBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-stone-700 hover:text-ink-900 flex items-center gap-1.5';
+                cardArea.classList.remove('hidden');
+                listArea.classList.add('hidden');
+            } else {
+                listBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-ink-900 text-white shadow-xs flex items-center gap-1.5';
+                cardBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-stone-700 hover:text-ink-900 flex items-center gap-1.5';
+                listArea.classList.remove('hidden');
+                cardArea.classList.add('hidden');
+            }
+        }
+
+        function renderStudyCategoryChips() {
+            const container = document.getElementById('studyCategoryChips');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `
+                    <button onclick="selectStudyCategory('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-cheongja-500 text-white shadow-xs' : 'bg-white text-stone-700 border border-hanji-300 hover:bg-hanji-200'}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStudyCategory(cat) {
+            state.selectedCategory = cat;
+            renderStudyCategoryChips();
+            applyStudyFilters();
+        }
+
+        function resetStudyFilters() {
+            state.selectedCategory = '전체';
+            document.getElementById('studyStatusFilter').value = 'all';
+            document.getElementById('studySearchInput').value = '';
+            renderStudyCategoryChips();
+            applyStudyFilters();
+        }
+
+        function applyStudyFilters() {
+            const status = document.getElementById('studyStatusFilter').value;
+            const keyword = document.getElementById('studySearchInput').value.trim().toLowerCase();
+
+            state.studyFilteredList = SAJASEONGEO_200.filter(item => {
+                if (state.selectedCategory !== '전체' && item.category !== state.selectedCategory) return false;
+                if (status === 'memorized' && !state.memorizedIds.has(item.id)) return false;
+                if (status === 'unmemorized' && state.memorizedIds.has(item.id)) return false;
+                if (status === 'wrong' && !state.wrongNoteIds.has(item.id)) return false;
+
+                if (keyword) {
+                    const match = item.idiom.includes(keyword) ||
+                                  item.hanja.includes(keyword) ||
+                                  item.breakdown.includes(keyword) ||
+                                  item.meaning.includes(keyword);
+                    if (!match) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('filteredCountText').textContent = state.studyFilteredList.length;
+            state.studyIndex = 0;
+            state.isCardFlipped = false;
+
+            renderStudyCard();
+            renderGlossaryGrid();
+        }
+
+        function renderStudyCard() {
+            const container = document.getElementById('studyCardContainer');
+            const emptyAlert = document.getElementById('emptyStudyAlert');
+
+            if (state.studyFilteredList.length === 0) {
+                container.classList.add('hidden');
+                emptyAlert.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyAlert.classList.add('hidden');
+
+            const item = state.studyFilteredList[state.studyIndex];
+            const inner = document.getElementById('studyCardInner');
+            if (state.isCardFlipped) inner.classList.add('rotate-y-180');
+            else inner.classList.remove('rotate-y-180');
+
+            document.getElementById('studyCardCategory').textContent = item.category;
+            document.getElementById('studyCardIndexBadge').textContent = `${state.studyIndex + 1} / ${state.studyFilteredList.length}`;
+            document.getElementById('studyCardHanja').textContent = item.hanja;
+            document.getElementById('studyCardIdiom').textContent = item.idiom;
+
+            const isMem = state.memorizedIds.has(item.id);
+            const isWrong = state.wrongNoteIds.has(item.id);
+
+            document.getElementById('studyCardMemBadge').classList.toggle('hidden', !isMem);
+            document.getElementById('studyCardWrongBadge').classList.toggle('hidden', !isWrong);
+
+            const memBtn = document.getElementById('toggleMemorizeBtn');
+            if (isMem) {
+                memBtn.className = "flex-[1.6] py-3.5 px-4 rounded-2xl bg-stone-700 hover:bg-stone-800 text-white font-bold shadow-sm transition flex items-center justify-center gap-2";
+                memBtn.innerHTML = `<i class="fa-solid fa-circle-check text-amber-300"></i> <span>암기 완료됨</span>`;
+            } else {
+                memBtn.className = "flex-[1.6] py-3.5 px-4 rounded-2xl bg-cheongja-500 hover:bg-cheongja-600 text-white font-bold shadow-sm transition flex items-center justify-center gap-2";
+                memBtn.innerHTML = `<i class="fa-regular fa-circle-check"></i> <span>외웠음 체크</span>`;
+            }
+
+            // 뒷면 세팅
+            document.getElementById('studyBackIdiom').textContent = item.idiom;
+            document.getElementById('studyBackHanja').textContent = item.hanja;
+            document.getElementById('studyBackMeaning').textContent = item.meaning;
+            document.getElementById('studyBackExample').textContent = item.example.replace('____', `[ ${item.idiom} ]`);
+
+            // 음훈 문자열 파싱 ("苦(쓸 고) 盡(다할 진) ...")
+            const parts = item.breakdown.split(' ');
+            document.getElementById('studyBackBreakdown').innerHTML = parts.map(p => {
+                const match = p.match(/^(.+)\((.+)\)$/);
+                const h = match ? match[1] : p;
+                const m = match ? match[2] : '';
+                return `
+                    <div class="bg-hanji-100 rounded-xl p-2 text-center border border-hanji-200">
+                        <div class="font-serif font-bold text-lg text-ink-900">${h}</div>
+                        <div class="text-xs text-stone-600 mt-0.5">${m}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function flipStudyCard() {
+            state.isCardFlipped = !state.isCardFlipped;
+            playSound('flip');
+            document.getElementById('studyCardInner').classList.toggle('rotate-y-180');
+        }
+
+        function nextStudyCard() {
+            if (state.studyFilteredList.length === 0) return;
+            state.studyIndex = (state.studyIndex + 1) % state.studyFilteredList.length;
+            state.isCardFlipped = false;
+            renderStudyCard();
+        }
+
+        function prevStudyCard() {
+            if (state.studyFilteredList.length === 0) return;
+            state.studyIndex = (state.studyIndex - 1 + state.studyFilteredList.length) % state.studyFilteredList.length;
+            state.isCardFlipped = false;
+            renderStudyCard();
+        }
+
+        function toggleCurrentMemorized() {
+            if (state.studyFilteredList.length === 0) return;
+            const item = state.studyFilteredList[state.studyIndex];
+            toggleItemMemorizedById(item.id);
+            renderStudyCard();
+            renderGlossaryGrid();
+        }
+
+        function toggleItemMemorizedById(id) {
+            if (state.memorizedIds.has(id)) {
+                state.memorizedIds.delete(id);
+            } else {
+                state.memorizedIds.add(id);
+                playSound('correct');
+            }
+            saveLocalData();
+        }
+
+        function renderGlossaryGrid() {
+            const grid = document.getElementById('glossaryGrid');
+            if (state.studyFilteredList.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-hanji-50 rounded-3xl p-12 border border-hanji-300 text-center text-stone-500">조건에 맞는 사자성어가 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.studyFilteredList.map((item, idx) => {
+                const isMem = state.memorizedIds.has(item.id);
+                const isWrong = state.wrongNoteIds.has(item.id);
+                return `
+                    <div class="bg-white rounded-2xl p-4 border ${isMem ? 'border-cheongja-500/50 bg-cheongja-500/5' : 'border-hanji-300'} shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <span class="text-[11px] font-bold text-stone-400 mr-1">#${item.id}</span>
+                                    <span class="font-serif font-bold text-lg text-ink-900">${item.idiom}</span>
+                                    <span class="font-serif text-sm text-stone-500 ml-1">${item.hanja}</span>
+                                </div>
+                                <button onclick="toggleItemMemorizedById(${item.id}); renderGlossaryGrid();" 
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0 ${isMem ? 'bg-cheongja-500 text-white' : 'bg-hanji-200 text-stone-600 hover:bg-hanji-300'}">
+                                    ${isMem ? '✓ 암기됨' : '외웠음'}
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1.5 mb-2">
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-hanji-100 text-stone-600 border border-hanji-200">${item.category}</span>
+                                ${isWrong ? '<span class="text-[11px] px-2 py-0.5 rounded bg-seal-500/10 text-seal-600 font-bold">오답노트</span>' : ''}
+                            </div>
+                            <div class="text-xs text-cheongja-700 font-medium mb-1.5">${item.breakdown}</div>
+                            <p class="text-xs text-stone-700 leading-relaxed mb-2">${item.meaning}</p>
+                        </div>
+                        <div class="pt-2 border-t border-hanji-200 flex items-center justify-between text-[11px] text-stone-500">
+                            <span class="truncate max-w-[200px]">예) ${item.example.replace('____', item.idiom)}</span>
+                            <button onclick="jumpToCardFromList(${idx})" class="text-cheongja-600 font-bold hover:underline shrink-0 ml-2">카드로 보기 →</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function jumpToCardFromList(filteredIdx) {
+            state.studyIndex = filteredIdx;
+            state.isCardFlipped = false;
+            renderStudyCard();
+            switchStudySubView('card');
+        }
+
+        // 7. 퀴즈 모드 로직 (객관식 3가지 유형 혼합 & 주관식 3단계 난이도)
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getInitialSound(char) {
+            const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+            const code = char.charCodeAt(0) - 44032;
+            if (code < 0 || code > 11171) return char;
+            return CHO[Math.floor(code / 588)];
+        }
+
+        function startQuizMode(mode, customPool = null) {
+            state.quizMode = mode;
+            let basePool = [];
+
+            if (customPool) {
+                basePool = [...customPool];
+            } else {
+                if (state.quizScope === 'unmemorized') {
+                    basePool = SAJASEONGEO_200.filter(i => !state.memorizedIds.has(i.id));
+                    if (basePool.length === 0) {
+                        showModal("출제 불가", "미암기 단어가 없습니다! 모든 사자성어를 암기하셨으므로 전체 200선으로 출제합니다.", [
+                            { text: "확인", primary: true, onClick: () => { setQuizScope('all'); startQuizMode(mode); } }
+                        ]);
+                        return;
+                    }
+                } else if (state.quizScope === 'wrong') {
+                    basePool = SAJASEONGEO_200.filter(i => state.wrongNoteIds.has(i.id));
+                    if (basePool.length === 0) {
+                        showModal("오답 노트 비어 있음", "현재 오답 노트에 등록된 사자성어가 없습니다. 전체 200선으로 도전해 보세요!", [
+                            { text: "확인", primary: true, onClick: () => { setQuizScope('all'); startQuizMode(mode); } }
+                        ]);
+                        return;
+                    }
+                } else {
+                    basePool = [...SAJASEONGEO_200];
+                }
+            }
+
+            const selectedPool = shuffleArray(basePool).slice(0, state.questionCount);
+
+            state.quizQuestions = selectedPool.map((item, idx) => {
+                // 객관식일 때 3가지 문제 유형 순환 출제
+                // 0: 뜻 보고 사자성어 맞추기
+                // 1: 사자성어 보고 뜻 맞추기
+                // 2: 예문 빈칸(____)에 알맞은 사자성어 고르기
+                const mcTypes = ['meaningToIdiom', 'idiomToMeaning', 'exampleBlank'];
+                const subTypes = ['meaningToIdiom', 'exampleBlank'];
+                const qType = mode === 'multiple'
+                    ? mcTypes[idx % mcTypes.length]
+                    : subTypes[idx % subTypes.length];
+
+                const distractors = shuffleArray(SAJASEONGEO_200.filter(d => d.id !== item.id)).slice(0, 3);
+                const options = shuffleArray([item, ...distractors]);
+
+                // 주관식 중급용 2글자 공개 인덱스
+                const revealedIndices = shuffleArray([0, 1, 2, 3]).slice(0, 2);
+
+                return { item, qType, options, revealedIndices };
+            });
+
+            state.currentQuizIdx = 0;
+            state.score = 0;
+            state.combo = 0;
+            state.sessionMaxCombo = 0;
+            state.sessionWrongItems = [];
+            state.isAnswered = false;
+
+            switchView('quizView');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = state.quizQuestions[state.currentQuizIdx];
+            const total = state.quizQuestions.length;
+            state.isAnswered = false;
+
+            document.getElementById('quizCurrentNum').textContent = state.currentQuizIdx + 1;
+            document.getElementById('quizTotalNum').textContent = total;
+            document.getElementById('quizScoreText').textContent = state.score;
+            document.getElementById('quizProgressBar').style.width = `${((state.currentQuizIdx + 1) / total) * 100}%`;
+            document.getElementById('quizCategoryTag').textContent = q.item.category;
+
+            const comboBadge = document.getElementById('comboBadge');
+            if (state.combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                document.getElementById('comboCount').textContent = state.combo;
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
+            const typeBadge = document.getElementById('quizTypeBadge');
+            const qArea = document.getElementById('quizQuestionArea');
+
+            if (q.qType === 'meaningToIdiom') {
+                typeBadge.textContent = "유형 ① 뜻 → 사자성어";
+                typeBadge.className = "px-3 py-1 rounded-lg bg-cheongja-500/15 text-cheongja-700 text-xs font-bold";
+                qArea.innerHTML = `
+                    <p class="text-xs sm:text-sm font-bold text-stone-500 mb-2">다음 풀이에 해당하는 사자성어는 무엇입니까?</p>
+                    <h3 class="font-serif font-bold text-xl sm:text-2xl text-ink-900 leading-relaxed bg-white p-5 rounded-2xl border border-hanji-300">
+                        "${q.item.meaning}"
+                    </h3>
+                `;
+            } else if (q.qType === 'idiomToMeaning') {
+                typeBadge.textContent = "유형 ② 사자성어 → 뜻";
+                typeBadge.className = "px-3 py-1 rounded-lg bg-purple-500/15 text-purple-800 text-xs font-bold";
+                qArea.innerHTML = `
+                    <p class="text-xs sm:text-sm font-bold text-stone-500 mb-2">다음 사자성어의 핵심 의미로 가장 적절한 것은?</p>
+                    <div class="bg-white p-5 rounded-2xl border border-hanji-300 text-center">
+                        <span class="font-serif font-black text-3xl sm:text-4xl text-ink-900 tracking-widest">${q.item.idiom}</span>
+                        ${state.includeHanja ? `<span class="font-serif text-xl sm:text-2xl text-cheongja-600 font-bold ml-2">(${q.item.hanja})</span>` : ''}
+                    </div>
+                `;
+            } else {
+                typeBadge.textContent = "유형 ③ 문맥 예문 빈칸";
+                typeBadge.className = "px-3 py-1 rounded-lg bg-amber-500/15 text-amber-800 text-xs font-bold";
+                const formattedEx = q.item.example.replace('____', '<span class="inline-block px-3 py-0.5 mx-1 rounded-lg bg-cheongja-500/15 text-cheongja-700 font-bold border-b-2 border-cheongja-600">( &nbsp;&nbsp;&nbsp;&nbsp; )</span>');
+                qArea.innerHTML = `
+                    <p class="text-xs sm:text-sm font-bold text-stone-500 mb-2">다음 문장의 빈칸에 들어갈 가장 알맞은 사자성어는?</p>
+                    <div class="bg-white p-5 rounded-2xl border border-hanji-300 text-lg sm:text-xl font-medium text-ink-900 leading-relaxed">
+                        "${formattedEx}"
+                    </div>
+                `;
+            }
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            const mcArea = document.getElementById('multipleChoiceArea');
+            const subArea = document.getElementById('subjectiveArea');
+
+            if (state.quizMode === 'multiple') {
+                mcArea.classList.remove('hidden');
+                subArea.classList.add('hidden');
+
+                if (q.qType === 'idiomToMeaning') {
+                    mcArea.className = "grid grid-cols-1 gap-3";
+                    mcArea.innerHTML = q.options.map((opt, i) => `
+                        <button onclick="selectMultipleChoice(${opt.id})" data-optid="${opt.id}"
+                                class="mc-option-btn group text-left p-4 rounded-2xl bg-white hover:bg-hanji-100 border-2 border-hanji-300 hover:border-cheongja-500 transition flex items-start gap-3 shadow-xs">
+                            <span class="w-7 h-7 rounded-lg bg-hanji-200 group-hover:bg-cheongja-500 group-hover:text-white font-bold text-xs flex items-center justify-center text-ink-800 transition shrink-0 mt-0.5">
+                                ${i + 1}
+                            </span>
+                            <span class="text-sm sm:text-base font-medium text-ink-900 leading-snug">${opt.meaning}</span>
+                        </button>
+                    `).join('');
+                } else {
+                    mcArea.className = "grid grid-cols-1 sm:grid-cols-2 gap-3.5";
+                    mcArea.innerHTML = q.options.map((opt, i) => `
+                        <button onclick="selectMultipleChoice(${opt.id})" data-optid="${opt.id}"
+                                class="mc-option-btn group text-left p-4 rounded-2xl bg-white hover:bg-hanji-100 border-2 border-hanji-300 hover:border-cheongja-500 transition flex items-center gap-3.5 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-hanji-200 group-hover:bg-cheongja-500 group-hover:text-white font-bold text-sm flex items-center justify-center text-ink-800 transition shrink-0">
+                                ${i + 1}
+                            </span>
+                            <div>
+                                <div class="font-serif font-bold text-lg sm:text-xl text-ink-900">${opt.idiom}</div>
+                                ${state.includeHanja ? `<div class="font-serif text-xs sm:text-sm text-stone-500">${opt.hanja}</div>` : ''}
+                            </div>
+                        </button>
+                    `).join('');
+                }
+            } else {
+                // 주관식 난이도별 힌트 박스 렌더링
+                mcArea.classList.add('hidden');
+                subArea.classList.remove('hidden');
+
+                const chars = q.item.idiom.split('');
+                const hanjas = q.item.hanja.split('');
+                const hintLabel = document.getElementById('subjectiveHintLabel');
+                let hintHtml = '';
+
+                if (state.subjectiveDiff === 'easy') {
+                    hintLabel.textContent = "초급 힌트: 한글 초성과 한자가 모두 제공됩니다";
+                    hintHtml = chars.map((ch, i) => `
+                        <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-2 bg-hanji-100 border-cheongja-500/40 text-ink-900 flex flex-col items-center justify-center">
+                            <span class="font-serif font-bold text-2xl text-cheongja-700">${getInitialSound(ch)}</span>
+                            <span class="font-serif text-xs text-stone-600 mt-0.5">${hanjas[i]}</span>
+                        </div>
+                    `).join('');
+                } else if (state.subjectiveDiff === 'medium') {
+                    hintLabel.textContent = "중급 힌트: 2글자 공개 + 한자 표기 제공";
+                    hintHtml = chars.map((ch, i) => {
+                        const shown = q.revealedIndices.includes(i);
+                        return `
+                            <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-2 ${shown ? 'bg-hanji-100 border-cheongja-500/40 text-ink-900' : 'bg-hanji-50 border-dashed border-stone-400 text-stone-400'} flex flex-col items-center justify-center">
+                                <span class="font-serif font-bold text-2xl sm:text-3xl">${shown ? ch : '?'}</span>
+                                <span class="font-serif text-xs mt-0.5">${hanjas[i]}</span>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    hintLabel.textContent = "고급 힌트: 글자 힌트 없이 뜻과 문맥만으로 4글자를 유추하세요";
+                    hintHtml = [0, 1, 2, 3].map(() => `
+                        <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-2 border-dashed border-seal-500/40 bg-hanji-50 text-seal-500/50 flex items-center justify-center">
+                            <span class="font-serif font-bold text-2xl">?</span>
+                        </div>
+                    `).join('');
+                }
+
+                document.getElementById('subjectiveHintBoxes').innerHTML = hintHtml;
+
+                const input = document.getElementById('subjectiveInput');
+                input.value = '';
+                input.disabled = false;
+                document.getElementById('subjectiveSubmitBtn').disabled = false;
+                setTimeout(() => input.focus(), 80);
+            }
+        }
+
+        function selectMultipleChoice(selectedId) {
+            if (state.isAnswered) return;
+            state.isAnswered = true;
+
+            const q = state.quizQuestions[state.currentQuizIdx];
+            const isCorrect = selectedId === q.item.id;
+
+            document.querySelectorAll('.mc-option-btn').forEach(btn => {
+                btn.disabled = true;
+                const optId = parseInt(btn.dataset.optid);
+                if (optId === q.item.id) {
+                    btn.classList.add('!bg-cheongja-500/15', '!border-cheongja-600');
+                } else if (optId === selectedId && !isCorrect) {
+                    btn.classList.add('!bg-seal-500/15', '!border-seal-500');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            processAnswerResult(isCorrect, q.item);
+        }
+
+        function checkSubjectiveAnswer() {
+            if (state.isAnswered) return;
+            const input = document.getElementById('subjectiveInput');
+            const userVal = input.value.replace(/\s+/g, '').trim();
+            if (!userVal) {
+                input.focus();
+                return;
+            }
+
+            state.isAnswered = true;
+            input.disabled = true;
+            document.getElementById('subjectiveSubmitBtn').disabled = true;
+
+            const q = state.quizQuestions[state.currentQuizIdx];
+            const isCorrect = (userVal === q.item.idiom || userVal === q.item.hanja);
+
+            processAnswerResult(isCorrect, q.item, userVal);
+        }
+
+        function processAnswerResult(isCorrect, item, userWrongText = null) {
+            const pointPerQ = 100 / state.quizQuestions.length;
+
+            if (isCorrect) {
+                playSound('correct');
+                state.combo += 1;
+                if (state.combo > state.sessionMaxCombo) state.sessionMaxCombo = state.combo;
+                if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+                state.score = Math.min(100, Math.round((state.currentQuizIdx + 1 - state.sessionWrongItems.length) * pointPerQ));
+            } else {
+                playSound('wrong');
+                state.combo = 0;
+                state.sessionWrongItems.push(item);
+                // 누적 오답 노트 자동 등록
+                state.wrongNoteIds.add(item.id);
+            }
+
+            saveLocalData();
+            document.getElementById('quizScoreText').textContent = state.score;
+
+            const fbHeader = document.getElementById('feedbackHeader');
+            const isInWrongNote = state.wrongNoteIds.has(item.id);
+
+            if (isCorrect) {
+                fbHeader.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-cheongja-500 text-white flex items-center justify-center"><i class="fa-solid fa-check"></i></div>
+                        <span class="font-bold text-lg text-cheongja-700">정답입니다! ${state.combo >= 2 ? `(${state.combo}연속 정답 🔥)` : ''}</span>
+                    </div>
+                    ${isInWrongNote ? `<button onclick="removeFromWrongNoteInFeedback(${item.id}, this)" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-cheongja-500/10 text-cheongja-700 hover:bg-cheongja-500/20">✓ 오답 노트에서 해제하기</button>` : ''}
+                `;
+            } else {
+                fbHeader.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-seal-500 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></div>
+                        <span class="font-bold text-lg text-seal-600">오답입니다! ${userWrongText ? `(입력: ${userWrongText})` : ''}</span>
+                    </div>
+                    <span class="text-xs font-bold text-seal-600 bg-seal-500/10 px-2.5 py-1 rounded-lg">오답 노트에 자동 등록됨</span>
+                `;
+            }
+
+            document.getElementById('fbIdiom').textContent = item.idiom;
+            document.getElementById('fbHanja').textContent = item.hanja;
+            document.getElementById('fbBreakdown').textContent = item.breakdown;
+            document.getElementById('fbMeaning').textContent = item.meaning;
+            document.getElementById('fbExample').innerHTML = `<strong class="text-cheongja-600">[예문]</strong> ${item.example.replace('____', `<strong>${item.idiom}</strong>`)}`;
+
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            nextBtn.innerHTML = (state.currentQuizIdx === state.quizQuestions.length - 1)
+                ? `<span>최종 성적표 보기</span> <i class="fa-solid fa-award"></i>`
+                : `<span>다음 문제로</span> <i class="fa-solid fa-arrow-right"></i>`;
+
+            document.getElementById('feedbackBox').classList.remove('hidden');
+        }
+
+        function removeFromWrongNoteInFeedback(id, btnEl) {
+            state.wrongNoteIds.delete(id);
+            saveLocalData();
+            btnEl.textContent = "해제 완료됨";
+            btnEl.disabled = true;
+            btnEl.className = "text-xs font-bold px-3 py-1.5 rounded-xl bg-stone-200 text-stone-500";
+        }
+
+        function nextQuestion() {
+            if (state.currentQuizIdx < state.quizQuestions.length - 1) {
+                state.currentQuizIdx += 1;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        // 8. 결과 화면 및 누적 오답 노트 모달
+        function showQuizResult() {
+            playSound('finish');
+            switchView('resultView');
+
+            const total = state.quizQuestions.length;
+            const correctCount = total - state.sessionWrongItems.length;
+            const accuracyPct = Math.round((correctCount / total) * 100);
+
+            document.getElementById('resultFinalScore').textContent = state.score;
+            document.getElementById('resultAccuracy').textContent = `${correctCount}/${total}`;
+            document.getElementById('resultMaxCombo').textContent = state.sessionMaxCombo;
+
+            const rankBadge = document.getElementById('resultRankBadge');
+            const rankDesc = document.getElementById('resultRankDesc');
+
+            if (accuracyPct >= 95) {
+                rankBadge.textContent = "장원급제 (壯元及第)";
+                rankBadge.className = "font-serif font-black text-3xl sm:text-5xl text-cheongja-600 mb-2";
+                rankDesc.textContent = "천하 제일의 문해력! 수능·모의고사 어휘 영역 만점이 눈앞입니다.";
+            } else if (accuracyPct >= 85) {
+                rankBadge.textContent = "아원급제 (亞元及第)";
+                rankBadge.className = "font-serif font-black text-3xl sm:text-5xl text-cheongja-700 mb-2";
+                rankDesc.textContent = "최상위권 실력입니다! 틀린 몇 문제만 오답 노트로 다듬으면 완벽합니다.";
+            } else if (accuracyPct >= 75) {
+                rankBadge.textContent = "탐화랑 (探花郞)";
+                rankBadge.className = "font-serif font-black text-3xl sm:text-5xl text-ink-900 mb-2";
+                rankDesc.textContent = "훌륭한 성적입니다! 실전 감각이 매우 탄탄하게 잡혀 있습니다.";
+            } else if (accuracyPct >= 60) {
+                rankBadge.textContent = "진사 (進士)";
+                rankBadge.className = "font-serif font-black text-3xl sm:text-5xl text-amber-700 mb-2";
+                rankDesc.textContent = "기본기는 충분합니다. 헷갈리는 한자 음훈을 조금만 더 복습해 보세요!";
+            } else if (accuracyPct >= 40) {
+                rankBadge.textContent = "생원 (生員)";
+                rankBadge.className = "font-serif font-black text-3xl sm:text-5xl text-stone-700 mb-2";
+                rankDesc.textContent = "성균관 유생의 길에 들어섰습니다. 오답 노트를 집중적으로 공략해 보세요.";
+            } else {
+                rankBadge.textContent = "서당 학동 (學童)";
+                rankBadge.className = "font-serif font-black text-3xl sm:text-5xl text-seal-600 mb-2";
+                rankDesc.textContent = "천 리 길도 한 걸음부터! '학습 카드 모드'에서 주제별로 차근차근 익혀보세요.";
+            }
+
+            const retryBtn = document.getElementById('retryWrongBtn');
+            const wrongSection = document.getElementById('wrongNotesSection');
+            const wrongList = document.getElementById('wrongNotesList');
+
+            if (state.sessionWrongItems.length > 0) {
+                retryBtn.classList.remove('hidden');
+                document.getElementById('wrongCountBadge').textContent = state.sessionWrongItems.length;
+                wrongSection.classList.remove('hidden');
+
+                wrongList.innerHTML = state.sessionWrongItems.map(item => `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-hanji-300 shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div>
+                                <span class="font-serif font-bold text-lg text-seal-600 mr-2">${item.idiom}</span>
+                                <span class="font-serif text-base text-stone-600">${item.hanja}</span>
+                                <span class="text-xs ml-2 px-2 py-0.5 rounded bg-hanji-100 text-stone-500">${item.category}</span>
+                            </div>
+                            <span class="text-xs text-cheongja-700 font-medium">${item.breakdown}</span>
+                        </div>
+                        <p class="text-sm text-ink-800 font-medium mb-1.5">${item.meaning}</p>
+                        <p class="text-xs text-stone-500">예) ${item.example.replace('____', `[${item.idiom}]`)}</p>
+                    </div>
+                `).join('');
+            } else {
+                retryBtn.classList.add('hidden');
+                wrongSection.classList.add('hidden');
+            }
+        }
+
+        function retryWrongQuestions() {
+            if (state.sessionWrongItems.length === 0) return;
+            startQuizMode(state.quizMode, state.sessionWrongItems);
+        }
+
+        function restartSameQuiz() {
+            startQuizMode(state.quizMode);
+        }
+
+        // 누적 오답 노트 모달
+        function openWrongNoteModal() {
+            renderSavedWrongList();
+            document.getElementById('wrongNoteModal').classList.remove('hidden');
+        }
+
+        function closeWrongNoteModal() {
+            document.getElementById('wrongNoteModal').classList.add('hidden');
+        }
+
+        function renderSavedWrongList() {
+            const body = document.getElementById('savedWrongListBody');
+            const practiceBtn = document.getElementById('modalPracticeWrongBtn');
+            const wrongItems = SAJASEONGEO_200.filter(i => state.wrongNoteIds.has(i.id));
+
+            if (wrongItems.length === 0) {
+                practiceBtn.classList.add('hidden');
+                body.innerHTML = `
+                    <div class="text-center py-10 space-y-2">
+                        <i class="fa-solid fa-face-smile-beam text-4xl text-cheongja-500"></i>
+                        <p class="font-bold text-ink-900">오답 노트가 깨끗합니다!</p>
+                        <p class="text-xs text-stone-500">퀴즈를 풀면서 틀린 문제가 생기면 이곳에 자동으로 저장됩니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            practiceBtn.classList.remove('hidden');
+            body.innerHTML = wrongItems.map(item => `
+                <div class="bg-white p-4 rounded-2xl border border-hanji-300 flex items-start justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-serif font-bold text-base text-seal-600">${item.idiom}</span>
+                            <span class="font-serif text-xs text-stone-500">${item.hanja}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-hanji-100 text-stone-600">${item.category}</span>
+                        </div>
+                        <p class="text-xs text-stone-700 leading-relaxed">${item.meaning}</p>
+                    </div>
+                    <button onclick="removeWrongNoteItem(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-hanji-200 hover:bg-cheongja-500 hover:text-white text-xs font-bold text-stone-700 transition shrink-0">
+                        복습완료
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeWrongNoteItem(id) {
+            state.wrongNoteIds.delete(id);
+            saveLocalData();
+            renderSavedWrongList();
+        }
+
+        function clearAllWrongNotes() {
+            if (state.wrongNoteIds.size === 0) return;
+            state.wrongNoteIds.clear();
+            saveLocalData();
+            renderSavedWrongList();
+        }
+
+        function practiceSavedWrongNotes() {
+            closeWrongNoteModal();
+            setQuizScope('wrong');
+            startQuizMode('multiple');
+        }
+
+        // 9. 커스텀 알림 모달 & 키보드 단축키
+        function showModal(title, message, buttons) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            const btnContainer = document.getElementById('modalButtons');
+            btnContainer.innerHTML = '';
+
+            buttons.forEach(btn => {
+                const el = document.createElement('button');
+                el.textContent = btn.text;
+                el.className = btn.primary
+                    ? 'px-4 py-2 rounded-xl bg-cheongja-500 hover:bg-cheongja-600 text-white text-xs sm:text-sm font-bold transition'
+                    : 'px-4 py-2 rounded-xl bg-hanji-200 hover:bg-hanji-300 text-ink-800 text-xs sm:text-sm font-bold transition';
+                el.onclick = () => {
+                    closeModal();
+                    if (btn.onClick) btn.onClick();
+                };
+                btnContainer.appendChild(el);
+            });
+
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        function confirmQuitQuiz() {
+            showModal(
+                "퀴즈 중단 확인",
+                "진행 중인 퀴즈를 중단하고 홈으로 돌아가시겠습니까?",
+                [
+                    { text: "계속 풀기", primary: false },
+                    { text: "홈으로 이동", primary: true, onClick: goHome }
+                ]
+            );
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                const quizVisible = !document.getElementById('quizView').classList.contains('hidden');
+                if (!quizVisible) return;
+
+                if (state.quizMode === 'multiple' && !state.isAnswered) {
+                    if (['1', '2', '3', '4'].includes(e.key)) {
+                        const idx = parseInt(e.key) - 1;
+                        const btns = document.querySelectorAll('.mc-option-btn');
+                        if (btns[idx]) btns[idx].click();
+                    }
+                }
+
+                if (e.key === 'Enter' || (e.key === ' ' && state.isAnswered)) {
+                    if (state.isAnswered) {
+                        e.preventDefault();
+                        nextQuestion();
+                    } else if (state.quizMode === 'subjective' && e.key === 'Enter') {
+                        e.preventDefault();
+                        checkSubjectiveAnswer();
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
