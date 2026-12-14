@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHO AM I? - 예비 고1 필수 위인 선택형 추리 퀴즈</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Serif+KR:wght@700;900&family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Noto Serif KR', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            academy: {
+              950: '#070913',
+              900: '#0d1124',
+              800: '#151c38',
+              700: '#1f294d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #070913;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(245, 158, 11, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+        linear-gradient(to bottom, #070913, #0d1124);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 3D 카드 플립 스타일 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.15);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d1124; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 flex flex-col">
+
+  <!-- 상단 네비게이션 -->
+  <header class="w-full border-b border-indigo-950/80 bg-academy-900/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="confirmLeaveToHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-academy-950 font-black text-lg shadow-lg group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+        </div>
+        <div>
+          <span class="font-serif font-black text-lg tracking-tight text-amber-400 block leading-none">WHO AM I?</span>
+          <span class="text-[11px] text-slate-400 font-medium">중학 필수 + 예비 고1 위인 추리</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- 서버 연결 상태 -->
+        <div id="netStatusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-academy-950 border border-indigo-900/70 text-[11px] font-semibold text-slate-400">
+          <span id="netStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="netStatusText">서버 연결 중...</span>
+        </div>
+
+        <button onclick="openEncyclopedia()" class="px-3 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 text-slate-200 text-xs sm:text-sm font-semibold border border-indigo-800/70 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-book-bookmark text-amber-400"></i>
+          <span>위인 도감</span>
+          <span class="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded text-[11px]">50인</span>
+        </button>
+
+        <button id="soundToggleBtn" onclick="toggleSound()" title="효과음 켜기/끄기" class="w-9 h-9 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 text-amber-400 border border-indigo-800/70 flex items-center justify-center transition">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col justify-center">
+
+    <!-- ==================== 1. 홈 / 모드 선택 화면 ==================== -->
+    <section id="homeScreen" class="animate-pop-in space-y-6">
+      <div class="text-center space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+          <i class="fa-solid fa-graduation-cap"></i> 중등 필수 인물 40선 + 🔥 고등 심화 도전 10선
+        </div>
+        <h1 class="font-serif text-3xl sm:text-5xl font-black tracking-tight text-white">
+          원하는 단서만 골라 <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500">정체를 맞혀라</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          기본 배점 <strong class="text-amber-400">1,000점</strong>에서 시작해 6장의 힌트 카드 중 원하는 단서를 직접 뒤집으세요.
+          <strong class="text-slate-200">결정적인 힌트일수록 차감 점수가 커집니다!</strong>
+        </p>
+      </div>
+
+      <!-- 메인 설정 카드 -->
+      <div class="max-w-2xl mx-auto bg-academy-900/95 border border-indigo-900/80 rounded-2xl p-5 sm:p-6 shadow-2xl gold-glow space-y-6">
+
+        <!-- 모드 전환 탭 -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 bg-academy-950 rounded-xl border border-indigo-900/80">
+          <button id="tabSolo" onclick="selectHomeTab('solo')" class="py-2.5 px-4 rounded-lg font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 text-academy-950 shadow-md">
+            <i class="fa-solid fa-user-astronaut"></i> 솔로 추리 모드
+          </button>
+          <button id="tabOnline" onclick="selectHomeTab('online')" class="py-2.5 px-4 rounded-lg font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-users-rays"></i> 온라인 방 코드 대결
+          </button>
+        </div>
+
+        <!-- [A] 솔로 모드 설정 패널 -->
+        <div id="soloConfigPanel" class="space-y-5">
+          <!-- 힌트 차감 규칙 요약 안내 -->
+          <div class="bg-academy-800/80 border border-indigo-800/70 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-coins"></i> 힌트 중요도별 점수 차감표 (기본 1,000점 시작)
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] font-semibold">
+              <div class="bg-academy-950/80 px-2.5 py-1.5 rounded-lg flex justify-between text-sky-300">
+                <span>① 시대/지역</span><span class="font-mono">-50점</span>
+              </div>
+              <div class="bg-academy-950/80 px-2.5 py-1.5 rounded-lg flex justify-between text-teal-300">
+                <span>② 분야/직업</span><span class="font-mono">-80점</span>
+              </div>
+              <div class="bg-academy-950/80 px-2.5 py-1.5 rounded-lg flex justify-between text-indigo-300">
+                <span>③ 일화/명언</span><span class="font-mono">-120점</span>
+              </div>
+              <div class="bg-academy-950/80 px-2.5 py-1.5 rounded-lg flex justify-between text-emerald-300">
+                <span>④ 핵심 업적</span><span class="font-mono">-160점</span>
+              </div>
+              <div class="bg-academy-950/80 px-2.5 py-1.5 rounded-lg flex justify-between text-amber-300">
+                <span>⑤ 결정 키워드</span><span class="font-mono">-200점</span>
+              </div>
+              <div class="bg-academy-950/80 px-2.5 py-1.5 rounded-lg flex justify-between text-rose-300">
+                <span>⑥ 초성 힌트</span><span class="font-mono">-240점</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 난이도 / 출제 범위 필터 -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <i class="fa-solid fa-layer-group text-amber-400 mr-1"></i> 출제 범위 선택
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="soloDiffGroup">
+              <button type="button" data-val="MIXED" class="solo-diff-btn active py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-amber-500 bg-amber-500/20 text-amber-300 transition text-left sm:text-center">
+                <div>중등 + 고등 혼합 (추천)</div>
+                <div class="text-[10px] font-normal text-amber-200/80 mt-0.5">중등 위주 + 20% 고등 보너스</div>
+              </button>
+              <button type="button" data-val="MIDDLE" class="solo-diff-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-indigo-800/80 bg-academy-800/60 text-slate-300 hover:border-slate-500 transition text-left sm:text-center">
+                <div>중등 필수만 (40명)</div>
+                <div class="text-[10px] font-normal text-slate-400 mt-0.5">중학교 전 과목 핵심 인물</div>
+              </button>
+              <button type="button" data-val="HIGH" class="solo-diff-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-indigo-800/80 bg-academy-800/60 text-slate-300 hover:border-slate-500 transition text-left sm:text-center">
+                <div>🔥 고등 심화만 (10명)</div>
+                <div class="text-[10px] font-normal text-rose-300/80 mt-0.5">예비 고1 선행 챌린지</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <i class="fa-solid fa-list-ol text-amber-400 mr-1"></i> 문제 수
+              </label>
+              <select id="soloRoundSelect" class="w-full bg-academy-800 border border-indigo-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-amber-400">
+                <option value="5" selected>5문제 (빠른 추리)</option>
+                <option value="10">10문제 (실전 테스트)</option>
+                <option value="15">15문제 (마스터 도전)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <i class="fa-solid fa-keyboard text-amber-400 mr-1"></i> 정답 입력 방식
+              </label>
+              <select id="soloInputTypeSelect" class="w-full bg-academy-800 border border-indigo-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-amber-400">
+                <option value="text" selected>주관식 이름 직접 입력</option>
+                <option value="choice">4지선다 객관식 보기</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="startSoloGame()" class="w-full py-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-academy-950 font-black text-lg shadow-xl transform active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play"></i> 솔로 추리 시작하기
+          </button>
+        </div>
+
+        <!-- [B] 온라인 실시간 방 코드 대결 패널 -->
+        <div id="onlineConfigPanel" class="hidden space-y-5">
+          <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-xl p-3.5 text-xs sm:text-sm text-indigo-200 flex items-start gap-2.5">
+            <i class="fa-solid fa-bolt text-amber-400 mt-0.5"></i>
+            <div>
+              <strong>각자 기기에서 힌트를 선택해 여는 스피드 추리 대결!</strong><br/>
+              방장이 만든 <strong>6자리 방 코드</strong>로 친구들이 입장하면, 각자 자기 화면에서 원하는 힌트를 골라 열고 <strong>가장 먼저 정답을 맞힌 사람</strong>이 해당 라운드의 점수를 독식합니다! (오답 시 3초 입력 잠금)
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <i class="fa-solid fa-user-tag text-amber-400 mr-1"></i> 내 닉네임
+            </label>
+            <input type="text" id="onlineNicknameInput" maxlength="10" placeholder="친구들에게 보여질 닉네임 (예: 명탐정코난)" class="w-full bg-academy-950 border-2 border-indigo-800 focus:border-amber-400 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none transition" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 방 만들기 -->
+            <div class="bg-academy-800/80 border border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
+                  <i class="fa-solid fa-crown"></i> 새로운 방 만들기
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  방장이 되어 출제 범위와 문제 수를 정하고 6자리 초대 코드를 생성합니다.
+                </p>
+              </div>
+              <button onclick="createOnlineRoom()" id="createRoomBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-academy-950 font-black text-sm shadow-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i> 방 만들기
+              </button>
+            </div>
+
+            <!-- 코드로 입장 -->
+            <div class="bg-academy-800/80 border border-indigo-400/40 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 text-indigo-300 font-bold text-base">
+                  <i class="fa-solid fa-right-to-bracket"></i> 방 코드로 입장
+                </div>
+                <input type="text" id="joinRoomCodeInput" maxlength="6" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" placeholder="6자리 코드 (예: K7M9P2)" class="w-full bg-academy-950 border-2 border-indigo-800 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 font-mono text-center text-lg font-black tracking-widest text-amber-300 placeholder-slate-600 focus:outline-none uppercase" />
+              </div>
+              <button onclick="joinOnlineRoom()" id="joinRoomBtn" class="w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-door-open"></i> 코드로 입장하기
+              </button>
+            </div>
+          </div>
+
+          <div id="onlineHomeAlert" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== 2. 온라인 대기실 (로비) 화면 ==================== -->
+    <section id="lobbyScreen" class="hidden animate-pop-in max-w-2xl mx-auto w-full space-y-5">
+      <div class="bg-academy-900/95 border border-amber-500/40 rounded-3xl p-5 sm:p-7 shadow-2xl gold-glow space-y-6">
+        
+        <div class="bg-academy-950 border border-indigo-900 rounded-2xl p-4 sm:p-5 text-center space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-slate-400">친구 초대 6자리 방 코드</span>
+          <div class="flex items-center justify-center gap-3">
+            <span id="lobbyRoomCodeDisplay" class="font-mono text-3xl sm:text-5xl font-black tracking-[0.22em] text-amber-400 select-all">
+              ------
+            </span>
+            <button onclick="copyRoomCode()" class="px-3.5 py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-slate-200 text-xs font-bold border border-indigo-800 transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy text-amber-400"></i> 복사
+            </button>
+          </div>
+          <p id="copyFeedbackText" class="text-xs text-slate-400">친구들에게 이 6자리 코드를 공유하세요!</p>
+        </div>
+
+        <!-- 대결 설정 -->
+        <div class="bg-academy-800/70 border border-indigo-800/70 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders"></i> 대결 설정
+            </span>
+            <span id="lobbyRoleBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">방장 (Host)</span>
+          </div>
+
+          <div id="hostSettingsControls" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">출제 범위</label>
+              <select id="lobbyDiffSelect" onchange="updateLobbySettings()" class="w-full bg-academy-950 border border-indigo-800 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-400">
+                <option value="MIXED" selected>중등 필수 + 고등 보너스 혼합</option>
+                <option value="MIDDLE">중등 필수만 (40명)</option>
+                <option value="HIGH">🔥 고등 심화만 (10명)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">문제 수</label>
+              <select id="lobbyRoundSelect" onchange="updateLobbySettings()" class="w-full bg-academy-950 border border-indigo-800 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-400">
+                <option value="5" selected>5문제</option>
+                <option value="10">10문제</option>
+                <option value="15">15문제</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="guestSettingsReadonly" class="hidden text-sm text-slate-300 font-medium">
+            출제 범위: <strong id="guestDiffText" class="text-amber-300">중등 + 고등 혼합</strong> · 문제 수: <strong id="guestRoundText" class="text-amber-300">5문제</strong>
+          </div>
+        </div>
+
+        <!-- 참가자 목록 -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <i class="fa-solid fa-users text-indigo-400 mr-1"></i> 실시간 접속자 (<span id="lobbyPlayerCount">1</span>명)
+            </span>
+            <span class="text-[11px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> 실시간 동기화 중
+            </span>
+          </div>
+          <div id="lobbyPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 하단 버튼 -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button id="hostStartOnlineBtn" onclick="startOnlineGame()" class="flex-1 py-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-academy-950 font-black text-base sm:text-lg shadow-xl transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play"></i> 게임 시작하기!
+          </button>
+          <button id="guestReadyBtn" onclick="toggleGuestReady()" class="hidden flex-1 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-academy-950 font-black text-base sm:text-lg shadow-xl transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle"></i> 준비 완료 (READY)
+          </button>
+          <button onclick="leaveOnlineRoom()" class="px-5 py-4 rounded-xl bg-indigo-950 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 font-bold text-sm border border-indigo-800 transition">
+            방 나가기
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== 3. 게임 플레이 화면 (솔로 & 온라인 공용) ==================== -->
+    <section id="gameScreen" class="hidden space-y-4">
+
+      <!-- 상단 상태 바 -->
+      <div class="bg-academy-900/95 border border-indigo-900/80 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="questionCounterBadge" class="px-3 py-1 rounded-lg bg-indigo-950 text-amber-400 font-mono font-bold text-sm border border-indigo-800">
+            ROUND 1 / 5
+          </span>
+          <!-- 중등 / 고등 심화 배지 -->
+          <span id="levelBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold">
+            📘 중등 필수
+          </span>
+          <span id="onlineRoomChip" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 font-mono text-xs font-bold text-indigo-300">
+            ROOM: ------
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="soloTotalScoreBox" class="text-xs sm:text-sm text-slate-400">
+            누적 점수: <strong id="soloScoreDisplay" class="font-mono text-base sm:text-lg text-white">0점</strong>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3.5 py-1.5 rounded-xl">
+            <i class="fa-solid fa-coins text-amber-400 text-xs sm:text-sm"></i>
+            <span class="text-xs text-amber-200">현재 획득 가능:</span>
+            <span id="potentialPointsDisplay" class="font-mono font-black text-base sm:text-lg text-amber-400">1,000점</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- [온라인 모드 전용] 실시간 참가자 미니 스코어보드 -->
+      <div id="onlineScoreboardStrip" class="hidden bg-academy-900/90 border border-indigo-900/80 rounded-2xl p-3 flex flex-wrap items-center gap-2"></div>
+
+      <!-- 6개 선택형 3D 플립 힌트 카드 보드 (2x3 그리드) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-hand-pointer text-amber-400"></i> 원하는 힌트 카드를 직접 클릭해서 여세요! (중요한 힌트일수록 감점 폭 증가)
+          </span>
+          <span id="openedCountText" class="text-xs font-mono text-slate-400">열람: 0 / 6장</span>
+        </div>
+
+        <div id="hintCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- JS로 6개 3D 플립 카드 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 정답 입력 패널 (솔로 & 온라인 공용) -->
+      <div id="answerInputPanel" class="bg-academy-900/95 border border-indigo-900/80 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-slate-200">
+            <i class="fa-solid fa-pen-nib text-amber-400 mr-1"></i> 정체를 파악했다면 위인의 이름을 입력하세요!
+          </span>
+          <button id="toggleInputModeBtn" onclick="toggleSoloInputType()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-amber-300 border border-indigo-800 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check"></i>
+            <span id="toggleModeText">4지선다 보기로 전환</span>
+          </button>
+        </div>
+
+        <!-- 주관식 입력 폼 -->
+        <form id="textAnswerForm" onsubmit="handleTextSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            id="answerInput"
+            autocomplete="off"
+            placeholder="위인 이름 입력 후 Enter (예: 세종대왕, 아인슈타인, 칸트)"
+            class="flex-1 bg-academy-950 border-2 border-indigo-800 focus:border-amber-400 rounded-xl px-4 py-3.5 text-base text-white placeholder-slate-500 focus:outline-none transition"
+          />
+          <div class="flex gap-2">
+            <button type="submit" id="submitAnswerBtn" class="flex-1 sm:flex-none px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-academy-950 font-black text-base shadow-lg transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-check"></i> 정답 제출
+            </button>
+            <button type="button" id="giveUpBtn" onclick="handleGiveUpRound()" class="px-4 py-3.5 rounded-xl bg-indigo-950 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 border border-indigo-800 text-sm font-semibold transition">
+              포기
+            </button>
+          </div>
+        </form>
+
+        <!-- 4지선다 객관식 영역 (솔로 전용) -->
+        <div id="choicesBox" class="hidden space-y-2.5">
+          <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div class="flex justify-end">
+            <button type="button" onclick="handleGiveUpRound()" class="px-3 py-1.5 rounded-lg bg-indigo-950 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 text-xs font-semibold transition">
+              모르겠어요 (정답 공개)
+            </button>
+          </div>
+        </div>
+
+        <!-- 오답/페널티 피드백 토스트 -->
+        <div id="feedbackToast" class="hidden rounded-xl px-4 py-2.5 text-sm font-semibold flex items-center gap-2"></div>
+      </div>
+
+      <!-- 라운드 종료 후 정답 및 교과 해설 카드 -->
+      <div id="resultRevealCard" class="hidden animate-pop-in bg-gradient-to-b from-academy-800 to-academy-900 border-2 border-amber-500/60 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-800/80 pb-4">
+          <div>
+            <span id="revealStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-black mb-1.5">
+              정답입니다!
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-black text-white flex flex-wrap items-center gap-2.5">
+              <span id="revealName">위인 이름</span>
+              <span id="revealCategoryTag" class="text-xs font-sans font-semibold px-2.5 py-1 rounded-lg bg-indigo-950 text-amber-300 border border-indigo-800">분야</span>
+              <span id="revealLevelTag" class="text-xs font-sans font-bold px-2.5 py-1 rounded-lg">중등 필수</span>
+            </h2>
+          </div>
+
+          <button id="nextQuestionBtn" onclick="handleNextRoundClick()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-academy-950 font-black text-base shadow-lg transition flex items-center justify-center gap-2">
+            <span>다음 라운드</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="bg-academy-950/85 border border-indigo-900/80 rounded-xl p-4 space-y-1.5">
+          <div class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-graduation-cap"></i> 예비 고등학생 핵심 교과 해설
+          </div>
+          <p id="revealSummary" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ==================== 4. 최종 결과 및 시상식 화면 ==================== -->
+    <section id="finalScreen" class="hidden animate-pop-in max-w-2xl mx-auto w-full space-y-6">
+      <div class="bg-academy-900/95 border border-amber-500/40 rounded-3xl p-6 sm:p-8 text-center shadow-2xl gold-glow space-y-6">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-600 flex items-center justify-center text-academy-950 text-4xl shadow-xl">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">FINAL RESULTS</span>
+          <h2 id="finalTitle" class="font-serif text-3xl sm:text-4xl font-black text-white">최종 결과 발표</h2>
+          <p id="finalSubtitle" class="text-slate-400 text-sm">오늘의 추리 성적표를 확인하세요!</p>
+        </div>
+
+        <!-- 솔로 통계 -->
+        <div id="soloFinalStats" class="grid grid-cols-3 gap-3 bg-academy-950/80 border border-indigo-900 rounded-2xl p-4">
+          <div>
+            <div class="text-xs text-slate-400 mb-1">총 획득 점수</div>
+            <div id="finalSoloScore" class="font-mono text-xl sm:text-2xl font-black text-amber-400">0점</div>
+          </div>
+          <div class="border-x border-indigo-900">
+            <div class="text-xs text-slate-400 mb-1">정답률</div>
+            <div id="finalSoloAccuracy" class="font-mono text-xl sm:text-2xl font-black text-emerald-400">0%</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400 mb-1">추리 등급</div>
+            <div id="finalSoloRank" class="text-base sm:text-lg font-black text-sky-400">탐정 견습생</div>
+          </div>
+        </div>
+
+        <!-- 온라인 순위표 -->
+        <div id="onlineFinalLeaderboard" class="hidden space-y-2.5 text-left"></div>
+
+        <!-- 출제 위인 복습 -->
+        <div class="text-left space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <i class="fa-solid fa-clock-rotate-left text-amber-400 mr-1"></i> 이번 게임 출제 위인 복습 노트
+          </h3>
+          <div id="playedHistoryList" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button id="playAgainBtn" onclick="handlePlayAgainClick()" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-academy-950 font-black text-base shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> 다시 도전하기
+          </button>
+          <button onclick="goHomeClean()" class="flex-1 py-3.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-base border border-indigo-800 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-house"></i> 처음 화면으로
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 5. 위인 도감 모달 ==================== -->
+  <div id="encyclopediaModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-academy-900 border border-indigo-800 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl animate-pop-in">
+      <div class="p-4 sm:p-5 border-b border-indigo-900 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-xl font-black text-amber-400 flex items-center gap-2">
+            <i class="fa-solid fa-book-bookmark"></i> 중학 필수 40인 + 고등 심화 10인 위인 도감
+          </h3>
+          <p class="text-xs text-slate-400">50명의 위인과 6가지 단서 카드 내용을 미리 열람하고 검색할 수 있습니다.</p>
+        </div>
+        <button onclick="closeEncyclopedia()" class="w-9 h-9 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-3 sm:px-5 bg-academy-950/70 border-b border-indigo-900 flex flex-col sm:flex-row gap-2">
+        <input type="text" id="encySearchInput" oninput="renderEncyclopedia()" placeholder="이름, 키워드, 업적 검색 (예: 훈민정음, 성리학, 정언명령, 상대성)..." class="flex-1 bg-academy-800 border border-indigo-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <select id="encyLevelFilter" onchange="renderEncyclopedia()" class="bg-academy-800 border border-indigo-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-400">
+          <option value="ALL">전체 50명</option>
+          <option value="MIDDLE">📘 중등 필수 (40명)</option>
+          <option value="HIGH">🔥 고등 심화 (10명)</option>
+        </select>
+      </div>
+
+      <div id="encyclopediaList" class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 커스텀 확인 모달 (alert/confirm 미사용) ==================== -->
+  <div id="customConfirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-academy-900 border border-indigo-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-pop-in">
+      <h4 class="font-bold text-lg text-white flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+        <span id="confirmModalTitle">알림</span>
+      </h4>
+      <p id="confirmModalMessage" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-slate-300 text-sm font-semibold">취소</button>
+        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-academy-950 text-sm font-black">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w-full py-4 text-center text-xs text-slate-500 border-t border-indigo-950/60">
+    중학교 교과 필수 40인 & 예비 고1 심화 10인 선택형 위인 추리 아카데미
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * 1. 6개 힌트 카드 메타데이터 (중요도별 점수 차감)
+     */
+    const HINT_CARDS_META = [
+      { idx: 0, title: "시대 / 활동 지역", cost: 50, icon: "fa-earth-asia", badgeBg: "bg-sky-500/20 text-sky-300 border-sky-500/40", accent: "text-sky-400", desc: "가장 기본적인 배경 단서" },
+      { idx: 1, title: "분야 / 직업", cost: 80, icon: "fa-briefcase", badgeBg: "bg-teal-500/20 text-teal-300 border-teal-500/40", accent: "text-teal-400", desc: "인물의 사회적 역할" },
+      { idx: 2, title: "유명한 일화 / 명언", cost: 120, icon: "fa-quote-left", badgeBg: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40", accent: "text-indigo-400", desc: "인물을 상징하는 이야기" },
+      { idx: 3, title: "핵심 업적 / 사건", cost: 160, icon: "fa-trophy", badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", accent: "text-emerald-400", desc: "교과서에 나오는 대표 업적" },
+      { idx: 4, title: "결정적 핵심 키워드", cost: 200, icon: "fa-key", badgeBg: "bg-amber-500/20 text-amber-300 border-amber-500/40", accent: "text-amber-400", desc: "정답과 직결되는 핵심어" },
+      { idx: 5, title: "초성 힌트", cost: 240, icon: "fa-font", badgeBg: "bg-rose-500/20 text-rose-300 border-rose-500/40", accent: "text-rose-400", desc: "이름의 한글 초성 공개" }
+    ];
+
+    /**
+     * 2. 중학교 필수 인물 40명 + 고등학교 심화 인물 10명 = 총 50명 DB
+     * hints 배열 순서: [0: 시대/지역, 1: 분야/직업, 2: 일화/명언, 3: 핵심 업적, 4: 결정적 키워드, 5: 초성]
+     */
+    const PEOPLE_DB = [
+      // ==================== [중등 필수 40명] ====================
+      {
+        id: 1, level: "MIDDLE", name: "세종대왕", aliases: ["세종", "이도"], categoryName: "한국사 · 조선 전기",
+        hints: [
+          "15세기 전반 조선 전기 한양을 중심으로 활동했습니다.",
+          "조선의 제4대 국왕으로 민본주의와 애민 정치를 펼쳤습니다.",
+          "\"나랏말싸미 듕귁에 달아 문자와로 서르 사맛디 아니할쎄...\"",
+          "집현전을 설치하고 4군 6진을 개척했으며 백성을 위한 문자를 창제했습니다.",
+          "훈민정음 창제 · 집현전 · 4군 6진 개척",
+          "ㅅㅈㄷㅇ"
+        ],
+        summary: "훈민정음을 창제해 민족 문화의 자주적 기틀을 세웠으며, 과학 기구 제작과 4군 6진 개척 등 조선 전기 문화와 국방의 황금기를 이끈 성군입니다."
+      },
+      {
+        id: 2, level: "MIDDLE", name: "이순신", aliases: ["충무공", "충무공이순신"], categoryName: "한국사 · 조선 중기",
+        hints: [
+          "16세기 말 임진왜란 시기 남해 바다(한산도·명량·노량)에서 활동했습니다.",
+          "조선의 무신이자 삼도수군통제사를 지낸 해군 명장입니다.",
+          "\"신에게는 아직 12척의 배가 남아 있사옵니다.\"",
+          "거북선과 학익진 전법으로 한산도 대첩과 명량 해전에서 왜군을 격파했습니다.",
+          "임진왜란 · 한산도 대첩 · 명량 해전 · 난중일기",
+          "ㅇㅅㅅ"
+        ],
+        summary: "임진왜란 당시 남해 제해권을 장악해 왜군의 보급로를 차단하고 곡창 지대인 전라도를 지켜내며 조선의 국난 극복을 이끈 영웅입니다."
+      },
+      {
+        id: 3, level: "MIDDLE", name: "정약용", aliases: ["다산", "다산정약용"], categoryName: "한국사 · 조선 후기 실학",
+        hints: [
+          "18세기 말~19세기 초 한양, 수원, 전남 강진 유배지에서 활동했습니다.",
+          "정조의 총애를 받은 문신이자 조선 후기 실학을 집대성한 학자입니다.",
+          "도르래의 원리를 이용한 '거중기'를 설계해 수원 화성 축조 비용을 크게 줄였습니다.",
+          "지방 수령의 올바른 도리를 담은 《목민심서》와 토지 개혁론인 '여전론'을 저술했습니다.",
+          "조선 후기 실학 집대성 · 거중기 · 목민심서 · 경세유표",
+          "ㅈㅇㅇ"
+        ],
+        summary: "중농학파 실학을 집대성한 대학자로, 유배지 강진에서 《목민심서》, 《경세유표》 등 방대한 저술을 남기며 사회 개혁을 추구했습니다."
+      },
+      {
+        id: 4, level: "MIDDLE", name: "유관순", aliases: ["유관순열사"], categoryName: "한국사 · 독립운동",
+        hints: [
+          "1919년 일제강점기 서울과 충청남도 천안을 무대로 활동했습니다.",
+          "이화학당 고등과에 재학 중이던 학생 독립운동가입니다.",
+          "\"나라에 바칠 목숨이 오직 하나밖에 없는 것만이 이 소녀의 유일한 슬픔입니다.\"",
+          "3·1 운동 직후 고향 천안 아우내 장터에서 만세 시위를 주도하다 체포되어 순국했습니다.",
+          "3·1 운동 · 천안 아우내 장터 만세 시위 · 서대문 형무소",
+          "ㅇㄱㅅ"
+        ],
+        summary: "3·1 운동의 불길을 지방으로 확산시킨 아우내 만세 운동의 주역으로, 옥중에서도 끝까지 독립 의지를 굽히지 않은 열사입니다."
+      },
+      {
+        id: 5, level: "MIDDLE", name: "김구", aliases: ["백범", "백범김구"], categoryName: "한국사 · 독립운동/통일",
+        hints: [
+          "일제강점기 중국 상하이·충칭과 광복 후 서울에서 활동했습니다.",
+          "대한민국 임시정부의 주석을 지낸 독립운동가이자 민족 지도자입니다.",
+          "\"나의 소원은 첫째도 대한의 독립이요... 나는 우리나라가 세계에서 가장 아름다운 나라가 되기를 원한다.\"",
+          "한인애국단을 조직해 이봉창·윤봉길 의거를 이끌고 광복 후 통일 정부 수립을 위해 노력했습니다.",
+          "대한민국 임시정부 주석 · 한인애국단 · 백범일지",
+          "ㄱㄱ"
+        ],
+        summary: "대한민국 임시정부를 이끌며 의열 투쟁과 한국광복군 창설을 주도했고, 해방 이후에는 분단을 막기 위해 남북 협상에 나선 민족 지도자입니다."
+      },
+      {
+        id: 6, level: "MIDDLE", name: "안중근", aliases: ["안중근의사"], categoryName: "한국사 · 의열투쟁",
+        hints: [
+          "20세기 초 연해주, 만주 하얼빈, 뤼순 감옥에서 활동했습니다.",
+          "대한의군 참모중장으로 활동한 항일 의병장이자 독립운동가입니다.",
+          "동지들과 왼손 넷째 손가락 첫 마디를 잘라 혈서로 독립을 맹세한 '단지동맹'을 맺었습니다.",
+          "1909년 하얼빈역에서 이토 히로부미를 처단하고 옥중에서 《동양평화론》을 집필했습니다.",
+          "하얼빈 의거 · 이토 히로부미 처단 · 동양평화론",
+          "ㅇㅈㄱ"
+        ],
+        summary: "을사늑약의 원흉 이토 히로부미를 하얼빈역에서 처단해 한국인의 독립 의지를 세계에 알리고, 아시아의 평화 공존을 역설한 의사입니다."
+      },
+      {
+        id: 7, level: "MIDDLE", name: "장영실", aliases: [], categoryName: "한국사 · 조선 과학",
+        hints: [
+          "15세기 전반 조선 세종 시대에 한양을 중심으로 활동했습니다.",
+          "동래현 관노(노비) 출신이었으나 능력을 인정받아 면천된 과학 기술자입니다.",
+          "노비 신분에도 불구하고 뛰어난 손재주를 알아본 세종에 의해 종3품 대호군에 올랐습니다.",
+          "시간이 되면 자동으로 종을 울리는 물시계 자격루와 해시계 앙부일구를 제작했습니다.",
+          "자격루 · 앙부일구 · 혼천의 · 조선 전기 과학 발명가",
+          "ㅈㅇㅅ"
+        ],
+        summary: "신분의 한계를 극복하고 세종대왕과 함께 자격루·앙부일구·측우기 등을 제작해 조선 전기 과학 기술을 세계 최고 수준으로 끌어올렸습니다."
+      },
+      {
+        id: 8, level: "MIDDLE", name: "윤동주", aliases: [], categoryName: "국어 · 한국 현대시",
+        hints: [
+          "일제강점기 북간도 명동촌, 서울 연희전문학교, 일본 후쿠오카에서 활동했습니다.",
+          "식민지 지식인의 고뇌와 순수한 양심을 노래한 저항 시인입니다.",
+          "\"죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를, 잎새에 이는 바람에도 나는 괴로워했다.\"",
+          "유고시집 《하늘과 바람과 별과 시》에 〈서시〉, 〈별 헤는 밤〉, 〈쉽게 씌어진 시〉를 남겼습니다.",
+          "서시 · 별 헤는 밤 · 하늘과 바람과 별과 시",
+          "ㅇㄷㅈ"
+        ],
+        summary: "우리말이 탄압받던 일제 말기에도 순수한 시어로 자기 성찰과 광복에 대한 염원을 노래한 대한민국 대표 민족 시인입니다."
+      },
+      {
+        id: 9, level: "MIDDLE", name: "신사임당", aliases: ["사임당"], categoryName: "한국사 · 조선 예술",
+        hints: [
+          "16세기 조선 중기 강원도 강릉(오죽헌)과 한양에서 활동했습니다.",
+          "시·그림·글씨에 모두 뛰어났던 조선 중기의 대표적 여성 예술가입니다.",
+          "이이의 어머니로 잘 알려져 있으며, 5만 원권 지폐의 인물로 선정되었습니다.",
+          "풀과 벌레를 섬세하게 묘사한 〈초충도〉와 〈묵포도도〉 등의 걸작을 남겼습니다.",
+          "초충도 · 오죽헌 · 율곡 이이의 어머니 · 5만 원권",
+          "ㅅㅅㅇㄷ"
+        ],
+        summary: "유교적 제약이 강했던 조선 시대에 독보적인 회화 예술 세계를 구축한 화가이자 문인으로, 5만 원권 지폐의 주인공입니다."
+      },
+      {
+        id: 10, level: "MIDDLE", name: "광개토대왕", aliases: ["광개토왕", "담덕"], categoryName: "한국사 · 삼국시대 고구려",
+        hints: [
+          "4세기 말~5세기 초 고구려 국내성을 중심으로 만주와 한반도 북부에서 활동했습니다.",
+          "'영토를 크게 넓힌 왕'이라는 시호를 가진 고구려 제19대 국왕입니다.",
+          "우리나라 최초로 '영락(永樂)'이라는 독자적인 연호를 사용해 천하의 중심임을 선포했습니다.",
+          "백제를 압박해 한강 이북을 차지하고 신라에 침입한 왜구를 격퇴했으며, 아들이 세운 거대한 비석에 업적이 기록되었습니다.",
+          "영락 연호 · 만주 영토 확장 · 신라 구원 · 광개토대왕릉비",
+          "ㄱㄱㅌㄷㅇ"
+        ],
+        summary: "고구려의 영토를 만주와 요동 일대까지 크게 확장하고 신라를 도와 한반도 남부까지 영향력을 넓혀 고구려 전성기를 연 정복 군주입니다."
+      },
+      {
+        id: 11, level: "MIDDLE", name: "왕건", aliases: ["태조왕건", "고려태조"], categoryName: "한국사 · 고려 건국",
+        hints: [
+          "10세기 전반 송악(개성)을 중심으로 한반도에서 활동했습니다.",
+          "궁예의 부하 장수로 활약하다가 고려를 건국한 초대 국왕(태조)입니다.",
+          "지방 호족들을 포섭하기 위해 결혼 정책과 사성(왕씨 성 하사) 정책을 적극적으로 펼쳤습니다.",
+          "918년 고려를 건국하고 신라의 항복과 후백제 격파를 통해 936년 후삼국을 통일했습니다.",
+          "고려 건국 · 후삼국 통일 · 호족 통합 정책 · 훈요 10조",
+          "ㅇㄱ"
+        ],
+        summary: "분열된 후삼국을 재통일하여 민족의 재통합을 이루고, 북진 정책과 훈요 10조를 통해 고려 왕조의 기틀을 세운 창업 군주입니다."
+      },
+      {
+        id: 12, level: "MIDDLE", name: "이성계", aliases: ["조선태조", "태조이성계"], categoryName: "한국사 · 조선 건국",
+        hints: [
+          "14세기 말 고려 말기에서 조선 초기로 넘어가는 격변기에 활동했습니다.",
+          "홍건적과 왜구를 물리치며 성장한 신흥 무인 세력의 대표이자 조선의 초대 국왕입니다.",
+          "요동 정벌을 위해 출정했다가 압록강 위화도에서 군대를 되돌려 정권을 장악했습니다.",
+          "신진 사대부(정도전 등)와 손을 잡고 과전법을 실시한 뒤 1392년 조선을 건국했습니다.",
+          "위화도 회군 · 황산대첩 · 1392년 조선 건국 · 한양 천도",
+          "ㅇㅅㄱ"
+        ],
+        summary: "위화도 회군으로 정치적 실권을 장악한 뒤 혁명파 사대부와 함께 고려를 무너뜨리고 새 왕조 조선을 개창한 초대 국왕입니다."
+      },
+      {
+        id: 13, level: "MIDDLE", name: "공자", aliases: ["공구"], categoryName: "도덕/세계사 · 동양사상",
+        hints: [
+          "기원전 6세기~5세기 중국 춘추시대 노나라에서 활동했습니다.",
+          "동양 유교 사상을 창시한 사상가이자 교육자입니다.",
+          "\"자기가 원하지 않는 바를 남에게 행하지 말라(기소불욕 물시어인).\"",
+          "인간 내면의 사랑인 '인(仁)'과 사회 규범인 '예(禮)'의 조화를 강조하며 제자들과 《논어》의 토대를 남겼습니다.",
+          "유교 창시자 · 인(仁)과 예(禮) · 덕치주의 · 논어",
+          "ㄱㅈ"
+        ],
+        summary: "춘추전국시대의 혼란을 극복하기 위해 도덕적 수양과 인의예지 실천을 강조하며 동아시아 유교 문화권의 기틀을 세운 사상가입니다."
+      },
+      {
+        id: 14, level: "MIDDLE", name: "맹자", aliases: ["맹가"], categoryName: "도덕 · 유교 성선설",
+        hints: [
+          "기원전 4세기 중국 전국시대에 활동했습니다.",
+          "공자의 사상을 계승·발전시켜 '아성'으로 불리는 유학자입니다.",
+          "어린아이가 우물에 빠지려 하면 누구나 조건 없이 깜짝 놀라 구하려 한다며 '측은지심'을 설명했습니다.",
+          "인간의 본성이 선하다는 '성선설'과 백성을 근본으로 삼는 '민본주의(왕도 정치)'를 주장했습니다.",
+          "성선설 · 사단(측은지심) · 왕도 정치 · 맹모삼천지교",
+          "ㅁㅈ"
+        ],
+        summary: "인간이 태어날 때부터 선한 마음(사단)을 지니고 있다는 성선설을 정립하고, 덕으로 백성을 다스리는 왕도 정치를 강조했습니다."
+      },
+      {
+        id: 15, level: "MIDDLE", name: "진시황", aliases: ["진시황제", "영정"], categoryName: "세계사 · 중국 고대사",
+        hints: [
+          "기원전 3세기 후반 중국 셴양(함양)을 수도로 활동했습니다.",
+          "기원전 221년 춘추전국시대를 끝내고 중국을 최초로 통일한 초대 황제입니다.",
+          "사후 자신의 무덤을 지키게 하려고 수천 개의 실물 크기 흙 인형(병마용)을 제작했습니다.",
+          "전국에 군현제를 실시하고 문자·화폐·도량형을 통일했으며 만리장성을 축조했습니다.",
+          "중국 최초 통일 · 군현제 · 만리장성 · 분서갱유 · 병마용",
+          "ㅈㅅㅎ"
+        ],
+        summary: "분열된 중국을 최초로 통일하여 황제 지배 체제와 중앙집권 제도를 확립하고 문자와 도량형을 통일한 진나라의 황제입니다."
+      },
+      {
+        id: 16, level: "MIDDLE", name: "칭기즈 칸", aliases: ["징기스칸", "테무진"], categoryName: "세계사 · 몽골 제국",
+        hints: [
+          "12세기 말~13세기 초 몽골 초원과 유라시아 대륙에서 활동했습니다.",
+          "분열된 유목 부족들을 통합해 대제국의 기틀을 세운 정복 군주입니다.",
+          "본명은 '테무진'이며, 뛰어난 기병 전술과 역참제 기반 교역망으로 동서 교류를 촉진했습니다.",
+          "1206년 몽골 부족을 통일하여 '대칸'에 추대되고 유라시아 대제국 건설을 시작했습니다.",
+          "몽골 제국 건국 · 테무진 · 유라시아 대제국 · 역참제",
+          "ㅊㄱㅈ ㅋ"
+        ],
+        summary: "몽골 유목 부족을 통합해 인류 역사상 가장 광대한 대제국의 토대를 마련하고 유라시아의 동서 교역을 연결한 정복자입니다."
+      },
+      {
+        id: 17, level: "MIDDLE", name: "소크라테스", aliases: [], categoryName: "도덕/세계사 · 그리스 철학",
+        hints: [
+          "기원전 5세기 고대 그리스 아테네에서 활동했습니다.",
+          "직접 저서를 남기지 않고 제자 플라톤의 대화편으로 사상이 전해진 철학자입니다.",
+          "\"너 자신을 알라. 성찰하지 않는 삶은 살 가치가 없다.\"",
+          "상대방과의 대화를 통해 스스로 무지를 깨닫게 하는 '산파술'을 펼치다 독배를 마시고 죽음을 맞이했습니다.",
+          "너 자신을 알라 · 무지의 지 · 산파술 · 아테네 철학자",
+          "ㅅㅋㄹㅌㅅ"
+        ],
+        summary: "소피스트의 상대주의에 맞서 보편적 진리와 도덕적 성찰을 역설하며 서양 윤리학의 기초를 세운 고대 아테네의 철학자입니다."
+      },
+      {
+        id: 18, level: "MIDDLE", name: "플라톤", aliases: [], categoryName: "도덕/세계사 · 그리스 철학",
+        hints: [
+          "기원전 4세기 고대 그리스 아테네에서 활동했습니다.",
+          "소크라테스의 수제자이자 최초의 고등교육기관 '아카데미아'를 세운 철학자입니다.",
+          "동굴 벽에 비친 그림자만 보고 실재라 믿는 죄수들의 '동굴의 비유'를 제시했습니다.",
+          "저서 《국가》에서 이상 세계인 '이데아'론과 철학자가 다스리는 '철인 정치'를 주장했습니다.",
+          "이데아론 · 저서 《국가》 · 철인 통치 · 아카데미아",
+          "ㅍㄹㅌ"
+        ],
+        summary: "감각적 현실 너머에 영원불변한 본질의 세계인 이데아가 존재한다고 보았으며, 지혜로운 철학자가 통치하는 이상 국가를 구상했습니다."
+      },
+      {
+        id: 19, level: "MIDDLE", name: "아리스토텔레스", aliases: [], categoryName: "도덕/세계사 · 그리스 철학",
+        hints: [
+          "기원전 4세기 고대 그리스 마케도니아와 아테네에서 활동했습니다.",
+          "플라톤의 제자이자 알렉산드로스 대왕의 스승으로 '만학의 아버지'라 불립니다.",
+          "\"인간은 본성적으로 정치적(사회적) 동물이다.\"",
+          "《니코마코스 윤리학》에서 지나침과 모자람을 피하는 '중용'의 덕과 행복을 강조했습니다.",
+          "중용의 덕 · 만학의 아버지 · 인간은 사회적 동물",
+          "ㅇㄹㅅㅌㅌㄹㅅ"
+        ],
+        summary: "현실 세계의 경험과 관찰을 중시하여 서양 학문의 체계를 세웠으며, 중용의 실천을 통한 덕 있는 삶을 최고의 행복으로 보았습니다."
+      },
+      {
+        id: 20, level: "MIDDLE", name: "나폴레옹", aliases: ["나폴레옹보나파르트"], categoryName: "세계사 · 근대 유럽",
+        hints: [
+          "18세기 말~19세기 초 프랑스와 유럽 전역을 무대로 활동했습니다.",
+          "포병 장교로 출발해 프랑스 제1제국의 황제 자리에 오른 군인이자 정치가입니다.",
+          "\"내 사전에 불가능이란 단어는 없다.\"",
+          "나폴레옹 법전을 편찬하고 대륙봉쇄령을 내렸으며 유럽 정복 전쟁으로 자유주의와 민족주의를 확산시켰습니다.",
+          "프랑스 황제 · 나폴레옹 법전 · 대륙봉쇄령 · 워털루 전투",
+          "ㄴㅍㄹㅇ"
+        ],
+        summary: "프랑스 혁명의 혼란을 수습하고 황제에 올라 유럽 질서를 재편했으며, 법전 편찬과 정복을 통해 근대 시민사회 이념을 전 유럽에 퍼뜨렸습니다."
+      },
+      {
+        id: 21, level: "MIDDLE", name: "링컨", aliases: ["에이브러햄링컨", "아브라함링컨"], categoryName: "세계사 · 미국 근대사",
+        hints: [
+          "19세기 중반 미국 워싱턴 D.C.를 중심으로 활동했습니다.",
+          "통나무집에서 태어나 변호사를 거쳐 미국의 제16대 대통령을 지냈습니다.",
+          "\"국민의, 국민에 의한, 국민을 위한 정부는 이 땅에서 결코 사라지지 않을 것이다.\"",
+          "미국 남북전쟁을 승리로 이끌어 연방 분열을 막고 '노예 해방 선언'을 발표했습니다.",
+          "미국 남북전쟁 · 노예 해방 선언 · 게티즈버그 연설",
+          "ㄹㅋ"
+        ],
+        summary: "남북전쟁에서 북부를 승리로 이끌어 미국 연방의 통일을 지키고 노예제를 폐지함으로써 민주주의와 인권의 상징이 된 대통령입니다."
+      },
+      {
+        id: 22, level: "MIDDLE", name: "간디", aliases: ["마하트마간디"], categoryName: "세계사/도덕 · 인도 독립",
+        hints: [
+          "20세기 전반 남아프리카 공화국과 인도에서 활동했습니다.",
+          "'위대한 영혼(마하트마)'으로 불린 인도의 민족운동가이자 사상가입니다.",
+          "\"눈에는 눈으로 맞서면 온 세상이 장님이 될 뿐이다.\"",
+          "영국 식민 지배에 맞서 비폭력·불복종 운동과 물레 잣기(국산품 애용), 소금 행진을 이끌었습니다.",
+          "인도 독립운동 · 비폭력 불복종 · 소금 행진 · 스와라지",
+          "ㄱㄷ"
+        ],
+        summary: "폭력에 폭력으로 맞서지 않는 비폭력 저항과 시민 불복종 운동을 통해 인도의 독립을 이끈 평화주의 민족 지도자입니다."
+      },
+      {
+        id: 23, level: "MIDDLE", name: "마르크스", aliases: ["카를마르크스", "칼마르크스"], categoryName: "사회/세계사 · 사회주의",
+        hints: [
+          "19세기 독일에서 태어나 프랑스, 영국 런던에서 주로 활동했습니다.",
+          "산업혁명기 자본주의의 모순을 비판한 독일 출신 철학자이자 경제학자입니다.",
+          "\"만국의 노동자여, 단결하라! 노동자가 잃을 것은 쇠사슬뿐이다.\"",
+          "엥겔스와 함께 《공산당 선언》을 발표하고 《자본론》을 저술해 사회주의 사상을 체계화했습니다.",
+          "《자본론》 · 《공산당 선언》 · 과학적 사회주의 · 계급 투쟁",
+          "ㅁㄹㅋㅅ"
+        ],
+        summary: "자유방임적 산업자본주의의 빈부격차와 노동 착취를 분석하고, 사유재산 폐지와 평등한 사회 건설을 주장해 현대사에 큰 영향을 미쳤습니다."
+      },
+      {
+        id: 24, level: "MIDDLE", name: "애덤 스미스", aliases: ["아담스미스", "스미스"], categoryName: "사회 · 고전경제학",
+        hints: [
+          "18세기 영국 스코틀랜드에서 활동했습니다.",
+          "근대 경제학의 아버지로 불리는 영국의 도덕철학자이자 경제학자입니다.",
+          "핀 공장의 분업 사례를 들며 자유로운 경쟁과 분업이 국부를 증대시킨다고 설명했습니다.",
+          "저서 《국부론》에서 시장 가격 기구인 '보이지 않는 손'과 자유방임주의를 주장했습니다.",
+          "《국부론》 · 보이지 않는 손 · 자유방임주의 · 작은 정부",
+          "ㅇㄷ ㅅㅁㅅ"
+        ],
+        summary: "국가의 시장 개입을 최소화하고 개인의 자유로운 경제 활동을 보장할 때 '보이지 않는 손'에 의해 사회 전체의 부가 커진다고 본 경제학자입니다."
+      },
+      {
+        id: 25, level: "MIDDLE", name: "몽테스키외", aliases: ["샤를드몽테스키외"], categoryName: "사회 · 민주주의 원리",
+        hints: [
+          "18세기 프랑스 보르도와 파리에서 활동했습니다.",
+          "프랑스의 법학자이자 계몽사상가입니다.",
+          "\"권력을 가진 자는 그것을 남용하기 쉽다. 권력이 권력을 멈추게 해야 한다.\"",
+          "저서 《법의 정신》에서 입법·행정·사법의 '삼권분립'과 견제와 균형의 원리를 주장했습니다.",
+          "삼권분립 · 《법의 정신》 · 입법·행정·사법 권력 분립",
+          "ㅁㅌㅅㅋㅇ"
+        ],
+        summary: "국가 권력의 독점과 남용을 막기 위해 권력을 입법부·행정부·사법부로 나누어야 한다는 삼권분립 원칙을 확립했습니다."
+      },
+      {
+        id: 26, level: "MIDDLE", name: "루소", aliases: ["장자크루소"], categoryName: "사회/세계사 · 사회계약설",
+        hints: [
+          "18세기 스위스 제네바에서 태어나 프랑스에서 활동했습니다.",
+          "프랑스 혁명에 사상적 영향을 미친 계몽사상가이자 교육사상가입니다.",
+          "\"자연으로 돌아가라! 인간은 자유롭게 태어났으나 어디서나 쇠사슬에 묶여 있다.\"",
+          "《사회계약론》에서 주권은 오직 국민에게 있다는 '국민주권론'과 직접민주주의, 교육 소설 《에밀》을 썼습니다.",
+          "《사회계약론》 · 국민주권론 · 일반의지 · 《에밀》",
+          "ㄹㅅ"
+        ],
+        summary: "모든 시민의 공통된 뜻인 '일반의지'에 따른 통치와 국민주권 원리를 주장하여 프랑스 혁명과 근대 민주주의 발전에 기여했습니다."
+      },
+      {
+        id: 27, level: "MIDDLE", name: "뉴턴", aliases: ["아이작뉴턴", "뉴튼"], categoryName: "과학 · 물리학",
+        hints: [
+          "17세기 중반~18세기 초 영국 케임브리지와 런던에서 활동했습니다.",
+          "고전역학과 미적분학의 토대를 세운 영국의 물리학자이자 수학자입니다.",
+          "사과가 땅에 떨어지는 현상을 보고 달이 지구 주위를 도는 원리와 같은 힘임을 깨달았습니다.",
+          "《프린키피아》에서 운동 3법칙(관성·가속도·작용반작용)과 만유인력의 법칙을 발표했습니다.",
+          "만유인력의 법칙 · 운동 3법칙 · 프리즘 빛 분산 · 《프린키피아》",
+          "ㄴㅌ"
+        ],
+        summary: "운동 법칙과 만유인력의 법칙을 통해 천상과 지상의 물리 법칙을 하나로 통합하여 근대 과학혁명을 완성한 물리학자입니다."
+      },
+      {
+        id: 28, level: "MIDDLE", name: "아인슈타인", aliases: ["알베르트아인슈타인"], categoryName: "과학 · 현대물리학",
+        hints: [
+          "20세기 전반 독일, 스위스, 미국을 무대로 활동했습니다.",
+          "스위스 특허청 직원으로 일하며 현대 물리학의 혁명을 일으킨 이론물리학자입니다.",
+          "\"상상력은 지식보다 중요하다. 신은 주사위 놀이를 하지 않는다.\"",
+          "특수·일반 상대성 이론(E=mc²)을 발표하고 빛의 입자성을 증명한 광전 효과로 노벨상을 받았습니다.",
+          "상대성 이론 · E=mc² · 광전 효과 · 노벨 물리학상",
+          "ㅇㅇㅅㅌㅇ"
+        ],
+        summary: "시간과 공간이 절대적이지 않다는 상대성 이론으로 현대 물리학의 패러다임을 바꾸고, 광전 효과 규명으로 노벨 물리학상을 받았습니다."
+      },
+      {
+        id: 29, level: "MIDDLE", name: "라이트 형제", aliases: ["라이트형제", "라이트"], categoryName: "과학 · 발명",
+        hints: [
+          "20세기 초 미국 오하이오주와 키티호크 해변에서 활동했습니다.",
+          "자전거 수리점을 운영하며 하늘을 날 꿈을 키운 두 형제 발명가입니다.",
+          "직접 바람 터널(풍동) 실험 장치를 만들어 수많은 날개 모양의 양력을 측정했습니다.",
+          "1903년 인류 최초의 동력 유인 비행기 '플라이어 1호' 비행에 성공했습니다.",
+          "최초의 동력 비행기 · 플라이어 1호 · 키티호크 비행",
+          "ㄹㅇㅌ ㅎㅈ"
+        ],
+        summary: "형 윌버와 동생 오빌은 자전거 조종 기술을 응용한 정밀 제어 장치와 엔진을 결합해 인류 최초의 동력 유인 비행에 성공했습니다."
+      },
+      {
+        id: 30, level: "MIDDLE", name: "갈릴레이", aliases: ["갈릴레오갈릴레이", "갈릴레오"], categoryName: "과학 · 천문학/물리",
+        hints: [
+          "16세기 말~17세기 전반 이탈리아 피사와 피렌체에서 활동했습니다.",
+          "실험과 망원경 관측을 중시한 근대 과학의 선구자입니다.",
+          "종교재판소를 나오며 \"그래도 지구는 돈다\"라고 중얼거렸다는 일화가 전해집니다.",
+          "직접 개량한 망원경으로 목성의 위성과 금성의 위상 변화를 관측해 지동설을 입증했습니다.",
+          "망원경 천체 관측 · 지동설 입증 · 피사의 사탑 낙하 실험",
+          "ㄱㄹㄹㅇ"
+        ],
+        summary: "망원경으로 천체를 관측해 천동설의 오류를 밝히고 관성과 낙하 법칙을 탐구하여 근대 과학 방법론의 토대를 닦았습니다."
+      },
+      {
+        id: 31, level: "MIDDLE", name: "다윈", aliases: ["찰스다윈"], categoryName: "과학 · 생물학",
+        hints: [
+          "19세기 영국을 중심으로 활동했으며 젊은 시절 측량선 '비글호'를 타고 세계를 항해했습니다.",
+          "생물의 진화 원리를 밝혀낸 영국의 생물학자이자 박물학자입니다.",
+          "갈라파고스 제도에서 섬마다 먹이에 따라 부리 모양이 다른 핀치새들을 관찰했습니다.",
+          "1859년 《종의 기원》을 출간해 환경에 유리한 개체가 살아남는 '자연선택설'을 발표했습니다.",
+          "진화론 · 《종의 기원》 · 자연선택설 · 갈라파고스 핀치새",
+          "ㄷㅇ"
+        ],
+        summary: "모든 생물이 변이와 자연선택을 통해 진화한다는 진화론을 정립하여 생물학과 인류 지성사에 혁명적 변화를 가져왔습니다."
+      },
+      {
+        id: 32, level: "MIDDLE", name: "마리 퀴리", aliases: ["퀴리", "마리퀴리", "퀴리부인"], categoryName: "과학 · 물리/화학",
+        hints: [
+          "19세기 말~20세기 초 폴란드 출신으로 프랑스 파리에서 활동했습니다.",
+          "최초의 여성 노벨상 수상자이자 물리학상과 화학상을 모두 받은 과학자입니다.",
+          "난방도 안 되는 창고에서 우라늄 광석을 정제하다 방사선 피폭을 겪으면서도 연구를 멈추지 않았습니다.",
+          "새로운 방사성 원소 '폴로늄'과 '라듐'을 발견하고 방사능 연구의 기틀을 세웠습니다.",
+          "라듐 발견 · 폴로늄 · 방사능 연구 · 노벨상 2회 수상",
+          "ㅁㄹ ㅋㄹ"
+        ],
+        summary: "방사능 현상을 규명하고 라듐과 폴로늄을 발견했으며, 제1차 세계대전 당시 이동식 X선 차량으로 부상병 치료에 헌신한 과학자입니다."
+      },
+      {
+        id: 33, level: "MIDDLE", name: "에디슨", aliases: ["토머스에디슨", "토마스에디슨"], categoryName: "과학 · 발명",
+        hints: [
+          "19세기 후반~20세기 초 미국 뉴저지주 멘로파크에서 활동했습니다.",
+          "1,000개가 넘는 특허를 등록한 미국의 발명왕이자 기업가입니다.",
+          "\"천재는 1%의 영감과 99%의 땀으로 이루어진다.\"",
+          "실용적인 백열전구, 축음기, 영사기를 개발해 전기 에너지와 대중문화 시대를 열었습니다.",
+          "백열전구 상용화 · 축음기 · 발명왕 · 멘로파크 연구소",
+          "ㅇㄷㅅ"
+        ],
+        summary: "산업 연구소를 설립해 백열전구와 축음기 등 생활을 바꾼 수많은 발명품을 상용화하며 인류의 밤을 밝힌 발명왕입니다."
+      },
+      {
+        id: 34, level: "MIDDLE", name: "멘델", aliases: ["그레고어멘델"], categoryName: "과학 · 유전학",
+        hints: [
+          "19세기 중반 오스트리아 브르노의 수도원에서 활동했습니다.",
+          "수도원 텃밭에서 식물을 재배하며 유전 법칙을 발견한 '유전학의 아버지'입니다.",
+          "7년간 약 2만 8천 그루의 완두콩을 직접 교배하며 형질이 전달되는 비율을 기록했습니다.",
+          "완두콩 실험을 통해 우열의 원리, 분리의 법칙, 독립의 법칙을 발견했습니다.",
+          "유전의 법칙 · 완두콩 교배 실험 · 우열·분리·독립의 법칙",
+          "ㅁㄷ"
+        ],
+        summary: "대립 형질이 뚜렷한 완두콩을 교배 실험하여 부모의 형질이 유전 인자를 통해 자손에게 전달되는 유전의 기본 법칙을 확립했습니다."
+      },
+      {
+        id: 35, level: "MIDDLE", name: "베게너", aliases: ["알프레드베게너"], categoryName: "과학 · 지구과학",
+        hints: [
+          "20세기 초 독일과 그린란드를 무대로 활동했습니다.",
+          "기상학자 출신으로 대륙의 이동을 주장한 지구과학자입니다.",
+          "세계 지도를 보다가 남아메리카 동해안과 아프리카 서해안의 해안선이 퍼즐처럼 맞아떨어지는 점에 주목했습니다.",
+          "과거 모든 대륙이 초대륙 '판게아'로 붙어 있다가 분리·이동했다는 '대륙 이동설'을 발표했습니다.",
+          "대륙 이동설 · 초대륙 판게아 · 해안선 일치 · 화석 분포 증거",
+          "ㅂㄱㄴ"
+        ],
+        summary: "해안선 일치, 화석 분포, 빙하 흔적 등을 근거로 대륙 이동설을 주장해 훗날 판 구조론 탄생의 결정적 토대를 마련했습니다."
+      },
+      {
+        id: 36, level: "MIDDLE", name: "코페르니쿠스", aliases: ["니콜라우스코페르니쿠스"], categoryName: "과학 · 천문학",
+        hints: [
+          "16세기 전반 폴란드에서 활동했습니다.",
+          "성직자이자 천문학자로 근대 과학혁명의 서막을 연 인물입니다.",
+          "교회의 탄압을 우려해 평생 연구한 저서를 임종 직전인 1543년에야 출간했습니다.",
+          "《천구의 회전에 관하여》에서 우주의 중심은 지구가 아니라 태양이라는 '지동설'을 주장했습니다.",
+          "지동설(태양 중심설) · 《천구의 회전에 관하여》 · 과학혁명 시초",
+          "ㅋㅍㄹㄴㅋㅅ"
+        ],
+        summary: "오랜 세월 진리로 믿어졌던 천동설을 부정하고 태양 중심설(지동설)을 발표해 '코페르니쿠스적 전환'이라는 말의 유래가 된 천문학자입니다."
+      },
+      {
+        id: 37, level: "MIDDLE", name: "다 빈치", aliases: ["레오나르도다빈치", "다빈치"], categoryName: "예술/세계사 · 르네상스",
+        hints: [
+          "15세기 말~16세기 초 이탈리아 피렌체와 밀라노에서 활동했습니다.",
+          "회화·조각·건축·해부학·발명 등 모든 분야에 통달한 '르네상스형 만능인'입니다.",
+          "비밀을 지키기 위해 거울에 비추어야 읽히는 '거울 문자'로 수많은 과학 노트를 남겼습니다.",
+          "신비로운 미소의 〈모나리자〉와 〈최후의 만찬〉, 인체 비례도를 그렸습니다.",
+          "모나리자 · 최후의 만찬 · 이탈리아 르네상스 거장",
+          "ㄷ ㅂㅊ"
+        ],
+        summary: "치밀한 자연 관찰과 해부학·원근법 지식을 예술에 접목해 〈모나리자〉 등 불후의 걸작을 남긴 이탈리아 르네상스의 천재 예술가입니다."
+      },
+      {
+        id: 38, level: "MIDDLE", name: "반 고흐", aliases: ["고흐", "빈센트반고흐"], categoryName: "예술 · 근대 미술",
+        hints: [
+          "19세기 후반 네덜란드 출신으로 프랑스 파리와 아를에서 활동했습니다.",
+          "강렬한 색채와 역동적인 붓터치로 내면의 감정을 표현한 후기 인상주의 화가입니다.",
+          "생전에는 지독한 가난 속에 단 한 점의 그림만 팔았으나 사후 전 세계에서 가장 사랑받는 화가가 되었습니다.",
+          "〈별이 빛나는 밤〉, 〈해바라기〉, 〈아를의 침실〉 등의 걸작을 남겼습니다.",
+          "별이 빛나는 밤 · 해바라기 · 후기 인상주의 화가",
+          "ㅂ ㄱㅎ"
+        ],
+        summary: "보색 대비와 소용돌이치는 굵은 붓질로 자신의 영혼과 생명의 에너지를 화폭에 담아낸 네덜란드 출신의 후기 인상주의 거장입니다."
+      },
+      {
+        id: 39, level: "MIDDLE", name: "베토벤", aliases: ["루트비히판베토벤"], categoryName: "예술 · 서양 음악",
+        hints: [
+          "18세기 말 독일 본에서 태어나 19세기 초 오스트리아 빈에서 활동했습니다.",
+          "고전주의 음악을 완성하고 낭만주의 음악의 문을 연 '악성(樂聖)'입니다.",
+          "음악가에게 치명적인 청력 상실을 겪으면서도 불굴의 의지로 위대한 교향곡들을 작곡했습니다.",
+          "교향곡 제5번 〈운명〉, 제9번 〈합창〉, 〈월광 소나타〉 등을 작곡했습니다.",
+          "교향곡 〈운명〉 · 〈합창〉 · 청력 상실 극복 · 악성",
+          "ㅂㅌㅂ"
+        ],
+        summary: "청력을 완전히 잃은 절망 속에서도 인간 정신의 승리를 노래한 불멸의 교향곡들을 남긴 서양 음악사의 거장입니다."
+      },
+      {
+        id: 40, level: "MIDDLE", name: "셰익스피어", aliases: ["윌리엄셰익스피어"], categoryName: "문학/세계사 · 르네상스",
+        hints: [
+          "16세기 말~17세기 초 영국 런던에서 활동했습니다.",
+          "영국인들이 '인도와도 바꾸지 않겠다'고 자부하는 영국 르네상스 대표 극작가입니다.",
+          "\"죽느냐 사느냐, 그것이 문제로다.\"",
+          "4대 비극(〈햄릿〉, 〈오셀로〉, 〈리어왕〉, 〈맥베스〉)과 〈로미오와 줄리엣〉을 집필했습니다.",
+          "햄릿 · 로미오와 줄리엣 · 4대 비극 · 영국 극작가",
+          "ㅅㅇㅅㅍㅇ"
+        ],
+        summary: "인간 내면의 욕망과 갈등, 사랑을 깊이 있는 대사로 그려낸 영국 르네상스 문학 최고의 극작가이자 시인입니다."
+      },
+
+      // ==================== [고등 심화 도전 10명] ====================
+      {
+        id: 41, level: "HIGH", name: "이황", aliases: ["퇴계", "퇴계이황"], categoryName: "한국사/윤리 · 성리학 주리론",
+        hints: [
+          "16세기 조선 중기 경상북도 안동(도산서원)과 한양에서 활동했습니다.",
+          "도덕적 원리인 '이(理)'를 중시한 조선 성리학 주리론의 대표 학자입니다.",
+          "후배 학자 기대승과 8년간 편지를 주고받으며 인간의 감정과 본성에 관한 '사단칠정 논쟁'을 벌였습니다.",
+          "어린 선조를 위해 성학의 핵심을 도표로 정리한 《성학십도》를 저술하고 천 원권 지폐 모델이 되었습니다.",
+          "성리학 주리론 · 사단칠정 논쟁 · 《성학십도》 · 도산서원",
+          "ㅇㅎ"
+        ],
+        summary: "근본 원리인 '이(理)'의 순수성과 도덕적 수양을 강조한 주리론을 확립하여 영남 학파의 조종이 되었으며 일본 성리학에도 큰 영향을 주었습니다."
+      },
+      {
+        id: 42, level: "HIGH", name: "이이", aliases: ["율곡", "율곡이이"], categoryName: "한국사/윤리 · 성리학 주기론",
+        hints: [
+          "16세기 조선 중기 강릉, 파주, 황해도 해주에서 활동했습니다.",
+          "아홉 번의 과거 시험에서 모두 장원 급제해 '구도장원공'으로 불린 주기론 성리학자입니다.",
+          "임진왜란이 일어나기 전 국방 강화를 위해 군사를 양성해야 한다는 '십만양병설'을 건의했습니다.",
+          "현실 사회 개혁을 강조하며 《성학집요》를 쓰고 공납 폐단을 고치기 위한 '수미법'을 제안했습니다.",
+          "성리학 주기론 · 십만양병설 · 수미법 · 《성학집요》",
+          "ㅇㅇ"
+        ],
+        summary: "현실적 기운인 '기(氣)'의 작용과 제도 개혁을 중시한 주기론을 정립하여 기호 학파를 형성했으며, 훗날 대동법 시행의 이론적 토대를 마련했습니다."
+      },
+      {
+        id: 43, level: "HIGH", name: "칸트", aliases: ["임마누엘칸트"], categoryName: "통합사회/윤리 · 의무론",
+        hints: [
+          "18세기 프로이센(독일)의 쾨니히스베르크에서 평생을 보냈습니다.",
+          "행위의 결과가 아닌 도덕 법칙을 따르려는 순수한 '선의지'를 강조한 의무론 윤리학자입니다.",
+          "매일 오후 3시 30분이면 정확히 산책을 해 이웃 사람들이 시계를 맞췄다는 일화가 유명합니다.",
+          "조건 없이 지켜야 할 도덕 법칙인 '정언 명령'과 인간을 수단이 아닌 목적으로 대우할 것을 주장했습니다.",
+          "의무론적 윤리 · 정언 명령 · 선의지 · 《순수이성비판》",
+          "ㅋㅌ"
+        ],
+        summary: "결과주의(공리주의)와 대비되는 의무론의 대표 철학자로, 이성을 지닌 인간을 결코 수단화하지 말고 항상 목적으로 대우해야 한다고 역설했습니다."
+      },
+      {
+        id: 44, level: "HIGH", name: "로크", aliases: ["존로크"], categoryName: "통합사회/정치 · 사회계약설",
+        hints: [
+          "17세기 영국 명예혁명 시기에 활동한 철학자이자 정치사상가입니다.",
+          "경험론 철학의 기초를 세우고 근대 자유민주주의와 천부인권 사상을 정립했습니다.",
+          "인간의 마음은 태어날 때 아무것도 쓰여 있지 않은 '백지(Tabula Rasa)'와 같다고 보았습니다.",
+          "《통치론》에서 생명·자유·재산권 보호를 위한 사회계약과 권력 남용에 맞서는 '저항권'을 주장했습니다.",
+          "천부인권 · 저항권 · 백지설 · 입법·집행권 분립 · 《통치론》",
+          "ㄹㅋ"
+        ],
+        summary: "자연 상태의 인간이 지닌 천부인권을 확실히 보장하기 위해 사회계약을 맺으며, 정부가 국민을 억압할 경우 저항권을 행사할 수 있다고 보았습니다."
+      },
+      {
+        id: 45, level: "HIGH", name: "홉스", aliases: ["토머스홉스", "토마스홉스"], categoryName: "통합사회/정치 · 사회계약설",
+        hints: [
+          "17세기 영국 청교도 혁명과 내전의 혼란기에 활동한 정치철학자입니다.",
+          "성선설을 부정하고 이기적 인간 본성을 전제로 사회계약설을 전개한 사상가입니다.",
+          "국가(권력)가 없는 자연 상태를 '만인에 대한 만인의 투쟁' 상태로 규정했습니다.",
+          "1651년 《리바이어던》에서 평화와 질서를 위해 모든 권리를 절대 군주에게 양도해야 한다고 보았습니다.",
+          "《리바이어던》 · 만인에 대한 만인의 투쟁 · 절대군주정 옹호",
+          "ㅎㅅ"
+        ],
+        summary: "왕권신수설이 아닌 사회계약을 통해 국가의 기원을 설명하면서도, 내전과 혼란을 막기 위해 군주에게 절대 권력을 위임해야 한다고 주장했습니다."
+      },
+      {
+        id: 46, level: "HIGH", name: "케인스", aliases: ["존메이너드케인스"], categoryName: "통합사회/경제 · 수정자본주의",
+        hints: [
+          "20세기 전반 영국 케임브리지와 런던을 중심으로 활동했습니다.",
+          "대공황 극복을 위해 정부의 적극적인 시장 개입을 주장한 거시경제학의 창시자입니다.",
+          "\"장기적으로 보면 우리는 모두 죽는다. 폭풍우 속에서 시장이 알아서 잠잠해지길 기다려선 안 된다.\"",
+          "유효수요 창출을 위한 정부의 공공사업 투자와 복지 확대를 강조해 '수정자본주의'를 열었습니다.",
+          "수정자본주의 · 유효수요 이론 · 정부 시장 개입 · 뉴딜 정책",
+          "ㅋㅇㅅ"
+        ],
+        summary: "1929년 세계 대공황이라는 시장 실패를 해결하기 위해 정부의 적극적 재정 지출과 시장 개입을 주장하여 현대 경제 정책의 틀을 바꾸었습니다."
+      },
+      {
+        id: 47, level: "HIGH", name: "정지용", aliases: [], categoryName: "문학 · 한국 현대시",
+        hints: [
+          "1920~1930년대 일제강점기 충북 옥천 출신으로 서울과 일본 교토에서 활동했습니다.",
+          "감각적이고 세련된 이미지(심상)를 구사한 한국 모더니즘 시의 선구자입니다.",
+          "\"넓은 벌 동쪽 끝으로 옛이야기 지줄대는 실개천이 휘돌아 나가고... 그곳이 차마 꿈엔들 잊힐리야.\"",
+          "고향에 대한 그리움을 감각적 심상으로 형상화한 대표작 〈향수〉와 〈유리창〉을 발표했습니다.",
+          "〈향수〉 · 〈유리창〉 · 감각적 심상 · 한국 모더니즘 시",
+          "ㅈㅈㅇ"
+        ],
+        summary: "정교한 언어 조탁과 선명한 시각적·청각적 이미지 활용을 통해 한국 현대 시문학의 예술적 수준을 한 단계 끌어올린 시인입니다."
+      },
+      {
+        id: 48, level: "HIGH", name: "이상", aliases: ["김해경"], categoryName: "문학 · 모더니즘 소설/시",
+        hints: [
+          "1930년대 일제강점기 경성(서울)과 일본 도쿄에서 활동했습니다.",
+          "본명은 김해경이며, 건축기사 출신으로 파격적인 실험 문학을 선보인 모더니즘 작가입니다.",
+          "\"박제가 되어 버린 천재를 아시오? 나는 유쾌하오. 이런 때 연애까지가 유쾌하오.\"",
+          "근대 자본주의와 식민지 지식인의 자의식 분열을 다룬 소설 〈날개〉와 연작시 〈오감도〉를 썼습니다.",
+          "소설 〈날개〉 · 연작시 〈오감도〉 · 김해경 · 초현실주의",
+          "ㅇㅅ"
+        ],
+        summary: "기존 문학의 형식과 문법을 해체한 실험적 작품들을 통해 1930년대 근대 도시 문명 속에서 소외된 인간의 내면을 파헤친 천재 작가입니다."
+      },
+      {
+        id: 49, level: "HIGH", name: "닐스 보어", aliases: ["보어"], categoryName: "통합과학/물리 · 원자 모형",
+        hints: [
+          "20세기 전반 덴마크 코펜하겐을 중심으로 활동했습니다.",
+          "양자역학 발전과 원자 구조 규명에 결정적 공헌을 한 덴마크의 물리학자입니다.",
+          "전자가 원자핵 주위를 아무 궤도로나 도는 것이 아니라 특정 에너지를 가진 정해진 궤도만 돈다고 보았습니다.",
+          "수소 원자의 선 스펙트럼을 설명하는 '양자화된 궤도 원자 모형'을 발표해 노벨 물리학상을 받았습니다.",
+          "보어 원자 모형 · 전자 껍질(궤도) · 수소 선 스펙트럼 · 양자역학",
+          "ㄴㅅ ㅂㅇ"
+        ],
+        summary: "전자가 특정 에너지 준위의 궤도에서만 존재하며 궤도 간 전이 시 빛을 흡수·방출한다는 원자 모형을 제시해 통합과학 원소 스펙트럼의 핵심이 되었습니다."
+      },
+      {
+        id: 50, level: "HIGH", name: "파스퇴르", aliases: ["루이파스퇴르"], categoryName: "생명과학 · 미생물학",
+        hints: [
+          "19세기 후반 프랑스 파리를 중심으로 활동했습니다.",
+          "백조목 플라스크 실험으로 자연발생설을 완전히 부정한 프랑스의 화학자이자 미생물학자입니다.",
+          "S자 모양으로 구부러진 플라스크 속 고기즙이 미생물이 들어가지 않는 한 썩지 않음을 증명했습니다.",
+          "저온살균법을 개발하고 탄저병과 광견병 백신을 만들어 현대 의학과 공중보건에혁명을 일으켰습니다.",
+          "생물속생설 입증 · 백조목 플라스크 · 저온살균법 · 광견병 백신",
+          "ㅍㅅㅌㄹ"
+        ],
+        summary: "미생물이 저절로 생겨난다는 자연발생설을 타파하고 백신 개발과 저온살균법을 확립하여 인류의 평균 수명을 획기적으로 늘린 과학자입니다."
+      }
+    ];
+
+    /**
+     * 3. Firebase 초기화 및 인증 (Rule 1, 2, 3 준수)
+     */
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    async function initFirebaseService() {
+      const dot = document.getElementById('netStatusDot');
+      const txt = document.getElementById('netStatusText');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error("로컬 환경");
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          await new Promise((resolve) => {
+            const unsub = onAuthStateChanged(auth, (u) => {
+              if (u) {
+                currentUser = u;
+                unsub();
+                resolve();
+              }
+            });
+          });
+        }
+
+        firebaseReady = true;
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        if (txt) txt.textContent = "실시간 서버 연결됨";
+      } catch (err) {
+        firebaseReady = false;
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-rose-400";
+        if (txt) txt.textContent = "오프라인 (솔로 전용)";
+      }
+    }
+
+    /**
+     * 4. Web Audio API 효과음 엔진
+     */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'flip') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.12);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'correct') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.35);
+          });
+        } else if (type === 'wrong') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(165, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + times[i]);
+            gain.gain.setValueAtTime(0.2, now + times[i]);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + times[i]);
+            osc.stop(now + times[i] + 0.35);
+          });
+        }
+      } catch (e) {}
+    }
+
+    window.toggleSound = function () {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').className = soundEnabled
+        ? 'fa-solid fa-volume-high'
+        : 'fa-solid fa-volume-xmark text-slate-500';
+      if (soundEnabled) playSound('flip');
+    };
+
+    /**
+     * 5. 전역 상태 및 문제 출제 유틸 (중등 80% + 고등 심화 20% 혼합 지원)
+     */
+    const state = {
+      activeMode: 'solo', // 'solo' | 'online'
+      soloDiff: 'MIXED',  // 'MIXED' | 'MIDDLE' | 'HIGH'
+      soloTotalRounds: 5,
+      soloUseChoices: false,
+      soloQuestions: [],
+      soloIndex: 0,
+      openedCards: [false, false, false, false, false, false],
+      currentPotentialPoints: 1000,
+      soloScore: 0,
+      soloCorrect: 0,
+      roundOver: false,
+      soloHistory: [],
+
+      // 온라인 멀티플레이어
+      roomCode: null,
+      roomUnsub: null,
+      roomData: null,
+      myUid: null,
+      myNickname: '',
+      onlinePenaltyUntil: 0,
+      penaltyTimerId: null,
+      lastOnlineRound: -1,
+      lastOnlineStatus: ''
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestionSet(diffMode, count) {
+      const middlePool = shuffleArray(PEOPLE_DB.filter(p => p.level === 'MIDDLE'));
+      const highPool = shuffleArray(PEOPLE_DB.filter(p => p.level === 'HIGH'));
+
+      if (diffMode === 'MIDDLE') {
+        return middlePool.slice(0, Math.min(count, middlePool.length));
+      }
+      if (diffMode === 'HIGH') {
+        return highPool.slice(0, Math.min(count, highPool.length));
+      }
+
+      // MIXED: 중등 필수 위주 + 약 20% 비율로 고등 심화 출제 (5문제당 1문제꼴)
+      const highCount = Math.max(1, Math.round(count * 0.2));
+      const midCount = Math.max(1, count - highCount);
+      const selected = [
+        ...middlePool.slice(0, midCount),
+        ...highPool.slice(0, highCount)
+      ];
+      return shuffleArray(selected);
+    }
+
+    function normalizeText(str) {
+      return str.replace(/\s+/g, '').replace(/[·ㆍ\-\(\)]/g, '').toLowerCase();
+    }
+
+    function checkAnswerMatch(person, userInput) {
+      const norm = normalizeText(userInput);
+      return (
+        normalizeText(person.name) === norm ||
+        person.aliases.some(alias => normalizeText(alias) === norm)
+      );
+    }
+
+    function getDiffLabel(diffCode) {
+      if (diffCode === 'MIDDLE') return '중등 필수만 (40명)';
+      if (diffCode === 'HIGH') return '🔥 고등 심화만 (10명)';
+      return '중등 필수 + 고등 보너스 혼합';
+    }
+
+    /**
+     * 6. 초기화 & 홈 화면 제어
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      bindSoloDiffButtons();
+      initFirebaseService();
+    });
+
+    function bindSoloDiffButtons() {
+      const btns = document.querySelectorAll('.solo-diff-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => {
+            b.classList.remove('active', 'border-amber-500', 'bg-amber-500/20', 'text-amber-300');
+            b.classList.add('border-indigo-800/80', 'bg-academy-800/60', 'text-slate-300');
+          });
+          btn.classList.add('active', 'border-amber-500', 'bg-amber-500/20', 'text-amber-300');
+          btn.classList.remove('border-indigo-800/80', 'bg-academy-800/60', 'text-slate-300');
+          state.soloDiff = btn.dataset.val;
+        });
+      });
+    }
+
+    window.selectHomeTab = function (tab) {
+      const tabSolo = document.getElementById('tabSolo');
+      const tabOnline = document.getElementById('tabOnline');
+      const soloPanel = document.getElementById('soloConfigPanel');
+      const onlinePanel = document.getElementById('onlineConfigPanel');
+
+      if (tab === 'solo') {
+        tabSolo.className = "py-2.5 px-4 rounded-lg font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 text-academy-950 shadow-md";
+        tabOnline.className = "py-2.5 px-4 rounded-lg font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 text-slate-400 hover:text-white";
+        soloPanel.classList.remove('hidden');
+        onlinePanel.classList.add('hidden');
+      } else {
+        tabOnline.className = "py-2.5 px-4 rounded-lg font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 text-academy-950 shadow-md";
+        tabSolo.className = "py-2.5 px-4 rounded-lg font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 text-slate-400 hover:text-white";
+        onlinePanel.classList.remove('hidden');
+        soloPanel.classList.add('hidden');
+        document.getElementById('onlineHomeAlert').classList.add('hidden');
+      }
+    };
+
+    function showOnlineHomeAlert(msg, isError = true) {
+      const box = document.getElementById('onlineHomeAlert');
+      box.classList.remove('hidden');
+      box.className = isError
+        ? "rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center gap-2 bg-rose-950/80 text-rose-200 border border-rose-700"
+        : "rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center gap-2 bg-indigo-950/80 text-indigo-200 border border-indigo-700";
+      box.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation text-rose-400' : 'fa-spinner fa-spin text-amber-400'}"></i> <span>${msg}</span>`;
+    }
+
+    /**
+     * 7. 6개 3D 플립 힌트 카드 렌더링 & 선택 열기 로직
+     */
+    function renderHintCards(person, forceRevealAll = false) {
+      const grid = document.getElementById('hintCardsGrid');
+      grid.innerHTML = HINT_CARDS_META.map(meta => {
+        const isFlipped = forceRevealAll || state.openedCards[meta.idx];
+        const isChosung = meta.idx === 5;
+
+        return `
+          <div id="hintCard_${meta.idx}" onclick="flipHintCard(${meta.idx})" class="flip-card perspective-1000 h-32 sm:h-36 cursor-pointer select-none ${isFlipped ? 'flipped' : ''}">
+            <div class="flip-card-inner">
+              <!-- 카드 앞면 (닫힌 상태: 제목 + 차감 점수 표시) -->
+              <div class="flip-card-front bg-academy-900/95 hover:bg-academy-800 border-2 border-indigo-800/80 hover:border-amber-400/70 p-4 flex flex-col justify-between shadow-lg transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold ${meta.accent} flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-md bg-academy-950 border border-indigo-800 font-mono text-[11px] flex items-center justify-center text-white">${meta.idx + 1}</span>
+                    <i class="fa-solid ${meta.icon}"></i> ${meta.title}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg border text-xs font-mono font-black ${meta.badgeBg}">
+                    -${meta.cost}점
+                  </span>
+                </div>
+
+                <div class="text-center my-auto">
+                  <div class="text-xs text-slate-400">${meta.desc}</div>
+                  <div class="text-[11px] text-amber-400/90 font-semibold mt-1">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i>클릭하여 단서 열기
+                  </div>
+                </div>
+              </div>
+
+              <!-- 카드 뒷면 (열린 상태: 실제 단서 공개) -->
+              <div class="flip-card-back bg-gradient-to-br from-academy-800 to-academy-900 border-2 border-amber-500/60 p-4 flex flex-col justify-between shadow-xl">
+                <div class="flex items-center justify-between border-b border-indigo-800/70 pb-1.5">
+                  <span class="text-xs font-bold ${meta.accent} flex items-center gap-1.5">
+                    <i class="fa-solid ${meta.icon}"></i> ${meta.title}
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">-${meta.cost}점 적용됨</span>
+                </div>
+
+                <div class="my-auto overflow-y-auto pt-1">
+                  <p class="${isChosung ? 'font-mono text-xl sm:text-2xl font-black tracking-widest text-rose-300 text-center' : 'text-xs sm:text-sm text-slate-100 leading-relaxed font-medium'}">
+                    ${person.hints[meta.idx]}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateOpenedStatsUI();
+    }
+
+    window.flipHintCard = function (idx) {
+      if (state.roundOver) return;
+      if (state.openedCards[idx]) return; // 이미 연 카드는 중복 차감 없음
+
+      state.openedCards[idx] = true;
+      const cost = HINT_CARDS_META[idx].cost;
+      state.currentPotentialPoints = Math.max(100, state.currentPotentialPoints - cost);
+
+      playSound('flip');
+      const cardEl = document.getElementById(`hintCard_${idx}`);
+      if (cardEl) cardEl.classList.add('flipped');
+
+      updateOpenedStatsUI();
+    };
+
+    function updateOpenedStatsUI() {
+      const openedCount = state.openedCards.filter(Boolean).length;
+      document.getElementById('openedCountText').textContent = `열람: ${openedCount} / 6장`;
+      document.getElementById('potentialPointsDisplay').textContent = `${state.currentPotentialPoints.toLocaleString()}점`;
+    }
+
+    function updateLevelBadgeUI(person) {
+      const badge = document.getElementById('levelBadge');
+      if (person.level === 'HIGH') {
+        badge.className = "px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-black animate-pulse";
+        badge.innerHTML = `🔥 고등 심화 도전 (+200 보너스)`;
+      } else {
+        badge.className = "px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold";
+        badge.innerHTML = `📘 중등 필수 인물`;
+      }
+    }
+
+    /**
+     * ==================== [A] 솔로 도전 모드 로직 ====================
+     */
+    window.startSoloGame = function () {
+      initAudio();
+      cleanupOnlineSession();
+
+      state.activeMode = 'solo';
+      state.soloTotalRounds = parseInt(document.getElementById('soloRoundSelect').value, 10);
+      state.soloUseChoices = document.getElementById('soloInputTypeSelect').value === 'choice';
+
+      state.soloQuestions = buildQuestionSet(state.soloDiff, state.soloTotalRounds);
+      state.soloIndex = 0;
+      state.soloScore = 0;
+      state.soloCorrect = 0;
+      state.soloHistory = [];
+
+      showScreen('gameScreen');
+      loadSoloRound();
+    };
+
+    function loadSoloRound() {
+      state.openedCards = [false, false, false, false, false, false];
+      state.currentPotentialPoints = 1000;
+      state.roundOver = false;
+
+      const total = state.soloQuestions.length;
+      const person = state.soloQuestions[state.soloIndex];
+
+      document.getElementById('questionCounterBadge').textContent = `ROUND ${state.soloIndex + 1} / ${total}`;
+      updateLevelBadgeUI(person);
+
+      document.getElementById('onlineRoomChip').classList.add('hidden');
+      document.getElementById('onlineScoreboardStrip').classList.add('hidden');
+      document.getElementById('soloTotalScoreBox').classList.remove('hidden');
+      document.getElementById('soloScoreDisplay').textContent = `${state.soloScore.toLocaleString()}점`;
+
+      document.getElementById('resultRevealCard').classList.add('hidden');
+      document.getElementById('answerInputPanel').classList.remove('hidden');
+      document.getElementById('toggleInputModeBtn').classList.remove('hidden');
+      document.getElementById('giveUpBtn').classList.remove('hidden');
+      document.getElementById('feedbackToast').classList.add('hidden');
+
+      const inputEl = document.getElementById('answerInput');
+      inputEl.disabled = false;
+      inputEl.value = '';
+      document.getElementById('submitAnswerBtn').disabled = false;
+
+      renderHintCards(person, false);
+      syncSoloInputUI();
+
+      if (!state.soloUseChoices) {
+        setTimeout(() => inputEl.focus(), 80);
+      }
+    }
+
+    window.toggleSoloInputType = function () {
+      if (state.activeMode !== 'solo') return;
+      state.soloUseChoices = !state.soloUseChoices;
+      syncSoloInputUI();
+    };
+
+    function syncSoloInputUI() {
+      const textForm = document.getElementById('textAnswerForm');
+      const choicesBox = document.getElementById('choicesBox');
+      const toggleText = document.getElementById('toggleModeText');
+
+      if (state.soloUseChoices && state.activeMode === 'solo') {
+        textForm.classList.add('hidden');
+        choicesBox.classList.remove('hidden');
+        toggleText.textContent = '주관식 직접 입력으로 전환';
+        renderSoloChoices();
+      } else {
+        textForm.classList.remove('hidden');
+        choicesBox.classList.add('hidden');
+        toggleText.textContent = '4지선다 보기로 전환';
+      }
+    }
+
+    function renderSoloChoices() {
+      const q = state.soloQuestions[state.soloIndex];
+      const sameLevel = PEOPLE_DB.filter(p => p.id !== q.id && p.level === q.level);
+      const others = PEOPLE_DB.filter(p => p.id !== q.id && p.level !== q.level);
+      const distractors = [...shuffleArray(sameLevel), ...shuffleArray(others)].slice(0, 3);
+      const options = shuffleArray([q, ...distractors]);
+
+      document.getElementById('choicesGrid').innerHTML = options.map((opt, idx) => `
+        <button type="button" onclick="submitSoloChoice(${opt.id}, this)" class="w-full text-left px-4 py-3.5 rounded-xl bg-academy-950 hover:bg-academy-800 border-2 border-indigo-800 hover:border-amber-400 text-sm sm:text-base font-bold text-slate-100 transition flex items-center gap-3">
+          <span class="w-6 h-6 rounded-lg bg-indigo-950 text-amber-400 font-mono text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span>${opt.name}</span>
+        </button>
+      `).join('');
+    }
+
+    window.submitSoloChoice = function (selectedId, btnEl) {
+      if (state.roundOver) return;
+      const q = state.soloQuestions[state.soloIndex];
+      if (selectedId === q.id) {
+        finishSoloRound(true);
+      } else {
+        playSound('wrong');
+        btnEl.disabled = true;
+        btnEl.classList.remove('border-indigo-800', 'hover:border-amber-400');
+        btnEl.classList.add('border-rose-500/70', 'bg-rose-950/40', 'text-rose-300', 'opacity-60', 'animate-shake');
+        showFeedbackToast('오답입니다! 다른 힌트 카드를 더 열어서 추리해보세요.', 'error');
+      }
+    };
+
+    function finishSoloRound(isSuccess) {
+      state.roundOver = true;
+      const q = state.soloQuestions[state.soloIndex];
+      const bonus = (isSuccess && q.level === 'HIGH') ? 200 : 0;
+      const earned = isSuccess ? (state.currentPotentialPoints + bonus) : 0;
+
+      if (isSuccess) {
+        playSound('correct');
+        state.soloScore += earned;
+        state.soloCorrect += 1;
+        document.getElementById('soloScoreDisplay').textContent = `${state.soloScore.toLocaleString()}점`;
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
+        }
+      } else {
+        playSound('wrong');
+      }
+
+      state.soloHistory.push({
+        person: q,
+        solved: isSuccess,
+        pointsEarned: earned,
+        winnerName: isSuccess ? '나' : '-'
+      });
+
+      // 모든 카드 뒷면 공개
+      renderHintCards(q, true);
+      document.getElementById('answerInputPanel').classList.add('hidden');
+
+      const revealCard = document.getElementById('resultRevealCard');
+      revealCard.classList.remove('hidden');
+
+      const badge = document.getElementById('revealStatusBadge');
+      if (isSuccess) {
+        badge.className = "inline-block px-3 py-1 rounded-full text-xs font-black mb-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        badge.innerHTML = bonus > 0
+          ? `<i class="fa-solid fa-fire mr-1"></i> 정답입니다! (+${state.currentPotentialPoints}점 + 고등 심화 보너스 +${bonus}점 = +${earned}점)`
+          : `<i class="fa-solid fa-circle-check mr-1"></i> 정답입니다! (+${earned}점 획득)`;
+      } else {
+        badge.className = "inline-block px-3 py-1 rounded-full text-xs font-black mb-1.5 bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        badge.innerHTML = `<i class="fa-solid fa-lightbulb mr-1"></i> 정답 공개 (0점)`;
+      }
+
+      document.getElementById('revealName').textContent = q.name;
+      document.getElementById('revealCategoryTag').textContent = q.categoryName;
+      const lvlTag = document.getElementById('revealLevelTag');
+      if (q.level === 'HIGH') {
+        lvlTag.className = "text-xs font-sans font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        lvlTag.textContent = "🔥 고등 심화";
+      } else {
+        lvlTag.className = "text-xs font-sans font-bold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40";
+        lvlTag.textContent = "📘 중등 필수";
+      }
+      document.getElementById('revealSummary').textContent = q.summary;
+
+      const isLast = state.soloIndex >= state.soloQuestions.length - 1;
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.disabled = false;
+      nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      nextBtn.innerHTML = isLast
+        ? `<span>최종 결과 보기</span> <i class="fa-solid fa-trophy"></i>`
+        : `<span>다음 라운드</span> <i class="fa-solid fa-arrow-right"></i>`;
+    }
+
+    function showSoloFinalResults() {
+      playSound('fanfare');
+      showScreen('finalScreen');
+
+      document.getElementById('soloFinalStats').classList.remove('hidden');
+      document.getElementById('onlineFinalLeaderboard').classList.add('hidden');
+
+      const totalQ = state.soloQuestions.length;
+      const accuracy = Math.round((state.soloCorrect / totalQ) * 100);
+      const avgPerQ = state.soloScore / totalQ;
+
+      let rankTitle = "추리 입문자";
+      if (avgPerQ >= 780) rankTitle = "전설의 명탐정";
+      else if (avgPerQ >= 580) rankTitle = "수석 추리학자";
+      else if (avgPerQ >= 380) rankTitle = "예비 고1 우등생";
+
+      document.getElementById('finalTitle').textContent = "솔로 추리 챌린지 완료!";
+      document.getElementById('finalSubtitle').textContent = `총 ${totalQ}라운드 중 ${state.soloCorrect}문제를 맞혔습니다.`;
+      document.getElementById('finalSoloScore').textContent = `${state.soloScore.toLocaleString()}점`;
+      document.getElementById('finalSoloAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('finalSoloRank').textContent = rankTitle;
+
+      renderPlayedHistoryList(state.soloHistory, false);
+    }
+
+    /**
+     * ==================== [B] 공용 입력 핸들러 (솔로 & 온라인 분기) ====================
+     */
+    window.handleTextSubmit = async function (e) {
+      e.preventDefault();
+      if (state.roundOver) return;
+
+      const inputEl = document.getElementById('answerInput');
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        showFeedbackToast('위인의 이름을 입력해주세요!', 'warn');
+        inputEl.focus();
+        return;
+      }
+
+      if (state.activeMode === 'solo') {
+        const q = state.soloQuestions[state.soloIndex];
+        if (checkAnswerMatch(q, raw)) {
+          finishSoloRound(true);
+        } else {
+          playSound('wrong');
+          inputEl.classList.add('animate-shake', 'border-rose-500');
+          setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 420);
+          showFeedbackToast(`'${raw}'은(는) 정답이 아닙니다. 원하는 힌트 카드를 더 열어보세요!`, 'error');
+          inputEl.select();
+        }
+        return;
+      }
+
+      // 온라인 멀티플레이어 정답 제출
+      if (Date.now() < state.onlinePenaltyUntil) return;
+      const data = state.roomData;
+      if (!data || data.status !== 'playing') return;
+
+      const qId = data.questionIds[data.currentRound];
+      const person = PEOPLE_DB.find(p => p.id === qId);
+
+      if (checkAnswerMatch(person, raw)) {
+        // 선착순 정답 적중!
+        state.roundOver = true;
+        playSound('correct');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
+        }
+
+        const bonus = person.level === 'HIGH' ? 200 : 0;
+        const earned = state.currentPotentialPoints + bonus;
+        const me = data.players?.[state.myUid] || { score: 0, correct: 0 };
+
+        const newHistory = [
+          ...(data.history || []),
+          {
+            personId: person.id,
+            solved: true,
+            pointsEarned: earned,
+            winnerName: state.myNickname
+          }
+        ];
+
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          status: 'round_result',
+          roundWinnerUid: state.myUid,
+          roundWinnerName: state.myNickname,
+          roundEarnedPoints: earned,
+          history: newHistory,
+          [`players.${state.myUid}.score`]: (me.score || 0) + earned,
+          [`players.${state.myUid}.correct`]: (me.correct || 0) + 1,
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        // 온라인 오답 시 3초 입력 잠금 페널티
+        playSound('wrong');
+        inputEl.classList.add('animate-shake', 'border-rose-500');
+        setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 420);
+        inputEl.value = '';
+        startOnlinePenaltyCooldown(raw);
+      }
+    };
+
+    function startOnlinePenaltyCooldown(wrongGuess) {
+      state.onlinePenaltyUntil = Date.now() + 3000;
+      const inputEl = document.getElementById('answerInput');
+      const submitBtn = document.getElementById('submitAnswerBtn');
+      inputEl.disabled = true;
+      submitBtn.disabled = true;
+
+      if (state.penaltyTimerId) clearInterval(state.penaltyTimerId);
+      const updateCooldownText = () => {
+        const remain = Math.ceil((state.onlinePenaltyUntil - Date.now()) / 1000);
+        if (remain <= 0) {
+          clearInterval(state.penaltyTimerId);
+          state.penaltyTimerId = null;
+          inputEl.disabled = false;
+          submitBtn.disabled = false;
+          document.getElementById('feedbackToast').classList.add('hidden');
+          inputEl.focus();
+        } else {
+          showFeedbackToast(`'${wrongGuess}' 오답! (${remain}초 동안 입력 잠금)`, 'error');
+        }
+      };
+      updateCooldownText();
+      state.penaltyTimerId = setInterval(updateCooldownText, 250);
+    }
+
+    window.handleGiveUpRound = async function () {
+      if (state.roundOver) return;
+      if (state.activeMode === 'solo') {
+        finishSoloRound(false);
+        return;
+      }
+
+      // 온라인 방장 스킵
+      const data = state.roomData;
+      if (!data || data.hostUid !== state.myUid || data.status !== 'playing') return;
+      const qId = data.questionIds[data.currentRound];
+      const newHistory = [
+        ...(data.history || []),
+        { personId: qId, solved: false, pointsEarned: 0, winnerName: '-' }
+      ];
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        status: 'round_result',
+        roundWinnerUid: null,
+        roundWinnerName: '',
+        roundEarnedPoints: 0,
+        history: newHistory,
+        updatedAt: serverTimestamp()
+      });
+    };
+
+    function showFeedbackToast(msg, type) {
+      const toast = document.getElementById('feedbackToast');
+      toast.classList.remove('hidden');
+      toast.className = type === 'error'
+        ? "rounded-xl px-4 py-2.5 text-sm font-semibold flex items-center gap-2 bg-rose-950/80 text-rose-200 border border-rose-700"
+        : "rounded-xl px-4 py-2.5 text-sm font-semibold flex items-center gap-2 bg-amber-950/80 text-amber-200 border border-amber-700";
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark text-rose-400' : 'fa-circle-exclamation text-amber-400'}"></i> <span>${msg}</span>`;
+    }
+
+    /**
+     * ==================== [C] 온라인 방 코드 대결 (FIREBASE) ====================
+     */
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function getRoomDocRef(code) {
+      // Rule 1 준수: /artifacts/{appId}/public/data/quiz_rooms_v2/{code}
+      return doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms_v2', code);
+    }
+
+    window.createOnlineRoom = async function () {
+      initAudio();
+      if (!firebaseReady || !currentUser) {
+        showOnlineHomeAlert("실시간 서버에 연결되지 않았습니다. 솔로 모드를 이용하거나 네트워크를 확인해주세요.");
+        return;
+      }
+
+      const nickInput = document.getElementById('onlineNicknameInput');
+      const nickname = nickInput.value.trim();
+      if (!nickname) {
+        showOnlineHomeAlert("먼저 내 닉네임을 입력해주세요!");
+        nickInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById('createRoomBtn');
+      btn.disabled = true;
+      showOnlineHomeAlert("6자리 초대 방 코드를 생성하고 있습니다...", false);
+
+      try {
+        let code = generateRoomCode();
+        let ref = getRoomDocRef(code);
+        const existing = await getDoc(ref);
+        if (existing.exists()) {
+          code = generateRoomCode();
+          ref = getRoomDocRef(code);
+        }
+
+        state.myUid = currentUser.uid;
+        state.myNickname = nickname;
+        state.roomCode = code;
+        state.activeMode = 'online';
+
+        await setDoc(ref, {
+          roomCode: code,
+          hostUid: currentUser.uid,
+          status: 'lobby',
+          diffMode: 'MIXED',
+          totalRounds: 5,
+          questionIds: [],
+          currentRound: 0,
+          roundWinnerUid: null,
+          roundWinnerName: '',
+          roundEarnedPoints: 0,
+          history: [],
+          players: {
+            [currentUser.uid]: {
+              uid: currentUser.uid,
+              name: nickname,
+              score: 0,
+              correct: 0,
+              ready: true,
+              joinedAt: Date.now()
+            }
+          },
+          updatedAt: serverTimestamp()
+        });
+
+        subscribeToRoom(code);
+      } catch (err) {
+        showOnlineHomeAlert("방 생성 중 오류가 발생했습니다: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.joinOnlineRoom = async function () {
+      initAudio();
+      if (!firebaseReady || !currentUser) {
+        showOnlineHomeAlert("실시간 서버에 연결되지 않았습니다. 솔로 모드를 이용하거나 네트워크를 확인해주세요.");
+        return;
+      }
+
+      const nickInput = document.getElementById('onlineNicknameInput');
+      const codeInput = document.getElementById('joinRoomCodeInput');
+      const nickname = nickInput.value.trim();
+      const code = codeInput.value.trim().toUpperCase();
+
+      if (!nickname) {
+        showOnlineHomeAlert("먼저 내 닉네임을 입력해주세요!");
+        nickInput.focus();
+        return;
+      }
+      if (code.length !== 6) {
+        showOnlineHomeAlert("6자리 방 코드를 정확히 입력해주세요!");
+        codeInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById('joinRoomBtn');
+      btn.disabled = true;
+      showOnlineHomeAlert(`방 [${code}]에 접속 중입니다...`, false);
+
+      try {
+        const ref = getRoomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showOnlineHomeAlert(`존재하지 않는 방 코드(${code})입니다.`);
+          btn.disabled = false;
+          return;
+        }
+
+        const data = snap.data();
+        const players = data.players || {};
+        if (!players[currentUser.uid] && Object.keys(players).length >= 8) {
+          showOnlineHomeAlert("방 정원(최대 8명)이 가득 찼습니다.");
+          btn.disabled = false;
+          return;
+        }
+        if (data.status !== 'lobby' && !players[currentUser.uid]) {
+          showOnlineHomeAlert("이미 대결이 시작된 방입니다.");
+          btn.disabled = false;
+          return;
+        }
+
+        state.myUid = currentUser.uid;
+        state.myNickname = nickname;
+        state.roomCode = code;
+        state.activeMode = 'online';
+
+        await updateDoc(ref, {
+          [`players.${currentUser.uid}`]: {
+            uid: currentUser.uid,
+            name: nickname,
+            score: players[currentUser.uid]?.score || 0,
+            correct: players[currentUser.uid]?.correct || 0,
+            ready: false,
+            joinedAt: Date.now()
+          },
+          updatedAt: serverTimestamp()
+        });
+
+        subscribeToRoom(code);
+      } catch (err) {
+        showOnlineHomeAlert("입장 중 오류가 발생했습니다: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function subscribeToRoom(code) {
+      if (state.roomUnsub) {
+        state.roomUnsub();
+        state.roomUnsub = null;
+      }
+      const ref = getRoomDocRef(code);
+      state.roomUnsub = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          cleanupOnlineSession();
+          showScreen('homeScreen');
+          return;
+        }
+        const data = snap.data();
+        state.roomData = data;
+        syncOnlineUI(data);
+      }, (err) => {
+        console.error("실시간 동기화 오류:", err);
+      });
+    }
+
+    function cleanupOnlineSession() {
+      if (state.roomUnsub) {
+        state.roomUnsub();
+        state.roomUnsub = null;
+      }
+      if (state.penaltyTimerId) {
+        clearInterval(state.penaltyTimerId);
+        state.penaltyTimerId = null;
+      }
+      state.roomCode = null;
+      state.roomData = null;
+      state.lastOnlineRound = -1;
+      state.lastOnlineStatus = '';
+    }
+
+    function syncOnlineUI(data) {
+      const isHost = data.hostUid === state.myUid;
+
+      if (data.status === 'lobby') {
+        state.lastOnlineRound = -1;
+        showScreen('lobbyScreen');
+        renderOnlineLobby(data, isHost);
+      } else if (data.status === 'playing' || data.status === 'round_result') {
+        showScreen('gameScreen');
+        renderOnlineGamePlay(data, isHost);
+      } else if (data.status === 'finished') {
+        if (state.lastOnlineStatus !== 'finished') playSound('fanfare');
+        showScreen('finalScreen');
+        renderOnlineFinalScreen(data, isHost);
+      }
+
+      state.lastOnlineStatus = data.status;
+    }
+
+    function renderOnlineLobby(data, isHost) {
+      document.getElementById('lobbyRoomCodeDisplay').textContent = data.roomCode;
+      document.getElementById('lobbyRoleBadge').textContent = isHost ? "방장 (Host)" : "참가자 (Guest)";
+      document.getElementById('lobbyRoleBadge').className = isHost
+        ? "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300"
+        : "text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300";
+
+      const hostControls = document.getElementById('hostSettingsControls');
+      const guestReadonly = document.getElementById('guestSettingsReadonly');
+      const hostStartBtn = document.getElementById('hostStartOnlineBtn');
+      const guestReadyBtn = document.getElementById('guestReadyBtn');
+
+      if (isHost) {
+        hostControls.classList.remove('hidden');
+        guestReadonly.classList.add('hidden');
+        hostStartBtn.classList.remove('hidden');
+        guestReadyBtn.classList.add('hidden');
+        document.getElementById('lobbyDiffSelect').value = data.diffMode || 'MIXED';
+        document.getElementById('lobbyRoundSelect').value = String(data.totalRounds || 5);
+      } else {
+        hostControls.classList.add('hidden');
+        guestReadonly.classList.remove('hidden');
+        hostStartBtn.classList.add('hidden');
+        guestReadyBtn.classList.remove('hidden');
+
+        document.getElementById('guestDiffText').textContent = getDiffLabel(data.diffMode);
+        document.getElementById('guestRoundText').textContent = `${data.totalRounds}문제`;
+
+        const me = data.players?.[state.myUid];
+        if (me?.ready) {
+          guestReadyBtn.className = "flex-1 py-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-black text-base sm:text-lg border border-emerald-500/50 transition flex items-center justify-center gap-2";
+          guestReadyBtn.innerHTML = `<i class="fa-solid fa-check"></i> 준비 완료됨 (취소하려면 클릭)`;
+        } else {
+          guestReadyBtn.className = "flex-1 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-academy-950 font-black text-base sm:text-lg shadow-xl transition flex items-center justify-center gap-2";
+          guestReadyBtn.innerHTML = `<i class="fa-solid fa-check-circle"></i> 준비 완료 (READY)`;
+        }
+      }
+
+      const playersArr = Object.values(data.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
+      document.getElementById('lobbyPlayerCount').textContent = playersArr.length;
+
+      document.getElementById('lobbyPlayersList').innerHTML = playersArr.map(p => {
+        const pIsHost = p.uid === data.hostUid;
+        const isMe = p.uid === state.myUid;
+        return `
+          <div class="bg-academy-950 border ${isMe ? 'border-amber-400/70' : 'border-indigo-900'} rounded-xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <div class="w-8 h-8 rounded-lg ${pIsHost ? 'bg-amber-500 text-academy-950' : 'bg-indigo-950 text-indigo-300'} font-black text-xs flex items-center justify-center shrink-0">
+                ${pIsHost ? '<i class="fa-solid fa-crown"></i>' : '<i class="fa-solid fa-user"></i>'}
+              </div>
+              <div class="truncate">
+                <div class="font-bold text-sm text-white truncate">
+                  ${p.name} ${isMe ? '<span class="text-[11px] text-amber-400">(나)</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-400">${pIsHost ? '방장' : '도전자'}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-black ${pIsHost || p.ready ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-indigo-950 text-slate-400'}">
+              ${pIsHost ? 'HOST' : (p.ready ? 'READY' : '대기 중')}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.copyRoomCode = function () {
+      if (!state.roomCode) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = state.roomCode;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const fb = document.getElementById('copyFeedbackText');
+      fb.innerHTML = `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-check"></i> 방 코드 [${state.roomCode}]가 복사되었습니다!</span>`;
+      setTimeout(() => { fb.textContent = "친구들에게 이 6자리 코드를 공유하세요!"; }, 2500);
+    };
+
+    window.updateLobbySettings = async function () {
+      if (!state.roomCode || state.roomData?.hostUid !== state.myUid) return;
+      const diffMode = document.getElementById('lobbyDiffSelect').value;
+      const totalRounds = parseInt(document.getElementById('lobbyRoundSelect').value, 10);
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        diffMode,
+        totalRounds,
+        updatedAt: serverTimestamp()
+      });
+    };
+
+    window.toggleGuestReady = async function () {
+      if (!state.roomCode || !state.roomData) return;
+      const me = state.roomData.players?.[state.myUid];
+      if (!me) return;
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        [`players.${state.myUid}.ready`]: !me.ready,
+        updatedAt: serverTimestamp()
+      });
+    };
+
+    window.leaveOnlineRoom = async function () {
+      if (state.roomCode && state.roomData && currentUser) {
+        try {
+          const ref = getRoomDocRef(state.roomCode);
+          const players = { ...(state.roomData.players || {}) };
+          delete players[state.myUid];
+          const remaining = Object.values(players);
+
+          if (remaining.length === 0) {
+            await updateDoc(ref, { players: {}, status: 'closed' });
+          } else {
+            const newHostUid = state.roomData.hostUid === state.myUid ? remaining[0].uid : state.roomData.hostUid;
+            await updateDoc(ref, { players, hostUid: newHostUid, updatedAt: serverTimestamp() });
+          }
+        } catch (e) {}
+      }
+      cleanupOnlineSession();
+      showScreen('homeScreen');
+    };
+
+    window.startOnlineGame = async function () {
+      if (!state.roomCode || !state.roomData || state.roomData.hostUid !== state.myUid) return;
+      const data = state.roomData;
+      const selected = buildQuestionSet(data.diffMode || 'MIXED', data.totalRounds || 5);
+      const questionIds = selected.map(p => p.id);
+
+      const resetPlayers = {};
+      Object.values(data.players || {}).forEach(p => {
+        resetPlayers[p.uid] = { ...p, score: 0, correct: 0 };
+      });
+
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        status: 'playing',
+        questionIds,
+        currentRound: 0,
+        roundWinnerUid: null,
+        roundWinnerName: '',
+        roundEarnedPoints: 0,
+        history: [],
+        players: resetPlayers,
+        updatedAt: serverTimestamp()
+      });
+    };
+
+    function renderOnlineGamePlay(data, isHost) {
+      const qId = data.questionIds[data.currentRound];
+      const person = PEOPLE_DB.find(p => p.id === qId) || PEOPLE_DB[0];
+      const total = data.questionIds.length;
+      const isRoundOver = data.status === 'round_result';
+
+      // 새 라운드 시작 시 각자 카드 열람 상태 및 1,000점 초기화
+      if (state.lastOnlineRound !== data.currentRound) {
+        state.lastOnlineRound = data.currentRound;
+        state.openedCards = [false, false, false, false, false, false];
+        state.currentPotentialPoints = 1000;
+        state.roundOver = false;
+        state.onlinePenaltyUntil = 0;
+
+        const inputEl = document.getElementById('answerInput');
+        inputEl.disabled = false;
+        inputEl.value = '';
+        document.getElementById('submitAnswerBtn').disabled = false;
+        document.getElementById('feedbackToast').classList.add('hidden');
+        setTimeout(() => inputEl.focus(), 80);
+      }
+
+      document.getElementById('questionCounterBadge').textContent = `ROUND ${data.currentRound + 1} / ${total}`;
+      updateLevelBadgeUI(person);
+
+      const roomChip = document.getElementById('onlineRoomChip');
+      roomChip.classList.remove('hidden');
+      roomChip.textContent = `ROOM: ${data.roomCode}`;
+
+      document.getElementById('soloTotalScoreBox').classList.add('hidden');
+      document.getElementById('toggleInputModeBtn').classList.add('hidden');
+      document.getElementById('textAnswerForm').classList.remove('hidden');
+      document.getElementById('choicesBox').classList.add('hidden');
+
+      const giveUpBtn = document.getElementById('giveUpBtn');
+      if (isHost) {
+        giveUpBtn.classList.remove('hidden');
+        giveUpBtn.textContent = "스킵";
+      } else {
+        giveUpBtn.classList.add('hidden');
+      }
+
+      // 실시간 참가자 미니 스코어보드
+      const strip = document.getElementById('onlineScoreboardStrip');
+      strip.classList.remove('hidden');
+      const sortedPlayers = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
+      strip.innerHTML = sortedPlayers.map((p, idx) => {
+        const isMe = p.uid === state.myUid;
+        return `
+          <div class="px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 ${
+            isMe ? 'bg-academy-800 border-amber-400/70 text-white' : 'bg-academy-950 border-indigo-900 text-slate-300'
+          }">
+            <span class="text-slate-500 font-mono">#${idx + 1}</span>
+            <span>${p.name}${isMe ? '(나)' : ''}</span>
+            <span class="font-mono font-black text-amber-400">${p.score.toLocaleString()}점</span>
+          </div>
+        `;
+      }).join('');
+
+      if (isRoundOver) {
+        state.roundOver = true;
+        renderHintCards(person, true);
+        document.getElementById('answerInputPanel').classList.add('hidden');
+
+        const revealCard = document.getElementById('resultRevealCard');
+        revealCard.classList.remove('hidden');
+
+        const badge = document.getElementById('revealStatusBadge');
+        if (data.roundWinnerUid) {
+          badge.className = "inline-block px-3 py-1 rounded-full text-xs font-black mb-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          badge.innerHTML = `<i class="fa-solid fa-crown mr-1"></i> ${data.roundWinnerName}님이 먼저 맞혔습니다! (+${data.roundEarnedPoints.toLocaleString()}점 획득)`;
+        } else {
+          badge.className = "inline-block px-3 py-1 rounded-full text-xs font-black mb-1.5 bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          badge.innerHTML = `<i class="fa-solid fa-lightbulb mr-1"></i> 방장 스킵으로 정답 공개`;
+        }
+
+        document.getElementById('revealName').textContent = person.name;
+        document.getElementById('revealCategoryTag').textContent = person.categoryName;
+        const lvlTag = document.getElementById('revealLevelTag');
+        if (person.level === 'HIGH') {
+          lvlTag.className = "text-xs font-sans font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          lvlTag.textContent = "🔥 고등 심화";
+        } else {
+          lvlTag.className = "text-xs font-sans font-bold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40";
+          lvlTag.textContent = "📘 중등 필수";
+        }
+        document.getElementById('revealSummary').textContent = person.summary;
+
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        const isLast = data.currentRound >= total - 1;
+        if (isHost) {
+          nextBtn.disabled = false;
+          nextBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+          nextBtn.innerHTML = isLast
+            ? `<span>최종 시상식 보기</span> <i class="fa-solid fa-trophy"></i>`
+            : `<span>다음 라운드 시작</span> <i class="fa-solid fa-arrow-right"></i>`;
+        } else {
+          nextBtn.disabled = true;
+          nextBtn.classList.add('opacity-60', 'cursor-not-allowed');
+          nextBtn.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> <span>방장이 다음 라운드를 준비 중...</span>`;
+        }
+      } else {
+        document.getElementById('resultRevealCard').classList.add('hidden');
+        document.getElementById('answerInputPanel').classList.remove('hidden');
+        renderHintCards(person, false);
+      }
+    }
+
+    window.handleNextRoundClick = async function () {
+      if (state.activeMode === 'solo') {
+        if (state.soloIndex < state.soloQuestions.length - 1) {
+          state.soloIndex++;
+          loadSoloRound();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          showSoloFinalResults();
+        }
+        return;
+      }
+
+      const data = state.roomData;
+      if (!data || data.hostUid !== state.myUid) return;
+
+      if (data.currentRound < data.questionIds.length - 1) {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          status: 'playing',
+          currentRound: data.currentRound + 1,
+          roundWinnerUid: null,
+          roundWinnerName: '',
+          roundEarnedPoints: 0,
+          updatedAt: serverTimestamp()
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          status: 'finished',
+          updatedAt: serverTimestamp()
+        });
+      }
+    };
+
+    function renderOnlineFinalScreen(data, isHost) {
+      document.getElementById('soloFinalStats').classList.add('hidden');
+      const board = document.getElementById('onlineFinalLeaderboard');
+      board.classList.remove('hidden');
+
+      const sorted = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
+      const topScore = sorted[0]?.score || 0;
+      const winners = sorted.filter(p => p.score === topScore);
+
+      document.getElementById('finalTitle').textContent =
+        winners.length > 1 ? `공동 우승: ${winners.map(w => w.name).join(', ')}!` : `최종 우승: ${winners[0]?.name}!`;
+      document.getElementById('finalSubtitle').textContent = `방 [${data.roomCode}] 실시간 추리 대결 최종 순위입니다.`;
+
+      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣'];
+      board.innerHTML = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between p-4 rounded-2xl border ${idx === 0 ? 'bg-amber-500/15 border-amber-400 shadow-lg' : 'bg-academy-950/80 border-indigo-900'}">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${medals[idx] || idx + 1}</span>
+            <div>
+              <div class="font-bold text-base ${idx === 0 ? 'text-amber-300' : 'text-white'}">
+                ${p.name} ${p.uid === state.myUid ? '<span class="text-xs text-sky-400">(나)</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-400">정답 ${p.correct || 0}문제 선점</div>
+            </div>
+          </div>
+          <div class="font-mono text-xl font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-300'}">${p.score.toLocaleString()}점</div>
+        </div>
+      `).join('');
+
+      const mappedHistory = (data.history || []).map(h => ({
+        person: PEOPLE_DB.find(p => p.id === h.personId) || PEOPLE_DB[0],
+        solved: h.solved,
+        pointsEarned: h.pointsEarned,
+        winnerName: h.winnerName
+      }));
+      renderPlayedHistoryList(mappedHistory, true);
+
+      const againBtn = document.getElementById('playAgainBtn');
+      if (isHost) {
+        againBtn.disabled = false;
+        againBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        againBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> 같은 멤버로 대기실 복귀`;
+      } else {
+        againBtn.disabled = true;
+        againBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        againBtn.innerHTML = `<i class="fa-solid fa-hourglass"></i> 방장의 재시작 대기 중`;
+      }
+    }
+
+    window.handlePlayAgainClick = async function () {
+      if (state.activeMode === 'solo') {
+        startSoloGame();
+        return;
+      }
+      if (state.roomCode && state.roomData?.hostUid === state.myUid) {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          status: 'lobby',
+          updatedAt: serverTimestamp()
+        });
+      }
+    };
+
+    function renderPlayedHistoryList(historyItems, showWinner) {
+      const list = document.getElementById('playedHistoryList');
+      list.innerHTML = historyItems.map((item, idx) => `
+        <div class="bg-academy-950/80 border border-indigo-900/80 rounded-xl p-3 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-mono text-slate-500">R${idx + 1}</span>
+              <span class="font-bold text-sm text-white">${item.person.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${item.person.level === 'HIGH' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}">
+                ${item.person.level === 'HIGH' ? '🔥고등' : '📘중등'}
+              </span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-slate-300">${item.person.categoryName}</span>
+            </div>
+            <p class="text-xs text-slate-400 line-clamp-2">${item.person.summary}</p>
+          </div>
+          <div class="text-right shrink-0">
+            ${showWinner && item.solved ? `<div class="text-[11px] text-amber-300 font-bold">${item.winnerName}</div>` : ''}
+            <span class="font-mono text-xs font-bold ${item.solved ? 'text-emerald-400' : 'text-rose-400'}">
+              ${item.solved ? `+${item.pointsEarned.toLocaleString()}점` : '미정답'}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 8. 화면 전환 및 커스텀 확인 모달
+     */
+    function showScreen(screenId) {
+      ['homeScreen', 'lobbyScreen', 'gameScreen', 'finalScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    window.confirmLeaveToHome = function () {
+      const isHomeVisible = !document.getElementById('homeScreen').classList.contains('hidden');
+      if (isHomeVisible) return;
+
+      openConfirmModal(
+        "처음 화면으로 이동",
+        "진행 중인 게임을 종료하고 처음 화면으로 돌아가시겠습니까?",
+        () => { goHomeClean(); }
+      );
+    };
+
+    window.goHomeClean = function () {
+      if (state.activeMode === 'online' && state.roomCode) {
+        leaveOnlineRoom();
+      } else {
+        cleanupOnlineSession();
+        showScreen('homeScreen');
+      }
+    };
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = msg;
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById('customConfirmModal').classList.remove('hidden');
+    }
+
+    window.closeConfirmModal = function () {
+      document.getElementById('customConfirmModal').classList.add('hidden');
+    };
+
+    /**
+     * 9. 위인 도감 모달
+     */
+    window.openEncyclopedia = function () {
+      document.getElementById('encyclopediaModal').classList.remove('hidden');
+      renderEncyclopedia();
+    };
+
+    window.closeEncyclopedia = function () {
+      document.getElementById('encyclopediaModal').classList.add('hidden');
+    };
+
+    window.renderEncyclopedia = function () {
+      const keyword = document.getElementById('encySearchInput').value.trim().toLowerCase();
+      const lvl = document.getElementById('encyLevelFilter').value;
+
+      const filtered = PEOPLE_DB.filter(p => {
+        const matchLvl = lvl === 'ALL' || p.level === lvl;
+        if (!matchLvl) return false;
+        if (!keyword) return true;
+        return (
+          p.name.toLowerCase().includes(keyword) ||
+          p.categoryName.toLowerCase().includes(keyword) ||
+          p.summary.toLowerCase().includes(keyword) ||
+          p.hints.some(h => h.toLowerCase().includes(keyword))
+        );
+      });
+
+      const listEl = document.getElementById('encyclopediaList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">검색 조건에 일치하는 인물이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => `
+        <div class="bg-academy-950/90 border border-indigo-900 hover:border-amber-500/40 rounded-xl p-4 space-y-2.5 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-serif font-bold text-base text-white">${p.name}</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${p.level === 'HIGH' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'}">
+                  ${p.level === 'HIGH' ? '🔥 고등 심화' : '📘 중등 필수'}
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-400">${p.categoryName}</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${p.summary}</p>
+          <details class="group pt-1 border-t border-indigo-900/70">
+            <summary class="cursor-pointer text-[11px] font-bold text-amber-400 hover:text-amber-300 select-none flex items-center gap-1">
+              <i class="fa-solid fa-layer-group"></i> 6가지 단서 카드 내용 보기
+            </summary>
+            <ul class="mt-2 space-y-1 text-[11px] text-slate-400 bg-academy-900/90 p-2.5 rounded-lg">
+              ${HINT_CARDS_META.map(m => `<li><strong class="${m.accent}">[${m.title} -${m.cost}점]</strong> ${p.hints[m.idx]}</li>`).join('')}
+            </ul>
+          </details>
+        </div>
+      `).join('');
+    };
+  </script>
+</body>
+</html>
