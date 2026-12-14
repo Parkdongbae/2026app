@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T01:50:55.289Z",
+  "updatedAt": "2026-12-14T05:09:17.464Z",
   "skipped": [
     {
       "sourceName": "allowance_manager (1) - 3308윤시현.html",
@@ -28,6 +28,13 @@
       "reason": "같은 파일을 두 번 올림 (한 번만 게시)",
       "studentNo": "2315",
       "name": "최유준"
+    },
+    {
+      "sourceName": "올인원 생활 편의 앱 - Google Gemini - 3215최우진.html",
+      "driveId": "1o_xoMJ0RXiJdf7qrmr09uW_e3qobbcEC",
+      "reason": "AI 대화 화면 저장본 (웹앱 파일 아님)",
+      "studentNo": "3215",
+      "name": "최우진"
     }
   ]
 }

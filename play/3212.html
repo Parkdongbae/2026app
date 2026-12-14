@@ -1,0 +1,3282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고1 전과목 마스터 랩 — 2022 개정 6대 공통과목 올인원 학습</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR & Inter 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+    .blank-input {
+      min-width: 84px;
+      max-width: 190px;
+      border-bottom-width: 2px;
+      text-align: center;
+      font-weight: 600;
+      padding: 2px 6px;
+      margin: 2px 3px;
+      border-radius: 6px 6px 0 0;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-primary-500 selection:text-white">
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 커스텀 확인 모달 -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-2">확인</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">진행하시겠습니까?</p>
+      <div class="flex justify-end gap-2">
+        <button id="modalCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">취소</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 단원 직접 추가 모달 -->
+  <div id="customUnitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">+ 나만의 단원 & 문제 직접 등록</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">학교 프린트, 학원 요약본, 시험 범위 문제를 직접 등록해 함께 검색하고 풀어보세요.</p>
+        </div>
+        <button onclick="closeCustomUnitModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="customUnitForm" class="space-y-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">과목 선택</label>
+            <select id="cuSubject" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="공통국어">공통국어</option>
+              <option value="공통수학">공통수학</option>
+              <option value="공통영어">공통영어</option>
+              <option value="통합과학">통합과학</option>
+              <option value="통합사회">통합사회</option>
+              <option value="한국사">한국사</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">학기</label>
+            <select id="cuSemester" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="1학기">1학기</option>
+              <option value="2학기">2학기</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">소단원 분류</label>
+            <input type="text" id="cuCategory" required placeholder="예: 학교 프린트 / 1단원" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">단원 제목</label>
+          <input type="text" id="cuTitle" required placeholder="예: 관동별곡 핵심 구절 및 화자 태도 정리" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">단원 핵심 개념 요약</label>
+          <textarea id="cuSummary" rows="3" required placeholder="핵심 개념, 공식, 암기 포인트를 자유롭게 적어주세요." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">시험 함정 포인트 (선택)</label>
+          <input type="text" id="cuTrap" placeholder="예: 서술형에서 계절적 배경 변화 근거를 반드시 쓸 것" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+
+        <!-- 대표 확인 문제 1문항 등록 -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <h4 class="text-xs font-extrabold text-primary-600 dark:text-primary-400">확인 문제 등록 (1문항)</h4>
+          <input type="text" id="cuQuestion" required placeholder="문제 질문을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="cuOpt0" required placeholder="①번 보기" class="px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="cuOpt1" required placeholder="②번 보기" class="px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="cuOpt2" required placeholder="③번 보기" class="px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="cuOpt3" required placeholder="④번 보기" class="px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="cuAnswer" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="0">정답: ①번</option>
+              <option value="1">정답: ②번</option>
+              <option value="2">정답: ③번</option>
+              <option value="3">정답: ④번</option>
+            </select>
+            <input type="text" id="cuExplanation" required placeholder="상세 해설을 입력하세요" class="sm:col-span-2 px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCustomUnitModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">취소</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-primary-600 hover:bg-primary-700 text-white shadow-md">단원 저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI 실시간 단원 생성 모달 -->
+  <div id="aiGenerateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-sm font-bold">AI</span>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">AI 맞춤 단원·문제 실시간 생성</h3>
+        </div>
+        <button onclick="closeAiGenerateModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        기본 30개 단원 외에 더 공부하고 싶은 주제나 학교 시험 범위 키워드를 입력하면, Gemini AI가 <strong>핵심 개념 노트 + 출제 함정 + 실전 3문항</strong>을 즉시 생성해 추가합니다.
+      </p>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">과목</label>
+            <select id="aiSubjectSelect" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="공통국어">공통국어</option>
+              <option value="공통수학">공통수학</option>
+              <option value="공통영어">공통영어</option>
+              <option value="통합과학">통합과학</option>
+              <option value="통합사회">통합사회</option>
+              <option value="한국사">한국사</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">학기</label>
+            <select id="aiSemesterSelect" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="1학기">1학기</option>
+              <option value="2학기">2학기</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">생성할 단원명 또는 핵심 주제</label>
+          <input type="text" id="aiTopicInput" placeholder="예: 공통수학1 경우의 수와 순열·조합 / 통합과학 신소재의 개발" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+      </div>
+
+      <div id="aiLoadingBox" class="hidden py-3 px-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 flex items-center gap-3">
+        <svg class="animate-spin h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span class="text-xs font-semibold text-indigo-800 dark:text-indigo-200">Gemini AI가 고1 맞춤 개념 노트와 실전 3문항을 작성 중입니다...</span>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAiGenerateModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">취소</button>
+        <button id="aiSubmitBtn" onclick="generateAiUnit()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-700 hover:to-indigo-700 text-white shadow-md">
+          ✨ 즉시 생성하고 학습하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 네비게이션 & 전체 학습 대시보드 요약 바 -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 로고 및 타이틀 -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-primary-500/20">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">고1 전과목 마스터 랩</h1>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400">2022 개정 6대 과목</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">공통국어 · 공통수학 · 공통영어 · 통합과학 · 통합사회 · 한국사 올인원 학습</p>
+            </div>
+          </div>
+
+          <!-- 모바일 우측 다크모드 버튼 -->
+          <div class="flex items-center gap-2 lg:hidden">
+            <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" title="테마 전환">
+              <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 전체 학습 진행률 대시보드 요약 바 + 유틸리티 -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 sm:gap-3.5 bg-slate-100/80 dark:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">개념 마스터</span>
+              <span id="statMasteredCount" class="font-extrabold text-primary-600 dark:text-primary-400">0 / 30</span>
+            </div>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">누적 풀이</span>
+              <span id="statSolvedCount" class="font-extrabold text-emerald-600 dark:text-emerald-400">0문항</span>
+            </div>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">정답률</span>
+              <span id="statAccuracy" class="font-extrabold text-amber-600 dark:text-amber-400">0%</span>
+            </div>
+          </div>
+
+          <div class="hidden lg:flex items-center gap-2">
+            <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="라이트/다크 모드 전환">
+              <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+            <button onclick="confirmResetProgress()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400">
+              학습기록 초기화
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 메인 모드 전환 네비게이션 탭 -->
+      <nav class="flex items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto">
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchMainView('study')" id="nav-study" class="main-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary-600 text-white shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>전과목 개념 & 문제풀이</span>
+          </button>
+
+          <button onclick="switchMainView('wrong')" id="nav-wrong" class="main-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 shrink-0">
+            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>스마트 오답노트</span>
+            <span id="wrongBadgeCount" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white">0</span>
+          </button>
+
+          <button onclick="switchMainView('blankMaker')" id="nav-blankMaker" class="main-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 shrink-0">
+            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <span>내 노트 빈칸 생성기</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openAiGenerateModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+            <span>✨ AI 단원 추가 생성</span>
+          </button>
+          <button onclick="openCustomUnitModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+            <span>+ 직접 등록</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 래퍼 -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================================
+         VIEW 1: 전과목 개념 & 3단계 문제풀이
+         ======================================================================== -->
+    <div id="view-study" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 좌측 사이드바: 통합 검색, 학기 필터, 6대 과목 필터, 단원 목록 (4컬럼) -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm lg:sticky lg:top-36">
+        <!-- 실시간 통합 검색창 -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">고1 전과목 통합 검색</span>
+            <span id="filteredUnitCountLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400">총 30개 단원</span>
+          </div>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input
+              type="text"
+              id="unitSearchInput"
+              placeholder="단원명, 개념, 공식 검색 (예: 판별식, 관동별곡, 개항)"
+              oninput="renderUnitList()"
+              class="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 text-slate-900 dark:text-white placeholder-slate-400"
+            />
+            <button id="clearSearchBtn" onclick="clearUnitSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 학기 필터 (전체 / 1학기 / 2학기) -->
+        <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl mb-3">
+          <button onclick="setSemesterFilter('all')" id="sem-all" class="sem-filter-btn py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">전체 학기</button>
+          <button onclick="setSemesterFilter('1학기')" id="sem-1학기" class="sem-filter-btn py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">1학기 과정</button>
+          <button onclick="setSemesterFilter('2학기')" id="sem-2학기" class="sem-filter-btn py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">2학기 과정</button>
+        </div>
+
+        <!-- 6대 공통과목 필터 칩 -->
+        <div class="flex flex-wrap gap-1.5 mb-3.5">
+          <button onclick="setSubjectFilter('all')" id="filter-all" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">전체</button>
+          <button onclick="setSubjectFilter('공통국어')" id="filter-공통국어" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">공통국어</button>
+          <button onclick="setSubjectFilter('공통수학')" id="filter-공통수학" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">공통수학</button>
+          <button onclick="setSubjectFilter('공통영어')" id="filter-공통영어" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">공통영어</button>
+          <button onclick="setSubjectFilter('통합과학')" id="filter-통합과학" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">통합과학</button>
+          <button onclick="setSubjectFilter('통합사회')" id="filter-통합사회" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">통합사회</button>
+          <button onclick="setSubjectFilter('한국사')" id="filter-한국사" class="subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">한국사</button>
+        </div>
+
+        <!-- 단원 목록 리스트 -->
+        <div id="unitListContainer" class="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </aside>
+
+      <!-- 우측 메인 학습 패널: 3단계 학습 시스템 (8컬럼) -->
+      <main class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm min-h-[620px]">
+        <!-- 단원 헤더 정보 -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="activeUnitBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold">과목</span>
+              <span id="activeUnitSemesterBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">1학기</span>
+              <span id="activeUnitSub" class="text-xs font-medium text-slate-400">단원 분류</span>
+            </div>
+            <h2 id="activeUnitTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">단원 제목</h2>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- 사용자 추가 단원일 경우 삭제 버튼 표시 -->
+            <button id="deleteCustomUnitBtn" onclick="confirmDeleteCustomUnit()" class="hidden p-2.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50" title="내가 추가한 단원 삭제">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+
+            <!-- 개념 암기 완료 토글 버튼 -->
+            <button id="masterToggleBtn" onclick="toggleUnitMastered()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span id="masterToggleLabel">개념 암기 완료 체크</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3단계 학습 스테퍼 탭 -->
+        <div class="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800/90 rounded-xl my-5">
+          <button onclick="switchStudyStep(1)" id="step-tab-1" class="study-step-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-300 text-xs flex items-center justify-center font-extrabold">1</span>
+            <span>핵심 개념 노트</span>
+          </button>
+          <button onclick="switchStudyStep(2)" id="step-tab-2" class="study-step-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs flex items-center justify-center font-extrabold">2</span>
+            <span>실전 문제 풀이</span>
+          </button>
+          <button onclick="switchStudyStep(3)" id="step-tab-3" class="study-step-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs flex items-center justify-center font-extrabold">3</span>
+            <span>채점 & 상세 해설</span>
+          </button>
+        </div>
+
+        <!-- [1단계 콘텐츠] 핵심 개념 노트 -->
+        <div id="step-content-1" class="space-y-5">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-1.5">
+              <span class="text-primary-600 dark:text-primary-400">📌</span> 단원 한눈에 보기
+            </h3>
+            <p id="conceptSummary" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-1.5">
+              <span class="text-indigo-500">📘</span> 시험에 꼭 나오는 핵심 원리 & 공식
+            </h3>
+            <div id="conceptCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- JS 동적 렌더링 -->
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+            <h3 class="text-sm font-extrabold text-amber-800 dark:text-amber-300 mb-2 flex items-center gap-1.5">
+              <span>⚠️ 내신·모의고사 출제 함정 포인트</span>
+            </h3>
+            <ul id="conceptTrapsList" class="space-y-1.5 text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 list-disc list-inside leading-relaxed">
+              <!-- JS 동적 렌더링 -->
+            </ul>
+          </div>
+
+          <div class="pt-3 flex justify-end">
+            <button onclick="switchStudyStep(2)" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-md shadow-primary-600/20">
+              <span>개념 학습 완료! 실전 문제 풀러 가기</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- [2단계 콘텐츠] 실전 문제 풀이 -->
+        <div id="step-content-2" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <span>문항 수: <strong id="quizTotalCount" class="text-primary-600 dark:text-primary-400">3문항</strong></span>
+              <span class="text-slate-300 dark:text-slate-600">|</span>
+              <span>선택 완료: <strong id="quizAnsweredCount">0</strong>문항</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span id="quizTimerDisplay">00:00</span>
+              </span>
+              <button onclick="resetCurrentQuiz()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                다시 풀기
+              </button>
+            </div>
+          </div>
+
+          <div id="quizQuestionsContainer" class="space-y-5">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-xs text-slate-400">모든 문항의 답을 선택한 후 아래 제출 버튼을 눌러주세요.</p>
+            <button onclick="submitQuiz()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20">
+              답안 제출 및 자동 채점하기
+            </button>
+          </div>
+        </div>
+
+        <!-- [3단계 콘텐츠] 자동 채점 & 상세 해설 -->
+        <div id="step-content-3" class="hidden space-y-5">
+          <div id="resultEmptyState" class="py-16 text-center space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">아직 채점된 결과가 없습니다</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">2단계 '실전 문제 풀이'에서 문제를 풀고 제출하면 상세 해설이 열립니다.</p>
+            <button onclick="switchStudyStep(2)" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white text-xs sm:text-sm font-bold">
+              문제 풀러 가기
+            </button>
+          </div>
+
+          <div id="resultSummaryCard" class="hidden p-5 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">채점 결과 리포트</span>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="resultScoreText" class="text-3xl font-extrabold">100점</span>
+                <span id="resultDetailText" class="text-sm text-slate-300">(3문항 중 3문항 정답 · 소요시간 00:45)</span>
+              </div>
+              <p id="resultFeedbackMsg" class="text-xs text-slate-300 mt-1.5">완벽합니다!</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="resetCurrentQuiz(); switchStudyStep(2);" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold">
+                다시 도전
+              </button>
+              <button onclick="switchMainView('wrong')" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">
+                오답노트 확인
+              </button>
+            </div>
+          </div>
+
+          <div id="resultExplanationsContainer" class="space-y-4">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ========================================================================
+         VIEW 2: 스마트 오답노트 & 복습 센터
+         ======================================================================== -->
+    <div id="view-wrong" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>스마트 오답노트 & 약점 복습 센터</span>
+              <span id="wrongTotalHeaderBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400">0문항</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">실전 문제에서 틀린 문항이 자동 수집됩니다. 다시 풀어서 맞히면 '마스터 완료' 처리할 수 있습니다.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setWrongFilter('all')" id="wfilter-all" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">전체</button>
+            <button onclick="setWrongFilter('공통국어')" id="wfilter-공통국어" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">공통국어</button>
+            <button onclick="setWrongFilter('공통수학')" id="wfilter-공통수학" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">공통수학</button>
+            <button onclick="setWrongFilter('공통영어')" id="wfilter-공통영어" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">공통영어</button>
+            <button onclick="setWrongFilter('통합과학')" id="wfilter-통합과학" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">통합과학</button>
+            <button onclick="setWrongFilter('통합사회')" id="wfilter-통합사회" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">통합사회</button>
+            <button onclick="setWrongFilter('한국사')" id="wfilter-한국사" class="wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">한국사</button>
+          </div>
+        </div>
+
+        <div id="wrongNotesContainer" class="mt-6 space-y-4">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         VIEW 3: 내 노트/지문 -> 자동 빈칸 문제 생성기
+         ======================================================================== -->
+    <div id="view-blankMaker" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">내 노트 빈칸 생성기</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">교과서 요약, 영어 지문, 암기 내용을 붙여넣으세요.</p>
+          </div>
+          <button onclick="loadSampleBlankText()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400 hover:bg-primary-100">
+            예시 지문 넣기
+          </button>
+        </div>
+
+        <textarea
+          id="blankSourceInput"
+          rows="9"
+          placeholder="여기에 암기할 텍스트를 입력하거나 붙여넣으세요.&#10;&#10;팁: [대괄호]로 단어를 감싸면(예: [비음화], [공유 결합], [갑신정변]) 해당 단어만 콕 집어서 빈칸 문제로 만들 수 있습니다!"
+          class="w-full p-3.5 text-sm leading-relaxed bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 text-slate-800 dark:text-slate-100 placeholder-slate-400"
+        ></textarea>
+
+        <div class="space-y-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">빈칸 추출 방식 선택</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer text-xs font-semibold">
+                <input type="radio" name="blankMode" value="auto" checked class="text-primary-600 focus:ring-primary-500" />
+                <span>핵심 키워드 자동 뚫기</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer text-xs font-semibold">
+                <input type="radio" name="blankMode" value="bracket" class="text-primary-600 focus:ring-primary-500" />
+                <span>[대괄호] 지정 단어만</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="blankRatioWrapper">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">자동 빈칸 난이도 (출제 비율)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="text-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer text-xs font-semibold">
+                <input type="radio" name="blankRatio" value="0.2" class="mr-1 text-primary-600" />쉬움 (20%)
+              </label>
+              <label class="text-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer text-xs font-semibold">
+                <input type="radio" name="blankRatio" value="0.4" checked class="mr-1 text-primary-600" />보통 (40%)
+              </label>
+              <label class="text-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer text-xs font-semibold">
+                <input type="radio" name="blankRatio" value="0.6" class="mr-1 text-primary-600" />어려움 (60%)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="generateBlankQuiz()" class="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-md shadow-primary-600/20">
+          ✨ 빈칸 문제 생성하기
+        </button>
+      </section>
+
+      <section class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm min-h-[460px] flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">인터랙티브 빈칸 연습장</h3>
+            <p id="blankQuizMeta" class="text-xs text-slate-500 dark:text-slate-400">생성된 빈칸에 정답을 직접 입력하고 채점해 보세요.</p>
+          </div>
+          <div id="blankActionBtns" class="hidden flex items-center gap-2">
+            <button onclick="toggleBlankAnswers()" id="toggleBlankAnsBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+              정답 힌트 보기
+            </button>
+            <button onclick="gradeBlankQuiz()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+              채점하기
+            </button>
+          </div>
+        </div>
+
+        <div id="blankQuizOutput" class="flex-1 py-6 text-base leading-loose text-slate-800 dark:text-slate-100">
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <svg class="w-10 h-10 mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <p class="text-sm font-medium">왼쪽에 암기할 지문을 입력하고 '빈칸 문제 생성하기'를 눌러주세요.</p>
+          </div>
+        </div>
+
+        <div id="blankGradeResult" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <span id="blankScoreSummary" class="text-sm font-bold text-slate-800 dark:text-white"></span>
+          <button onclick="generateBlankQuiz()" class="text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline">
+            새로운 조합으로 다시 생성
+          </button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 2022 개정 고1 6대 공통과목 30개 핵심 단원 DB (총 90문항)
+     * ============================================================================
+     */
+    const SUBJECT_STYLES = {
+      '공통국어': {
+        badge: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 border border-rose-200/70 dark:border-rose-500/20'
+      },
+      '공통수학': {
+        badge: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-500/20'
+      },
+      '공통영어': {
+        badge: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20'
+      },
+      '통합과학': {
+        badge: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-500/20'
+      },
+      '통합사회': {
+        badge: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/20'
+      },
+      '한국사': {
+        badge: 'bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400 border border-purple-200/70 dark:border-purple-500/20'
+      }
+    };
+
+    const BUILTIN_CURRICULUM = [
+      // ==================== 1. 공통국어 (5단원) ====================
+      {
+        id: 'kor-1',
+        subject: '공통국어',
+        semester: '1학기',
+        category: '문법 · 음운론',
+        title: '음운의 변동과 한글 맞춤법 원리',
+        keywords: ['비음화', '유음화', '구개음화', '된소리되기', '한글맞춤법', '음절의끝소리'],
+        summary: '고1 1학기 내신 문법의 출제 1순위 단원입니다. 발음을 편하게 하기 위해 음운이 바뀌는 교체·탈락·첨가·축약 현상과 한글 맞춤법 제1항(소리대로 적되 어법에 맞도록 함)의 적용 사례를 정확히 구분해야 합니다.',
+        concepts: [
+          { title: '1. 비음화 & 유음화 (교체)', body: '• 비음화: 파열음(ㄱ, ㄷ, ㅂ) + 비음(ㄴ, ㅁ) → [ㅇ, ㄴ, ㅁ] (예: 국물[궁물], 밥물[밤물])\n• 유음화: ㄴ + ㄹ 또는 ㄹ + ㄴ → [ㄹ] (예: 신라[실라], 칼날[칼랄])' },
+          { title: '2. 구개음화 (교체)', body: '끝소리 ㄷ, ㅌ + 형식형태소(조사·접미사)의 모음 ㅣ/반모음 ǐ → [ㅈ, ㅊ]\n• 예: 굳이[구지], 해돋이[해도지], 같이[가치]' },
+          { title: '3. 탈락과 거센소리되기(축약)', body: '• 자음군 단순화(탈락): 겹받침 중 하나가 탈락 (예: 흙[흑], 값[갑])\n• 거센소리되기(축약): ㄱ, ㄷ, ㅂ, ㅈ + ㅎ → [ㅋ, ㅌ, ㅍ, ㅊ] (예: 좋다[조타], 법학[버팍])' },
+          { title: '4. 한글 맞춤법 총칙 제1항', body: '표준어를 "소리대로" 적되(표음주의), 어간과 어미를 구별하여 "어법에 맞도록" 적음(표의주의: 먹어, 꽂히다).' }
+        ],
+        traps: [
+          "구개음화는 반드시 '형식형태소'가 올 때만 일어납니다. '밭이랑(논밭)'처럼 실질형태소가 오면 구개음화가 일어나지 않고 [반니랑]이 됩니다.",
+          "'생산량[생산냥]'처럼 한자어 결합에서는 유음화 대신 ㄴ의 비음화가 일어나는 예외 단어를 꼭 구분하세요."
+        ],
+        questions: [
+          {
+            id: 'kor-1-q1',
+            question: '다음 중 일어나는 음운 변동 현상이 나머지 넷과 다른 하나는?',
+            options: ['국물 → [궁물]', '닫는 → [단는]', '칼날 → [칼랄]', '밥물 → [밤물]', '작년 → [장년]'],
+            answer: 2,
+            hint: '비음(ㅇ, ㄴ, ㅁ)으로 바뀌는지 유음(ㄹ)으로 바뀌는지 살펴보세요.',
+            explanation: '③ [칼랄]은 비음 ㄴ이 유음 ㄹ의 영향을 받아 ㄹ로 바뀐 유음화이고, 나머지는 모두 파열음이 비음으로 바뀐 비음화입니다.'
+          },
+          {
+            id: 'kor-1-q2',
+            question: '다음 중 구개음화가 일어나지 않는 단어와 그 이유로 적절한 것은?',
+            options: ['굳이[구지] — 실질형태소 결합', '같이[가치] — 형식형태소 결합', '홑이불[혼니불] — 뒤의 형태소가 실질형태소이기 때문', '미닫이[미다지] — 접미사 결합', '붙이다[부치다] — 사동 접미사 결합'],
+            answer: 2,
+            hint: "'이불'이 혼자 쓰일 수 있는 실질적인 뜻을 가졌는지 확인하세요.",
+            explanation: '③ "홑이불"에서 "이불"은 실질형태소이므로 구개음화가 일어나지 않고 [홑이불 → 혿이불 → 혿니불 → 혼니불]로 발음됩니다.'
+          },
+          {
+            id: 'kor-1-q3',
+            question: '단어 "꽃망울"의 표준 발음과 그 과정에서 일어난 음운 변동을 바르게 짝지은 것은?',
+            options: ['[꼰망울] — 음절의 끝소리 규칙, 비음화', '[꽃망울] — 구개음화, 유음화', '[꼰망울] — 음절의 끝소리 규칙, 유음화', '[꼳망울] — 음절의 끝소리 규칙, 된소리되기', '[꼰망울] — 거센소리되기, 비음화'],
+            answer: 0,
+            hint: '먼저 받침 ㅊ이 대표음 ㄷ으로 바뀐 뒤 비음 ㅁ을 만납니다.',
+            explanation: '"꽃망울"은 음절의 끝소리 규칙에 의해 [꼳망울]이 된 후, ㄷ이 비음 ㅁ 앞에서 비음화되어 [꼰망울]로 발음됩니다.'
+          }
+        ]
+      },
+      {
+        id: 'kor-2',
+        subject: '공통국어',
+        semester: '1학기',
+        category: '현대문학 · 시',
+        title: '현대시 감상 원리: 화자·정서·태도와 표현 기법',
+        keywords: ['현대시', '화자', '수미상관', '역설법', '반어법', '공감각적심상', '감정이입'],
+        summary: '고등학교 문학 시험에서는 처음 보는 낯선 시가 출제됩니다. 시적 상황 속에서 화자의 정서와 대응 태도(의지적·관조적·성찰적 등)를 파악하고 표현법의 효과를 연결하는 능력이 핵심입니다.',
+        concepts: [
+          { title: '1. 시적 화자와 상황·태도', body: '• 화자 표출 여부: "나", "우리"가 드러나면 주관과 정서가 직접 강조됨\n• 태도 유형: 의지적(극복), 관조적(거리 두고 바라봄), 성찰적(반성), 예찬적(칭송)' },
+          { title: '2. 역설법 vs 반어법', body: '• 역설법: 말 자체는 모순되지만 깊은 진리를 담음 (예: "찬란한 슬픔의 봄", "소리 없는 아우성")\n• 반어법: 실제 속마음과 반대로 표현 (예: 슬픈데 "죽어도 아니 눈물 흘리오리다")' },
+          { title: '3. 공감각적 심상 (감각의 전이)', body: '하나의 감각을 다른 감각으로 옮겨 표현 (예: "금으로 타는 태양의 즐거운 울림" → 시각의 청각화)' },
+          { title: '4. 수미상관 구조의 3대 효과', body: '첫 연과 끝 연의 반복·변주: ① 운율 형성 ② 의미(주제) 강조 ③ 구조적 안정감과 여운 형성' }
+        ],
+        traps: [
+          "감정이입과 객관적 상관물을 구별하세요. 대상이 화자처럼 '울거나 슬퍼한다'고 감정을 직접 부여하면 감정이입입니다.",
+          "설의법은 의문문 형식을 취하지만 실제로는 누구나 아는 사실을 강하게 단정·강조하는 표현법입니다."
+        ],
+        questions: [
+          {
+            id: 'kor-2-q1',
+            question: '다음 시구에 사용된 표현 기법과 감각의 전이 방향이 바르게 연결된 것은?\n"분수처럼 흩어지는 푸른 종소리"',
+            options: ['반어법 — 미각의 시각화', '공감각적 심상 — 청각의 시각화', '공감각적 심상 — 시각의 청각화', '역설법 — 촉각의 청각화', '감정이입 — 후각의 시각화'],
+            answer: 1,
+            hint: "'종소리(청각)'를 '푸른 색채와 흩어지는 모습(시각)'으로 표현했습니다.",
+            explanation: '종소리라는 청각적 대상을 "푸른" 색채와 "분수처럼 흩어지는" 시각적 이미지로 표현했으므로 ② 청각의 시각화입니다.'
+          },
+          {
+            id: 'kor-2-q2',
+            question: '시에서 "수미상관" 기법을 사용했을 때의 효과로 적절하지 않은 것은?',
+            options: ['시 전체에 구조적 안정감을 준다.', '화자의 핵심 정서와 주제를 강조한다.', '유사한 시구의 반복으로 운율을 형성한다.', '시상의 흐름을 급격하게 전환하여 긴장감을 극대화한다.', '여운을 남기며 시상을 마무리한다.'],
+            answer: 3,
+            hint: '수미상관은 처음과 끝을 대응시켜 통일성과 안정감을 주는 기법입니다.',
+            explanation: '수미상관은 안정감·운율·주제 강조·여운을 주는 기법이므로 시상을 급격히 전환한다는 ④는 틀린 설명입니다.'
+          },
+          {
+            id: 'kor-2-q3',
+            question: '다음 중 표현상의 특징이 "역설법"에 해당하는 시구는?',
+            options: ['내 마음은 호수요, 그대 노 저어 오오.', '산꿩도 섧게 울은 슬픈 날이 있었다.', '이것은 소리 없는 아우성.', '죽어도 아니 눈물 흘리오리다.', '돌담에 속삭이는 햇발같이'],
+            answer: 2,
+            hint: '문장 자체에 논리적 모순이 들어 있는 표현을 찾으세요.',
+            explanation: '③ "소리 없는 아우성"은 소리가 없으면서 크게 외친다는 모순된 표현 속에 진리를 담은 대표적인 역설법입니다.'
+          }
+        ]
+      },
+      {
+        id: 'kor-3',
+        subject: '공통국어',
+        semester: '2학기',
+        category: '국어사 · 중세 국어',
+        title: '훈민정음 창제 원리와 중세 국어의 특징',
+        keywords: ['훈민정음', '상형', '가획', '이어적기', '연철', '방점', '성조', '중세국어'],
+        summary: '고1 2학기 국어 내신의 하이라이트인 국어사 단원입니다. 훈민정음 초성·중성의 제자 원리와 현대 국어와 다른 중세 국어 표기·문법(이어적기, 방점, 주격 조사)을 완벽히 정리합니다.',
+        concepts: [
+          { title: '1. 초성(자음) 제자 원리: 상형 + 가획', body: '• 기본자 5자(상형): ㄱ(아음), ㄴ(설음), ㅁ(순음), ㅅ(치음), ㅇ(후음)\n• 가획자: 획을 더해 소리의 세기가 거세짐 (ㄱ→ㅋ, ㄴ→ㄷ→ㅌ, ㅁ→ㅂ→ㅍ, ㅅ→ㅈ→ㅊ, ㅇ→ㆆ→ㅎ)' },
+          { title: '2. 중성(모음) 제자 원리: 천·지·인', body: '하늘(ㆍ), 땅(ㅡ), 사람(ㅣ)을 본뜬 기본자 3자를 합성하여 초출자(ㅗ, ㅏ, ㅜ, ㅓ)와 재출자(ㅛ, ㅑ, ㅠ, ㅕ)를 제자했습니다.' },
+          { title: '3. 이어적기(연철)와 어두자음군', body: '• 이어적기: 받침을 다음 글자 초성으로 옮겨 적음 (예: 깊+은 → 기픈, 곶+이 → 고지)\n• 어두자음군: 초성에 서로 다른 자음이 나란히 옴 (예: ᄠᅳᆮ, ᄡᆞᆯ)' },
+          { title: '4. 방점과 성조 (소리의 높낮이)', body: '• 점 0개: 평성(낮은 소리) / 점 1개: 거성(높은 소리) / 점 2개: 상성(낮았다가 높아지는 소리 → 현대 장음으로 변화)' }
+        ],
+        traps: [
+          "이체자(ㆁ, ㄹ, ㅿ)는 기본자에 획을 더했으나 소리의 세기가 세지지 않은 글자이므로 가획자와 반드시 구분하세요.",
+          "중세 국어의 주격 조사는 '이 / ㅣ / Ø(영형태)'만 있었으며, 현대 국어의 '가'는 근대 국어 시기에 등장했습니다."
+        ],
+        questions: [
+          {
+            id: 'kor-3-q1',
+            question: '훈민정음 초성자 중 발음 기관을 본뜬 "기본자" 5자만으로 바르게 묶인 것은?',
+            options: ['ㄱ, ㄴ, ㄷ, ㄹ, ㅁ', 'ㄱ, ㄴ, ㅁ, ㅅ, ㅇ', 'ㄱ, ㅋ, ㄴ, ㄷ, ㅌ', 'ㆁ, ㄹ, ㅿ, ㆆ, ㅎ', 'ㅂ, ㅍ, ㅈ, ㅊ, ㅅ'],
+            answer: 1,
+            hint: '오음(아·설·순·치·후)의 가장 기본이 되는 5글자입니다.',
+            explanation: '② ㄱ, ㄴ, ㅁ, ㅅ, ㅇ이 발음 기관의 모양을 본뜬 상형의 원리로 만들어진 기본자 5자입니다.'
+          },
+          {
+            id: 'kor-3-q2',
+            question: '중세 국어 표기 "나랏 말ᄊᆞ미 듕귁에 달아"에 대한 설명으로 옳지 않은 것은?',
+            options: ['"말ᄊᆞ미"에는 이어적기가 적용되어 있다.', '"듕귁에"의 "에"는 비교를 나타내는 부사격 조사이다.', '"달아"는 기본형 "다르다"가 활용된 형태이다.', '"나랏"의 "ㅅ"은 주격 조사 "가"와 같은 기능을 한다.', '성조 표시를 위해 글자 왼쪽에 방점을 찍었다.'],
+            answer: 3,
+            hint: '"나랏 말ᄊᆞ미"를 현대어로 풀면 "나라의 말이"가 됩니다.',
+            explanation: '④ "나랏"의 "ㅅ"은 현대 국어의 "의"에 해당하는 관형격 조사(사이시옷)입니다.'
+          },
+          {
+            id: 'kor-3-q3',
+            question: '훈민정음의 "상성(上聲)"에 대한 설명으로 가장 적절한 것은?',
+            options: ['글자 왼쪽에 점을 찍지 않는 낮은 소리이다.', '글자 왼쪽에 점을 한 개 찍는 높은 소리이다.', '글자 왼쪽에 점을 두 개 찍으며 낮았다가 높아지는 소리이다.', '현대 국어에서는 단음으로 변했다.', '받침 ㄱ, ㄷ, ㅂ, ㅅ으로 끝나는 빨리 닫는 소리이다.'],
+            answer: 2,
+            hint: '점 2개(상성)는 현대 국어의 장음(긴소리)으로 이어졌습니다.',
+            explanation: '③ 상성은 방점 2개로 표시하며 처음은 낮고 나중이 높아지는 소리로, 현대 국어의 긴소리(장음)로 남았습니다.'
+          }
+        ]
+      },
+      {
+        id: 'kor-4',
+        subject: '공통국어',
+        semester: '2학기',
+        category: '고전문학 · 시조·가사',
+        title: '고전 시가 핵심: 평시조·사설시조와 가사(관동별곡)',
+        keywords: ['시조', '평시조', '사설시조', '가사', '관동별곡', '연군지정', '자연친화'],
+        summary: '고1 2학기 문학 시험에서 고전 시가는 낯선 어휘 때문에 체감 난도가 높습니다. 시조의 3장 6구 45자 내외 형식과 사설시조의 서민 의식, 그리고 정철의 <관동별곡> 핵심 갈등을 익혀둡니다.',
+        concepts: [
+          { title: '1. 평시조의 형식과 주제', body: '• 형식: 3장(초장·중장·종장) 6구 45자 내외, 종장 첫 음보는 반드시 3음절 고정!\n• 주제: 유교적 충의(연군지정), 강호가도(자연 친화)' },
+          { title: '2. 사설시조의 특징 (조선 후기)', body: '• 평시조의 중장이 길어진 파격적 형식 (종장 첫 음보 3음절은 유지)\n• 평민·부녀자 작자층 확대, 해학과 과장, 솔직한 애정과 현실 풍자' },
+          { title: '3. 가사 문학의 특징', body: '• 4음보 연속체의 율문이지만 내용은 수필에 가까운 서사·기행적 성격\n• 낙구(마지막 행)의 첫 음보가 3음절로 시조의 종장과 형식적 유사성 지님(정격 가사)' },
+          { title: '4. 정철 <관동별곡> 핵심 갈등', body: '관찰사(목민관)로서의 공적 책임감(연군지정·애민정신)과 신선처럼 자연에 묻히고 싶은 개인적 욕망(자연 친화) 사이의 내적 갈등 및 해소' }
+        ],
+        traps: [
+          "사설시조는 초장과 중장이 길어질 수 있지만, '종장의 첫 음보 3음절' 제약만큼은 평시조와 동일하게 지켜집니다.",
+          "고전 시가에서 '임'은 사랑하는 연인일 수도 있지만, 충신연주지사에서는 '임금(왕)'을 의미하는 경우가 많습니다."
+        ],
+        questions: [
+          {
+            id: 'kor-4-q1',
+            question: '평시조와 비교한 "사설시조"의 특징으로 옳지 않은 것은?',
+            options: ['조선 후기 서민 의식의 성장과 함께 활발히 창작되었다.', '중장이 길어지면서 4음보의 정형적 율격이 부분적으로 파격된다.', '종장의 첫 음보가 3음절이라는 형식적 제약마저 완전히 사라졌다.', '일상적이고 구체적인 사물을 나열하거나 과장·해학적으로 표현한다.', '양반 중심의 관념적 주제에서 벗어나 솔직한 삶의 애환을 담았다.'],
+            answer: 2,
+            hint: '사설시조에서도 마지막 줄 맨 앞 세 글자는 끝까지 유지됩니다.',
+            explanation: '③ 사설시조는 중장이 길어지지만 종장의 첫 음보가 3음절이라는 형식적 제약은 여전히 유지됩니다.'
+          },
+          {
+            id: 'kor-4-q2',
+            question: '정철의 가사 <관동별곡>에 나타난 화자의 내적 갈등으로 가장 적절한 것은?',
+            options: ['전쟁터에 나가는 두려움과 가족에 대한 그리움', '자연 속에서 유유자적하고 싶은 마음과 목민관으로서의 공적 책무', '과거 시험에 낙방한 좌절감과 학문에 대한 회의', '벗과의 이별에 대한 슬픔과 재회에 대한 기약', '신분 제도의 모순에 대한 분노와 현실 도피'],
+            answer: 1,
+            hint: '화자는 강원도 관찰사로 부임하여 절경을 감상하면서도 백성과 임금을 걱정합니다.',
+            explanation: '② <관동별곡>에서 화자는 아름다운 자연에 몰입해 신선처럼 살고 싶은 욕망과 관찰사로서 백성을 잘 다스려야 한다는 책임감 사이에서 갈등합니다.'
+          },
+          {
+            id: 'kor-4-q3',
+            question: '고전 시가에서 "강호가도(江湖歌道)"의 정서를 가장 잘 드러낸 시구는?',
+            options: ['이 몸이 죽고 죽어 일백 번 고쳐 죽어', '십 년을 경영하여 초려 삼간 지어 내니 / 나 한 간 달 한 간에 청풍 한 간 맡겨 두고', '창 내고자 창을 내고자 이 내 가슴에 창 내고자', '어져 내 일이야 그릴 줄을 모로던가', '님의 향한 일편단심이야 가실 줄이 있으랴'],
+            answer: 1,
+            hint: '달과 맑은 바람(청풍)을 벗 삼아 자연과 하나 되는 물아일체의 경지를 찾으세요.',
+            explanation: '② 송순의 시조로, 초가삼간에 달과 청풍을 들여놓고 자연과 하나 되어 살아가는 물아일체·자연 친화(강호가도)의 정서를 보여줍니다.'
+          }
+        ]
+      },
+      {
+        id: 'kor-5',
+        subject: '공통국어',
+        semester: '1학기',
+        category: '비문학 · 독서',
+        title: '비문학 독서 구조 독해: 전개 방식과 추론 전략',
+        keywords: ['비문학', '독서', '전개방식', '비교대조', '인과', '추론적독해', '반비례'],
+        summary: '고등학교 국어 모의고사와 내신 등급을 가르는 핵심 영역입니다. 지문을 무작정 읽지 않고 문단별 중심 화제와 정보 간의 관계(비교·대조, 인과, 비례·반비례)를 구조화하여 독해하는 방법을 익힙니다.',
+        concepts: [
+          { title: '1. 글의 핵심 전개 방식 구분', body: '• 정의: 대상의 본질적 뜻을 명확히 규정 ("~란 ~을 말한다")\n• 비교·대조: 둘 이상의 대상의 공통점(비교)과 차이점(대조) 부각\n• 분류·구분: 일정한 기준에 따라 대상을 체계적으로 나눔' },
+          { title: '2. 과학·경제 지문의 비례·반비례 독해', body: '경제·과학 지문에서는 변수 A가 증가할 때 변수 B가 증가(비례 ↑↑)하는지 감소(반비례 ↑↓)하는지 화살표로 표시하며 읽으면 보기 문제를 빠르게 풀 수 있습니다.' },
+          { title: '3. 사실적 독해 vs 추론적 독해', body: '• 사실적 독해: 지문에 명시된 정보의 일치·불일치 판단\n• 추론적 독해: 지문의 원리를 구체적 <보기> 사례에 적용하여 결론 도출' },
+          { title: '4. 선지 오답 함정 패턴 3가지', body: '① 인과관계 뒤바꾸기 (원인과 결과 전도)\n② 주체/대상 바꿔치기 (A의 특징을 B의 특징으로 서술)\n③ 극단적 단정 ("항상", "모든", "유일하게" 등 과도한 일반화)' }
+        ],
+        traps: [
+          "일치·불일치 문제에서 지문에 '일부/대부분'이라고 적힌 내용을 선지에서 '모든/항상'으로 바꾸면 명백한 오답입니다.",
+          "<보기> 적용 문제는 반드시 지문 속 핵심 개념과 <보기>의 용어를 1:1로 대응시킨 뒤 풀어야 실수를 줄일 수 있습니다."
+        ],
+        questions: [
+          {
+            id: 'kor-5-q1',
+            question: '다음 짧은 글에 사용된 주된 설명 방법(전개 방식)은?\n"인플레이션이 화폐 가치가 하락하고 물가가 전반적으로 상승하는 현상이라면, 디플레이션은 반대로 물가가 지속적으로 하락하고 경제 활동이 침체되는 현상을 가리킨다."',
+            options: ['예시와 유추', '대조와 정의', '분류와 분석', '과정과 서사', '인과와 묘사'],
+            answer: 1,
+            hint: '두 경제 현상의 뜻을 각각 밝히면서 서로 반대되는 차이점을 부각하고 있습니다.',
+            explanation: '② 인플레이션과 디플레이션의 개념을 각각 규정(정의)하면서 두 현상의 상반된 차이점을 부각(대조)하여 설명하고 있습니다.'
+          },
+          {
+            id: 'kor-5-q2',
+            question: '다음 지문 원리를 바탕으로 <보기>의 상황을 바르게 추론한 것은?\n[지문] 중앙은행이 기준금리를 인상하면 시중의 대출 이자율이 높아져 가계의 소비와 기업의 투자가 줄어들고, 시중에 풀린 통화량이 감소하여 물가 상승 압력이 완화된다.',
+            options: [
+              '기준금리가 인상되면 기업의 신규 설비 투자가 활발해질 것이다.',
+              '기준금리가 인하되면 시중 통화량이 줄어들어 물가가 하락할 것이다.',
+              '물가가 지나치게 급등할 때 중앙은행은 기준금리 인상을 고려할 수 있다.',
+              '대출 이자율이 높아지면 가계의 소비 지출이 늘어나 경기가 과열될 것이다.',
+              '기준금리 변동은 시중 통화량에 아무런 영향을 주지 못한다.'
+            ],
+            answer: 2,
+            hint: '금리 인상(↑) → 대출 이자(↑) → 소비·투자(↓) → 통화량(↓) → 물가 압력 완화(↓) 흐름을 따라가세요.',
+            explanation: '③ 지문에 따르면 기준금리 인상은 통화량을 줄여 물가 상승 압력을 완화하므로, 물가가 급등할 때 기준금리 인상이 유효한 정책 수단이 될 수 있습니다.'
+          },
+          {
+            id: 'kor-5-q3',
+            question: '비문학 독서 문제에서 선지의 진위를 판단할 때 가장 주의해야 할 오답 유형으로 적절하지 않은 것은?',
+            options: [
+              '지문에서 원인과 결과로 제시된 내용을 서로 뒤바꾸어 진술한 경우',
+              '지문의 핵심 용어를 문맥상 같은 의미의 유의어로 바꾸어 표현한 경우',
+              '대상 A의 특성을 대상 B의 특성인 것처럼 주체를 바꿔 진술한 경우',
+              '지문의 일부 사례를 전체에 해당하는 것처럼 과도하게 일반화한 경우',
+              '지문에 언급된 선후 관계를 반대로 왜곡하여 진술한 경우'
+            ],
+            answer: 1,
+            hint: '정답 선지는 지문의 표현을 그대로 베끼기보다 같은 뜻의 다른 말(패러프레이징)로 바꿉니다.',
+            explanation: '② 지문의 핵심 개념을 문맥상 동일한 의미의 다른 표현으로 바꾸어 진술(재진술)하는 것은 오답 함정이 아니라 대표적인 정답 선지 구성 방식입니다.'
+          }
+        ]
+      },
+
+      // ==================== 2. 공통수학 (6단원) ====================
+      {
+        id: 'math-1',
+        subject: '공통수학',
+        semester: '1학기',
+        category: '다항식',
+        title: '다항식의 연산과 세제곱 곱셈공식 변형',
+        keywords: ['다항식', '곱셈공식', '곱셈공식변형', '세제곱', '완전제곱식', '정삼각형'],
+        summary: '고1 수학 첫 단원입니다. 중학교 2차 곱셈공식을 확장한 3차 곱셈공식과 변형 공식을 자유자재로 구사해야 시험 시간을 단축할 수 있습니다.',
+        concepts: [
+          { title: '1. 세제곱 곱셈공식 (필수 암기)', body: '• (a + b)³ = a³ + 3a²b + 3ab² + b³\n• (a - b)³ = a³ - 3a²b + 3ab² - b³\n• (a + b)(a² - ab + b²) = a³ + b³\n• (a - b)(a² + ab + b²) = a³ - b³' },
+          { title: '2. 세제곱 곱셈공식 변형', body: '• a³ + b³ = (a + b)³ - 3ab(a + b)\n• a³ - b³ = (a - b)³ + 3ab(a - b)\n• x³ + 1/x³ = (x + 1/x)³ - 3(x + 1/x)' },
+          { title: '3. 세 문자 완전제곱식 & 특수 공식', body: '• (a + b + c)² = a² + b² + c² + 2(ab + bc + ca)\n• a³ + b³ + c³ - 3abc = (a + b + c)(a² + b² + c² - ab - bc - ca)' },
+          { title: '4. 삼각형 모양 판별 단골 변형식', body: '• a² + b² + c² - ab - bc - ca = ½{(a - b)² + (b - c)² + (c - a)²}\n이 값이 0이면 a = b = c (정삼각형!)' }
+        ],
+        traps: [
+          "a³ + b³ = (a + b)³ - 3ab(a + b)에서 부호(+/-)를 반대로 외워 틀리는 실수가 가장 많습니다.",
+          "x² + 1/x²에서 x + 1/x를 구할 때 x > 0 조건이 없으면 ± 두 가지 부호가 모두 가능합니다."
+        ],
+        questions: [
+          {
+            id: 'math-1-q1',
+            question: '두 실수 x, y에 대하여 x + y = 4, xy = 2일 때, x³ + y³의 값은?',
+            options: ['32', '40', '48', '56', '64'],
+            answer: 1,
+            hint: 'x³ + y³ = (x + y)³ - 3xy(x + y) 공식을 이용하세요.',
+            explanation: 'x³ + y³ = 4³ - 3 × 2 × 4 = 64 - 24 = 40이므로 ②가 정답입니다.'
+          },
+          {
+            id: 'math-1-q2',
+            question: 'a + b + c = 5, ab + bc + ca = 8일 때, a² + b² + c²의 값은?',
+            options: ['7', '9', '11', '13', '17'],
+            answer: 1,
+            hint: '(a + b + c)² = a² + b² + c² + 2(ab + bc + ca)를 활용하세요.',
+            explanation: 'a² + b² + c² = 5² - 2 × 8 = 25 - 16 = 9이므로 ②가 정답입니다.'
+          },
+          {
+            id: 'math-1-q3',
+            question: '삼각형의 세 변의 길이 a, b, c에 대하여 a² + b² + c² - ab - bc - ca = 0이 성립할 때, 이 삼각형은?',
+            options: ['a = b인 이등변삼각형', '빗변이 c인 직각삼각형', '정삼각형', '둔각삼각형', '직각이등변삼각형'],
+            answer: 2,
+            hint: '식 전체를 ½{(a-b)² + (b-c)² + (c-a)²} = 0으로 변형해 보세요.',
+            explanation: '실수의 제곱의 합이 0이므로 a = b = c, 즉 ③ 정삼각형입니다.'
+          }
+        ]
+      },
+      {
+        id: 'math-2',
+        subject: '공통수학',
+        semester: '1학기',
+        category: '다항식',
+        title: '나머지정리와 인수정리, 조립제법',
+        keywords: ['나머지정리', '인수정리', '조립제법', '항등식', '나눗셈'],
+        summary: '다항식을 직접 나눗셈하지 않고도 항등식의 수치대입법으로 나머지를 구하는 핵심 단원입니다. 나누는 식의 차수보다 나머지의 차수가 항상 낮다는 원리가 중요합니다.',
+        concepts: [
+          { title: '1. 나머지정리 기본', body: '다항식 P(x)를 일차식 (x - α)로 나누었을 때의 나머지 R = P(α)\n• (ax + b)로 나눈 나머지: R = P(-b/a)' },
+          { title: '2. 인수정리', body: '다항식 P(x)에 대하여 P(α) = 0 ⇔ P(x)는 (x - α)로 나누어떨어진다.' },
+          { title: '3. 이차식으로 나눌 때 나머지 설정', body: '나누는 식이 2차식이면 나머지는 반드시 1차 이하의 다항식 R(x) = ax + b로 놓고 대입하여 연립방정식을 풉니다.' },
+          { title: '4. 조립제법의 몫 보정', body: 'P(x)를 (ax + b)로 나눌 때 조립제법으로 구한 몫 Q(x)는 (x + b/a)로 나눈 몫이므로, 실제 몫은 Q(x)/a입니다.' }
+        ],
+        traps: [
+          "(2x - 1)로 나눌 때 조립제법을 쓰면 몫을 반드시 2로 나누어야 합니다. (나머지는 그대로 유지)",
+          "삼차식으로 나눌 때 나머지는 ax² + bx + c로 두고, 조건으로 주어진 이차식 나눗셈 식을 이용해 미지수를 줄여야 합니다."
+        ],
+        questions: [
+          {
+            id: 'math-2-q1',
+            question: '다항식 P(x) = x³ - 2x² + ax + 5를 (x - 2)로 나누었을 때의 나머지가 9일 때, 상수 a의 값은?',
+            options: ['1', '2', '3', '4', '5'],
+            answer: 1,
+            hint: '나머지정리에 의해 P(2) = 9입니다.',
+            explanation: 'P(2) = 8 - 8 + 2a + 5 = 2a + 5 = 9이므로 a = 2 (②)입니다.'
+          },
+          {
+            id: 'math-2-q2',
+            question: '다항식 P(x)를 (x - 1)로 나눈 나머지가 3이고, (x + 2)로 나눈 나머지가 -6일 때, P(x)를 (x - 1)(x + 2)로 나눈 나머지는?',
+            options: ['3x', '3x + 1', '2x + 1', '3x - 2', '-3x + 6'],
+            answer: 0,
+            hint: '나머지를 R(x) = ax + b로 두고 x = 1, x = -2를 각각 대입하세요.',
+            explanation: 'P(1) = a + b = 3, P(-2) = -2a + b = -6을 연립하면 a = 3, b = 0이므로 나머지는 ① 3x입니다.'
+          },
+          {
+            id: 'math-2-q3',
+            question: '다항식 P(x) = 2x³ + ax² + bx - 6이 (x - 1)(x + 2)를 인수로 가질 때, a + b의 값은?',
+            options: ['1', '2', '3', '4', '5'],
+            answer: 3,
+            hint: '인수정리에 의해 P(1) = 0입니다.',
+            explanation: 'P(1) = 2 + a + b - 6 = 0이므로 a + b = 4 (④)입니다.'
+          }
+        ]
+      },
+      {
+        id: 'math-3',
+        subject: '공통수학',
+        semester: '1학기',
+        category: '방정식과 부등식',
+        title: '복소수 i의 순환성과 이차방정식 판별식',
+        keywords: ['복소수', '허수단위', '판별식', '근과계수의관계', '중근', '음수의제곱근'],
+        summary: '실수를 넘어 복소수 체계를 다루며, 이차방정식의 근의 판별(판별식 D)과 근과 계수의 관계는 고등학교 수학 전 과정에 걸쳐 계속 쓰이는 핵심 도구입니다.',
+        concepts: [
+          { title: '1. 허수단위 i의 4주기 순환성', body: 'i = √(-1), i² = -1, i³ = -i, i⁴ = 1\n• 연속한 4개 거듭제곱의 합은 항상 0: iⁿ + iⁿ⁺¹ + iⁿ⁺² + iⁿ⁺³ = 0' },
+          { title: '2. 음수의 제곱근 계산 부호 규칙', body: '• a < 0, b < 0 일 때만: √a · √b = -√(ab)\n• a > 0, b < 0 일 때만: √a / √b = -√(a/b)' },
+          { title: '3. 이차방정식 판별식 D = b² - 4ac', body: '• D > 0: 서로 다른 두 실근\n• D = 0: 중근 (완전제곱식)\n• D < 0: 서로 다른 두 허근' },
+          { title: '4. 근과 계수의 관계 (ax² + bx + c = 0)', body: '두 근 α, β에 대하여: α + β = -b/a, αβ = c/a' }
+        ],
+        traps: [
+          "이차방정식이 '실근을 가질 조건'은 D > 0이 아니라 중근을 포함한 'D ≥ 0'입니다!",
+          "최고차항 계수에 미지수 k가 포함된 '이차방정식 kx² + ... = 0'에서는 반드시 k ≠ 0 조건을 확인하세요."
+        ],
+        questions: [
+          {
+            id: 'math-3-q1',
+            question: '허수단위 i에 대하여 1 + i + i² + i³ + … + i²⁰²⁶의 값을 간단히 하면?',
+            options: ['0', '1', 'i', '1 + i', '1 - i'],
+            answer: 2,
+            hint: 'i + i² + i³ + i⁴ = 0이므로 4개씩 묶어서 소거하세요.',
+            explanation: 'i¹부터 i²⁰²⁴까지 4의 배수 개 항의 합은 0이고, 남은 항은 1 + i²⁰²⁵ + i²⁰²⁶ = 1 + i - 1 = i (③)입니다.'
+          },
+          {
+            id: 'math-3-q2',
+            question: '이차방정식 x² - 2(k - 1)x + k² - 3 = 0이 서로 다른 두 실근을 갖도록 하는 실수 k의 범위는?',
+            options: ['k < 2', 'k ≤ 2', 'k > 2', 'k < -2', 'k > -2'],
+            answer: 0,
+            hint: '짝수 판별식 D/4 = (k - 1)² - (k² - 3) > 0을 풀어보세요.',
+            explanation: 'D/4 = -2k + 4 > 0이므로 2k < 4, 즉 ① k < 2가 정답입니다.'
+          },
+          {
+            id: 'math-3-q3',
+            question: '다음 식을 계산한 결과는?\n√(-3) × √(-12) + √18 / √(-2)',
+            options: ['-9', '-3', '-6 - 3i', '6 - 3i', '-6 + 3i'],
+            answer: 2,
+            hint: '음수의 제곱근 부호 규칙을 적용하거나 i로 고쳐 계산하세요.',
+            explanation: '√(-3)×√(-12) = -√36 = -6, √18/√(-2) = -√(-9) = -3i이므로 ③ -6 - 3i가 정답입니다.'
+          }
+        ]
+      },
+      {
+        id: 'math-4',
+        subject: '공통수학',
+        semester: '1학기',
+        category: '방정식과 부등식',
+        title: '이차함수 최대·최소와 연립부등식·절댓값 부등식',
+        keywords: ['이차함수', '최대최소', '제한된범위', '절댓값부등식', '이차부등식', '연립부등식'],
+        summary: '이차방정식과 이차함수의 그래프 관계를 이해하고, 제한된 x 범위에서의 최대·최소와 절댓값·이차부등식의 해를 구하는 단원입니다.',
+        concepts: [
+          { title: '1. 제한된 범위(α ≤ x ≤ β)에서 이차함수 최대·최소', body: '표준형 y = a(x - p)² + q로 고친 후 축 x = p가 구간 [α, β] 안에 포함되는지 확인하고, 양 끝값 f(α), f(β)와 꼭짓점 f(p)를 비교합니다.' },
+          { title: '2. 절댓값 기호를 포함한 일차부등식 (a > 0)', body: '• |x| < a ⇔ -a < x < a (사잇값)\n• |x| > a ⇔ x < -a 또는 x > a (바깥값)' },
+          { title: '3. 이차부등식 해법 (a > 0 기준)', body: '• (x - α)(x - β) < 0 (α < β) ⇔ α < x < β\n• (x - α)(x - β) > 0 (α < β) ⇔ x < α 또는 x > β' },
+          { title: '4. 모든 실수 x에 대해 ax² + bx + c > 0 성립 조건', body: '그래프가 항상 x축 위에 떠 있어야 하므로 ① a > 0 (아래로 볼록) AND ② 판별식 D < 0 (x축과 만나지 않음)' }
+        ],
+        traps: [
+          "모든 실수 x에 대해 부등식이 성립할 조건에서 최고차항 계수가 미지수일 때 a = 0인 경우도 성립하는지 꼭 확인하세요.",
+          "제한된 범위에서 이차함수 최댓값/최솟값을 구할 때, 꼭짓점의 x좌표가 범위 밖에 있으면 꼭짓점은 최대·최소가 될 수 없습니다."
+        ],
+        questions: [
+          {
+            id: 'math-4-q1',
+            question: '1 ≤ x ≤ 4에서 이차함수 f(x) = x² - 6x + 11의 최댓값과 최솟값의 합은?',
+            options: ['6', '7', '8', '9', '10'],
+            answer: 2,
+            hint: 'f(x) = (x - 3)² + 2이므로 축 x = 3이 구간 [1, 4] 안에 들어 있습니다.',
+            explanation: '축 x = 3이 구간에 포함되므로 최솟값은 f(3) = 2이고, 축에서 더 먼 x = 1일 때 최댓값 f(1) = 6을 가집니다. 합은 2 + 6 = 8 (③)입니다.'
+          },
+          {
+            id: 'math-4-q2',
+            question: '절댓값 부등식 |2x - 3| ≤ 5를 만족하는 정수 x의 개수는?',
+            options: ['4개', '5개', '6개', '7개', '8개'],
+            answer: 2,
+            hint: '-5 ≤ 2x - 3 ≤ 5로 풀어서 x의 범위를 구하세요.',
+            explanation: '-5 ≤ 2x - 3 ≤ 5에서 각 변에 3을 더하면 -2 ≤ 2x ≤ 8, 2로 나누면 -1 ≤ x ≤ 4입니다. 정수 x는 -1, 0, 1, 2, 3, 4로 총 ③ 6개입니다.'
+          },
+          {
+            id: 'math-4-q3',
+            question: '모든 실수 x에 대하여 이차부등식 x² - 2kx + 3k > 0이 항상 성립하도록 하는 정수 k의 개수는?',
+            options: ['1개', '2개', '3개', '4개', '5개'],
+            answer: 1,
+            hint: '최고차항 계수가 1 > 0이므로 판별식 D/4 = k² - 3k < 0만 만족하면 됩니다.',
+            explanation: 'D/4 = k² - 3k = k(k - 3) < 0이므로 0 < k < 3입니다. 이를 만족하는 정수 k는 1, 2로 ② 2개입니다.'
+          }
+        ]
+      },
+      {
+        id: 'math-5',
+        subject: '공통수학',
+        semester: '2학기',
+        category: '도형의 방정식',
+        title: '점과 직선, 원의 방정식과 도형의 이동',
+        keywords: ['직선의방정식', '점과직선사이거리', '원의방정식', '접선', '평행이동', '대칭이동'],
+        summary: '좌표평면 위에서 도형을 방정식으로 표현하는 해석기하 단원입니다. 점과 직선 사이의 거리 공식과 원의 접선, 그리고 점 vs 도형의 평행이동 부호 차이를 정확히 익혀야 합니다.',
+        concepts: [
+          { title: '1. 점과 직선 사이의 거리 공식', body: '점 (x₁, y₁)과 직선 ax + by + c = 0 사이의 거리 d:\nd = |ax₁ + by₁ + c| / √(a² + b²)' },
+          { title: '2. 두 직선의 평행·수직 조건', body: '• y = mx + n과 y = m\'x + n\'\n• 평행: m = m\' 이고 n ≠ n\'\n• 수직: m × m\' = -1 (기울기의 곱이 -1)' },
+          { title: '3. 원의 방정식과 직선의 위치 관계', body: '중심 (a, b), 반지름 r인 원: (x - a)² + (y - b)² = r²\n• 중심과 직선 사이 거리 d와 반지름 r 비교: d < r(두 점), d = r(접함), d > r(만나지 않음)' },
+          { title: '4. 평행이동: 점 vs 도형 (핵심 차이)', body: 'x축으로 a, y축으로 b만큼 평행이동 시:\n• 점의 이동: (x, y) → (x + a, y + b)\n• 도형의 이동: f(x, y) = 0 → f(x - a, y - b) = 0 (부호 반대!)' }
+        ],
+        traps: [
+          "점의 평행이동은 (+a, +b)이지만 도형의 방정식 평행이동은 x 대신 (x - a), y 대신 (y - b)를 대입해야 합니다.",
+          "직선 y = x에 대한 대칭이동은 x와 y의 자리를 서로 바꿉니다: (x, y) → (y, x)."
+        ],
+        questions: [
+          {
+            id: 'math-5-q1',
+            question: '점 (2, -1)과 직선 3x + 4y - 7 = 0 사이의 거리는?',
+            options: ['1', '2', '3', '4', '5'],
+            answer: 0,
+            hint: 'd = |3(2) + 4(-1) - 7| / √(3² + 4²) 공식을 이용하세요.',
+            explanation: 'd = |6 - 4 - 7| / √(9 + 16) = |-5| / 5 = 1이므로 ①이 정답입니다.'
+          },
+          {
+            id: 'math-5-q2',
+            question: '직선 2x - y + 3 = 0에 수직이고 점 (4, 1)을 지나는 직선의 방정식은?',
+            options: ['y = -½x + 3', 'y = ½x - 1', 'y = -2x + 9', 'y = 2x - 7', 'y = -½x + 2'],
+            answer: 0,
+            hint: '주어진 직선의 기울기가 2이므로 수직인 직선의 기울기는 -½입니다.',
+            explanation: '기울기가 -½이고 (4, 1)을 지나므로 y - 1 = -½(x - 4) → y = -½x + 3 (①)이 정답입니다.'
+          },
+          {
+            id: 'math-5-q3',
+            question: '원 (x - 1)² + (y + 2)² = 9를 x축 방향으로 3만큼, y축 방향으로 -1만큼 평행이동한 원의 중심의 좌표는?',
+            options: ['(-2, -1)', '(4, -3)', '(4, -1)', '(-2, -3)', '(3, -2)'],
+            answer: 1,
+            hint: '원의 중심이라는 "점"의 이동이므로 좌표를 그대로 더해줍니다.',
+            explanation: '원래 원의 중심 (1, -2)를 x축으로 3, y축으로 -1만큼 이동하면 (1 + 3, -2 - 1) = (4, -3) (②)입니다.'
+          }
+        ]
+      },
+      {
+        id: 'math-6',
+        subject: '공통수학',
+        semester: '2학기',
+        category: '집합·명제와 함수',
+        title: '집합의 연산, 명제의 역·대우와 유리·무리함수',
+        keywords: ['집합', '부분집합', '명제', '대우', '충분조건', '필요조건', '유리함수', '무리함수'],
+        summary: '고1 2학기 수학의 핵심인 집합·명제 논리와 함수(합성함수·역함수, 유리·무리함수 그래프)를 다룹니다. 대우 명제의 참·거짓 일치성과 점근선 찾기가 단골 문제입니다.',
+        concepts: [
+          { title: '1. 부분집합의 개수 공식', body: '원소가 n개인 집합 A의 부분집합 개수 = 2ⁿ개\n• 특정 원소 k개를 반드시 포함하거나 제외하는 부분집합 개수 = 2ⁿ⁻ᵏ개' },
+          { title: '2. 명제의 대우와 필요·충분조건', body: '• 명제 p → q가 참이면 대우 ~q → ~p도 반드시 참!\n• p ⇒ q 일 때: p는 q이기 위한 충분조건, q는 p이기 위한 필요조건' },
+          { title: '3. 유리함수 y = k/(x - p) + q의 그래프', body: '• 정의역: x ≠ p인 모든 실수 / 치역: y ≠ q인 모든 실수\n• 두 점근선의 방정식: x = p, y = q (점근선 교점 (p, q)에 대해 대칭)' },
+          { title: '4. 무리함수 y = √(a(x - p)) + q', body: '• 시작점: (p, q), 근호 안이 0 이상이 되도록 정의역 결정\n• 역함수와의 교점은 보통 직선 y = x 위에서 발생!' }
+        ],
+        traps: [
+          "명제 'p → q'가 참이라고 해서 역 'q → p'가 항상 참인 것은 아닙니다. 반드시 '대우(~q → ~p)'만 진릿값이 일치합니다.",
+          "유리함수 분수식을 표준형으로 고칠 때 분자의 상수 k의 부호에 따라 점근선 기준 1, 3사분면 또는 2, 4사분면 방향이 결정됩니다."
+        ],
+        questions: [
+          {
+            id: 'math-6-q1',
+            question: '집합 A = {1, 2, 3, 4, 5}의 부분집합 중 원소 1은 반드시 포함하고, 원소 5는 포함하지 않는 부분집합의 개수는?',
+            options: ['4개', '8개', '16개', '32개', '64개'],
+            answer: 1,
+            hint: '전체 원소 5개 중 조건이 정해진 2개(1, 5)를 지수에서 빼주세요.',
+            explanation: '2⁵⁻² = 2³ = 8개이므로 ②가 정답입니다.'
+          },
+          {
+            id: 'math-6-q2',
+            question: '유리함수 y = (2x + 3) / (x - 1)의 그래프의 두 점근선의 교점의 좌표는?',
+            options: ['(1, 2)', '(-1, 2)', '(1, -2)', '(2, 1)', '(1, 3)'],
+            answer: 0,
+            hint: '분모가 0이 되는 x값과 x의 계수 비로 구하는 y값이 점근선입니다.',
+            explanation: 'y = 5/(x - 1) + 2로 변형되므로 점근선은 x = 1, y = 2입니다. 따라서 교점은 ① (1, 2)입니다.'
+          },
+          {
+            id: 'math-6-q3',
+            question: '명제 "x = 2이면 x² = 4이다"에서 조건 p: x = 2는 조건 q: x² = 4이기 위한 어떤 조건인가?',
+            options: ['충분조건이지만 필요조건은 아니다.', '필요조건이지만 충분조건은 아니다.', '필요충분조건이다.', '충분조건도 필요조건도 아니다.', '대우조건이다.'],
+            answer: 0,
+            hint: 'x = 2이면 x² = 4는 참이지만, x² = 4이면 x = -2일 수도 있습니다.',
+            explanation: 'p ⇒ q는 참이고 q ⇒ p는 거짓이므로, p는 q이기 위한 ① 충분조건이지만 필요조건은 아닙니다.'
+          }
+        ]
+      },
+
+      // ==================== 3. 공통영어 (5단원) ====================
+      {
+        id: 'eng-1',
+        subject: '공통영어',
+        semester: '1학기',
+        category: '구문 · 수식구조',
+        title: '분사구문과 관계사절 핵심 구문 분석',
+        keywords: ['분사구문', '관계대명사', '관계부사', '계속적용법', '능동수동', 'with분사구문'],
+        summary: '고1 영어 독해와 서술형의 핵심인 분사구문과 관계사절을 다룹니다. 주절 주어와의 능동(-ing)·수동(p.p.) 관계 및 관계부사 뒤의 완전한 문장 구조를 판별하는 능력을 기릅니다.',
+        concepts: [
+          { title: '1. 분사구문 만드는 3단계', body: '① 접속사 생략 → ② 주어 일치 시 생략 → ③ 동사를 V-ing로 전환\n• 주절 주어와 능동이면 V-ing, 수동이면 (Being) p.p. 사용!' },
+          { title: '2. with + 목적어 + 분사 (부대상황)', body: '• with + 명사 + V-ing(능동) / p.p.(수동): "~한 채로"\n• 예: with his eyes closed (눈을 감은 채로)' },
+          { title: '3. 관계대명사 vs 관계부사', body: '• 관계대명사(which, who, that) + 불완전한 문장\n• 관계부사(where, when, why, how) + 완전한 문장 (= 전치사 + which)' },
+          { title: '4. 계속적 용법 (, which)', body: '콤마(,) 뒤에는 that을 쓸 수 없으며, ", which"는 앞 단어뿐만 아니라 앞 문장 전체를 선행사로 받을 수 있습니다.' }
+        ],
+        traps: [
+          "감정 유발 동사(surprise, disappoint, excite)는 사물이 주체면 -ing, 사람이 감정을 느끼면 p.p.를 씁니다.",
+          "장소 선행사(the museum, the city)가 있더라도 뒷문장에서 주어나 목적어가 빠져 불완전하면 where가 아니라 which를 써야 합니다."
+        ],
+        questions: [
+          {
+            id: 'eng-1-q1',
+            question: '다음 문장의 빈칸에 어법상 가장 적절한 형태는?\n"________ from a distance, the rock looks like a human face."',
+            options: ['Seeing', 'Seen', 'To see', 'Having seen', 'Saw'],
+            answer: 1,
+            hint: '주절 주어 the rock(바위)이 멀리서 "보여지는" 수동 관계인지 확인하세요.',
+            explanation: '바위는 멀리서 보여지는 대상이므로 과거분사 ② Seen이 정답입니다.'
+          },
+          {
+            id: 'eng-1-q2',
+            question: '다음 문장에서 어법상 틀린 부분을 바르게 고친 것은?\n"This is the museum which my favorite painter spent his childhood."',
+            options: ['which → where', 'which → what', 'spent → was spent', 'his → their', 'This is → These are'],
+            answer: 0,
+            hint: '뒷문장 "my favorite painter spent his childhood"가 주어·동사·목적어를 모두 갖춘 완전한 절입니다.',
+            explanation: '완전한 절이 이어지므로 관계대명사 which가 아닌 관계부사 ① where를 써야 합니다.'
+          },
+          {
+            id: 'eng-1-q3',
+            question: '다음 우리말에 맞게 빈칸을 채울 때 알맞은 것은?\n"그녀는 팔짱을 낀 채로 창밖을 바라보았다." → She looked out the window with her arms ________.',
+            options: ['folding', 'folded', 'to fold', 'fold', 'have folded'],
+            answer: 1,
+            hint: '팔(her arms)은 주체에 의해 접혀지는 수동의 대상입니다.',
+            explanation: '목적어 her arms와 수동 관계이므로 과거분사 ② folded가 적절합니다.'
+          }
+        ]
+      },
+      {
+        id: 'eng-2',
+        subject: '공통영어',
+        semester: '1학기',
+        category: '핵심 문법',
+        title: '가정법 과거·과거완료와 If 생략 도치 구문',
+        keywords: ['가정법', '가정법과거', '가정법과거완료', '혼합가정법', '도치', 'Without'],
+        summary: '사실과 반대되는 가정을 표현하는 가정법은 고1 내신 서술형 영작 1순위입니다. 특히 If가 생략되어 주어와 동사가 도치되는 고급 구문을 익혀둡니다.',
+        concepts: [
+          { title: '1. 가정법 과거 (현재 사실의 반대)', body: '• If + 주어 + 과거동사(were), 주어 + would/could/might + 동사원형' },
+          { title: '2. 가정법 과거완료 (과거 사실의 반대)', body: '• If + 주어 + had p.p., 주어 + would/could/might + have p.p.' },
+          { title: '3. If 생략 도치 구문', body: 'If를 생략하면 주어와 동사(were, had, should)가 도치됩니다.\n• If I had known → Had I known\n• If it had not been for → Had it not been for' },
+          { title: '4. I wish / as if 가정법', body: '• I wish + 가정법: "~라면 좋을 텐데 / ~였더라면 좋았을 텐데"\n• as if + 가정법: "마치 ~인 것처럼 / ~였던 것처럼"' }
+        ],
+        traps: [
+          "가정법 과거에서 주절에 'would have p.p.'를 섞어 쓰는 오답 선지가 자주 출제됩니다. 시제 짝을 반드시 맞추세요.",
+          "혼합가정법(If절 과거완료 + 주절 가정법 과거)에는 주절 끝에 now, today 같은 현재 시점 부사가 힌트로 등장합니다."
+        ],
+        questions: [
+          {
+            id: 'eng-2-q1',
+            question: '다음 빈칸에 알맞은 말로 짝지어진 것은?\n"If I ________ your advice yesterday, I ________ in trouble now."',
+            options: ['followed — would not be', 'had followed — would not be', 'had followed — would not have been', 'follow — will not be', 'have followed — would not be'],
+            answer: 1,
+            hint: 'yesterday(과거)와 now(현재)가 결합된 혼합가정법입니다.',
+            explanation: '어제 조언을 따랐더라면(had followed) 지금 곤경에 처하지 않을 텐데(would not be)라는 혼합가정법이므로 ②가 정답입니다.'
+          },
+          {
+            id: 'eng-2-q2',
+            question: '다음 문장과 의미가 같도록 바꿀 때 빈칸에 알맞은 것은?\n"If it had not been for your help, I could not have finished it."\n= ________ your help, I could not have finished it.',
+            options: ['Were it not for', 'Had it not been for', 'Should it not be for', 'If it were not for', 'Have it not been for'],
+            answer: 1,
+            hint: 'If 생략 시 주어(it)와 첫 번째 조동사(had)가 도치됩니다.',
+            explanation: 'If 생략 도치에 의해 ② Had it not been for가 정답입니다.'
+          },
+          {
+            id: 'eng-2-q3',
+            question: '다음 직설법 문장을 가정법으로 바르게 전환한 것은?\n"As he didn\'t set the alarm, he missed the first train."',
+            options: [
+              'If he set the alarm, he wouldn\'t miss the first train.',
+              'If he had set the alarm, he wouldn\'t have missed the first train.',
+              'If he hadn\'t set the alarm, he would have missed the first train.',
+              'If he had set the alarm, he wouldn\'t miss the first train.',
+              'Had he set the alarm, he would have missed the first train.'
+            ],
+            answer: 1,
+            hint: '과거 사실의 반대이므로 가정법 과거완료 긍정형으로 전환합니다.',
+            explanation: '직설법 과거 부정을 가정법 과거완료 긍정으로 바꾼 ②가 정답입니다.'
+          }
+        ]
+      },
+      {
+        id: 'eng-3',
+        subject: '공통영어',
+        semester: '2학기',
+        category: '문법 심화',
+        title: '조동사+have p.p.와 수동태·지각·사역동사',
+        keywords: ['조동사', 'shouldhavepp', 'musthavepp', '수동태', '사역동사', '지각동사'],
+        summary: '과거 일에 대한 후회나 추측을 나타내는 "조동사 + have p.p."의 의미 구별과, 4형식·5형식 문장의 수동태 전환 규칙을 정리합니다.',
+        concepts: [
+          { title: '1. 조동사 + have p.p. 의미 구별 (필수)', body: '• must have p.p.: ~했음에 틀림없다 (강한 과거 추측)\n• cannot have p.p.: ~했을 리가 없다 (강한 부정 추측)\n• should have p.p.: ~했어야 했는데 (과거에 대한 후회·유감)' },
+          { title: '2. 사역동사·지각동사의 수동태 전환', body: '능동태에서 목적격보어로 쓰인 원형부정사는 수동태가 되면 반드시 "to부정사"로 되살아납니다!\n• 예: They made him clean the room. → He was made to clean the room.' },
+          { title: '3. 수동태를 쓸 수 없는 자동사', body: 'appear, disappear, happen, occur, take place, consist of 등은 목적어가 없으므로 수동태(be + p.p.) 불가!' },
+          { title: '4. 당위성(insist, suggest, demand) + should 생략', body: '"~해야 한다"는 주장을 나타낼 때 that절에는 (should) + 동사원형을 사용합니다.' }
+        ],
+        traps: [
+          "'must have p.p.(~했음에 틀림없다)'와 'should have p.p.(~했어야 했는데)'의 의미를 혼동하면 해석이 정반대가 됩니다.",
+          "happen, occur, consist of는 우리말로 수동처럼 해석되더라도 절대 be happened / be consisted of 형태로 쓰지 않습니다."
+        ],
+        questions: [
+          {
+            id: 'eng-3-q1',
+            question: '다음 대화의 빈칸에 문맥상 가장 적절한 것은?\nA: I failed the math exam.\nB: You ________ harder instead of playing games all night.',
+            options: ['must study', 'must have studied', 'should have studied', 'cannot have studied', 'may study'],
+            answer: 2,
+            hint: '밤새 게임하는 대신 더 열심히 "공부했어야 했는데"라는 후회·충고의 의미입니다.',
+            explanation: '과거에 하지 못한 일에 대한 후회·유감을 나타내는 ③ should have studied가 정답입니다.'
+          },
+          {
+            id: 'eng-3-q2',
+            question: '다음 능동태 문장을 수동태로 바르게 전환한 것은?\n"The teacher made the students rewrite the essay."',
+            options: [
+              'The students were made rewrite the essay by the teacher.',
+              'The students were made to rewrite the essay by the teacher.',
+              'The students made to rewrite the essay by the teacher.',
+              'The essay was made rewrite by the students.',
+              'The students were making to rewrite the essay.'
+            ],
+            answer: 1,
+            hint: '사역동사 make의 목적격보어 동사원형(rewrite)은 수동태에서 to부정사로 바뀝니다.',
+            explanation: '사역동사의 수동태 전환 시 원형부정사가 to부정사로 바뀌므로 ② were made to rewrite가 정답입니다.'
+          },
+          {
+            id: 'eng-3-q3',
+            question: '다음 중 어법상 틀린 문장은?',
+            options: [
+              'The accident happened late last night.',
+              'The team consists of twelve talented players.',
+              'The mystery was disappeared without any trace.',
+              'She must have forgotten our appointment.',
+              'He was seen to enter the building.'
+            ],
+            answer: 2,
+            hint: '수동태로 쓸 수 없는 자동사를 찾으세요.',
+            explanation: '③ disappear는 자동사이므로 수동태(was disappeared)로 쓸 수 없으며 disappeared로 고쳐야 합니다.'
+          }
+        ]
+      },
+      {
+        id: 'eng-4',
+        subject: '공통영어',
+        semester: '2학기',
+        category: '독해 · 논리구조',
+        title: '핵심 접속사·전치사 구별과 글의 논리 흐름',
+        keywords: ['접속사', '전치사', 'while', 'despite', 'although', '순서배열', '문장삽입'],
+        summary: '긴 독해 지문의 논리적 연결 고리를 파악하는 핵심은 접속사와 전치사입니다. 뜻은 같지만 품사가 달라 뒤에 절(S+V)이 오는지 명사구가 오는지 구별하는 문제가 내신 단골입니다.',
+        concepts: [
+          { title: '1. 양보 (~에도 불구하고): 접속사 vs 전치사', body: '• 접속사 (+ 주어 + 동사): although, though, even though, while\n• 전치사 (+ 명사/동명사): despite, in spite of' },
+          { title: '2. 이유 (~때문에): 접속사 vs 전치사', body: '• 접속사 (+ 주어 + 동사): because, since, as\n• 전치사 (+ 명사/동명사): because of, due to, owing to, on account of' },
+          { title: '3. 기간 (~동안): 접속사 vs 전치사', body: '• while + 주어 + 동사 (또는 분사)\n• during + 특정 기간 명사 (during the vacation)\n• for + 숫자 시간 단위 (for three years)' },
+          { title: '4. 글의 순서·삽입 단서 3대장', body: '① 지시어(this, that, such + 명사)\n② 대명사(they, it, these)\n③ 연결사(However, For example, Therefore, In contrast)' }
+        ],
+        traps: [
+          "despite of라는 표현은 영어에 존재하지 않습니다! despite 단독 또는 in spite of만 사용합니다.",
+          "during 뒤에 숫자가 포함된 기간(during 5 years)을 쓰지 않고 for 5 years를 씁니다."
+        ],
+        questions: [
+          {
+            id: 'eng-4-q1',
+            question: '다음 두 빈칸 (A), (B)에 들어갈 말로 바르게 짝지어진 것은?\n(A) ________ the heavy rain, the soccer match continued.\n(B) ________ it was raining heavily, the soccer match continued.',
+            options: ['Although — Despite', 'Despite — Although', 'In spite of — Because of', 'Because — Though', 'During — While'],
+            answer: 1,
+            hint: '(A) 뒤에는 명사구(the heavy rain), (B) 뒤에는 절(it was raining)이 왔습니다.',
+            explanation: '(A) 뒤에는 명사구가 왔으므로 전치사 Despite, (B) 뒤에는 주어+동사 절이 왔으므로 접속사 Although가 알맞습니다. (②)'
+          },
+          {
+            id: 'eng-4-q2',
+            question: '다음 빈칸에 들어갈 연결사로 문맥상 가장 적절한 것은?\n"Online learning offers great flexibility in time and location. ________, it requires a high level of self-discipline from students."',
+            options: ['For example', 'Therefore', 'However', 'Similarly', 'In addition'],
+            answer: 2,
+            hint: '앞 문장은 온라인 학습의 장점(유연성), 뒷 문장은 단점·주의점(높은 자기통제력 요구)입니다.',
+            explanation: '장점과 단점이 대조되는 역접 관계이므로 ③ However가 정답입니다.'
+          },
+          {
+            id: 'eng-4-q3',
+            question: '다음 중 어법상 옳은 문장은?',
+            options: [
+              'Despite of his injury, he won the gold medal.',
+              'We stayed in London during two weeks.',
+              'Because the bad weather, the flight was delayed.',
+              'While I was waiting for the bus, I met an old friend.',
+              'In spite of she was tired, she kept working.'
+            ],
+            answer: 3,
+            hint: '접속사 뒤에 주어+동사 절이 왔는지, 전치사 뒤에 명사구가 왔는지 확인하세요.',
+            explanation: '④ 접속사 While 뒤에 주어+동사 절(I was waiting)이 바르게 연결되었습니다. (① Despite, ② for two weeks, ③ Because of, ⑤ Although)'
+          }
+        ]
+      },
+      {
+        id: 'eng-5',
+        subject: '공통영어',
+        semester: '1학기',
+        category: '어휘 · 추론',
+        title: '고1 필수 다의어와 빈칸·어휘 추론 전략',
+        keywords: ['다의어', '어휘추론', '빈칸추론', 'address', 'account', 'appreciate', 'object'],
+        summary: '중학교 기본 뜻만으로는 해석이 막히는 고등 필수 다의어와, 모의고사 고난도 유형인 빈칸 추론·문맥상 어휘 적절성 판단 전략을 익힙니다.',
+        concepts: [
+          { title: '1. subject / object / address', body: '• subject: ① 주제, 과목 ② 피실험자 ③ 신하\n• object: ① 물체, 목적 ② (to와 함께) 반대하다\n• address: ① 주소 ② 연설하다 ③ (문제를) 다루다, 해결하다' },
+          { title: '2. account / appreciate / charge', body: '• account for: ~을 설명하다, (비율을) 차지하다\n• appreciate: ① 감사하다 ② 진가를 인정하다, 감상하다\n• charge: ① 요금, 청구하다 ② 충전하다 ③ 책임, 고발하다' },
+          { title: '3. 빈칸 추론의 핵심: 재진술(Paraphrasing)', body: '빈칸은 지문 전체 주제문의 핵심 개념을 다른 단어로 바꾸어 표현한 자리에 출제됩니다.' }
+        ],
+        traps: [
+          "object to + V-ing에서 'to'는 전치사이므로 뒤에 동사원형이 아니라 동명사(-ing)가 옵니다.",
+          "어휘 추론 문제에서는 문맥상 반의어(increase ↔ decrease, subjective ↔ objective)로 바꿔 놓은 함정을 찾으세요."
+        ],
+        questions: [
+          {
+            id: 'eng-5-q1',
+            question: '다음 두 문장의 "address"의 의미가 바르게 짝지어진 것은?\n(A) The government must address the issue of climate change.\n(B) The president will address the nation tonight.',
+            options: ['(A) 주소를 적다 — (B) 연설하다', '(A) 문제를 다루다 — (B) 연설하다', '(A) 연설하다 — (B) 해결하다', '(A) 주소를 적다 — (B) 해결하다', '(A) 호칭을 부르다 — (B) 주소를 적다'],
+            answer: 1,
+            hint: '(A)는 문제(issue)가 목적어이고, (B)는 국민(the nation)이 목적어입니다.',
+            explanation: '(A)는 "(문제를) 다루다", (B)는 "(청중에게) 연설하다"이므로 ②가 정답입니다.'
+          },
+          {
+            id: 'eng-5-q2',
+            question: '다음 빈칸에 문맥상 가장 적절한 어휘는?\n"Creativity is not an inborn talent, but a skill that can be ________ through daily practice."',
+            options: ['ignored', 'cultivated', 'eliminated', 'concealed', 'inherited'],
+            answer: 1,
+            hint: '타고난 재능이 아니라 매일의 연습을 통해 길러질 수 있는 기술이라는 대조 구조입니다.',
+            explanation: '"기르다, 함양하다"라는 뜻의 ② cultivated가 정답입니다.'
+          },
+          {
+            id: 'eng-5-q3',
+            question: '다음 밑줄 친 "account for"의 문맥상 의미는?\n"Renewable energy sources currently account for over 30 percent of the country\'s electricity."',
+            options: ['~의 원인을 설명하다', '(비율·부분을) 차지하다', '계좌를 개설하다', '~에 대해 사과하다', '비용을 청구하다'],
+            answer: 1,
+            hint: '뒤에 "over 30 percent"라는 수치 비율이 이어집니다.',
+            explanation: '수치/비율 앞에서는 "(일정 비율을) 차지하다"로 해석하므로 ②가 정답입니다.'
+          }
+        ]
+      },
+
+      // ==================== 4. 통합과학 (6단원) ====================
+      {
+        id: 'sci-1',
+        subject: '통합과학',
+        semester: '1학기',
+        category: '물질과 규칙성',
+        title: '원소의 주기성과 이온 결합·공유 결합',
+        keywords: ['주기율표', '알칼리금속', '할로젠', '이온결합', '공유결합', '옥텟규칙'],
+        summary: '통합과학 화학 영역의 기초이자 가장 중요한 단원입니다. 주기율표의 족·주기 원리와 금속·비금속 원소들이 옥텟 규칙을 만족하기 위해 형성하는 화학 결합을 이해합니다.',
+        concepts: [
+          { title: '1. 주기율표의 족과 주기', body: '• 주기(가로 1~7): 전자 껍질 수와 같음\n• 족(세로 1~18): 원자가 전자 수와 관련 (화학적 성질이 비슷함)' },
+          { title: '2. 알칼리 금속(1족) vs 할로젠(17족)', body: '• 알칼리 금속(Li, Na, K): 원자가 전자 1개, 물과 반응해 수소 기체 발생 및 염기성 수용액 형성\n• 할로젠(F, Cl, Br, I): 원자가 전자 7개, 이원자 분자(F₂, Cl₂)로 존재' },
+          { title: '3. 이온 결합 (금속 + 비금속)', body: '양이온(금속)과 음이온(비금속) 사이의 정전기적 인력으로 형성 (예: NaCl, MgO)\n• 고체에선 전기 안 통하고, 액체·수용액에서만 전기 전도성 있음!' },
+          { title: '4. 공유 결합 (비금속 + 비금속)', body: '비금속 원소들이 전자쌍을 공유하여 형성 (예: H₂O, CO₂, NH₃)' }
+        ],
+        traps: [
+          "1족 원소 중 '수소(H)'는 비금속이므로 알칼리 금속에 포함되지 않습니다!",
+          "이온 결합 물질은 고체 상태에서 이온이 이동할 수 없어 전기가 통하지 않습니다."
+        ],
+        questions: [
+          {
+            id: 'sci-1-q1',
+            question: '이온 결합 물질과 공유 결합 물질의 성질에 대한 설명으로 옳은 것은?',
+            options: ['염화 나트륨(NaCl)은 고체 상태에서 전류가 잘 흐른다.', '물(H₂O)은 금속과 비금속이 결합한 물질이다.', '이온 결합 물질은 수용액 상태에서 이온이 이동하여 전류가 흐른다.', '공유 결합 물질은 모두 물에 녹아 전류를 흐르게 한다.', '알칼리 금속은 물과 반응하면 산성 수용액이 된다.'],
+            answer: 2,
+            hint: '이온 결합 물질이 전기를 통하려면 이온이 자유롭게 움직여야 합니다.',
+            explanation: '③ 이온 결합 물질은 물에 녹은 수용액 상태에서 이온이 자유롭게 이동하므로 전류가 흐릅니다.'
+          },
+          {
+            id: 'sci-1-q2',
+            question: '마그네슘(Mg, 2족)과 플루오린(F, 17족)이 안정한 화합물을 형성할 때의 화학식과 결합 종류는?',
+            options: ['MgF — 공유 결합', 'MgF₂ — 이온 결합', 'Mg₂F — 이온 결합', 'MgF₂ — 공유 결합', 'Mg₂F₃ — 금속 결합'],
+            answer: 1,
+            hint: 'Mg²⁺ 이온 1개와 F⁻ 이온 2개가 전기적 중성을 이룹니다.',
+            explanation: '금속(Mg)과 비금속(F)이 1:2로 결합하므로 ② MgF₂ — 이온 결합이 정답입니다.'
+          },
+          {
+            id: 'sci-1-q3',
+            question: '알칼리 금속에 대한 설명으로 옳지 않은 것은?',
+            options: ['수소(H)를 제외한 리튬, 나트륨, 칼륨 등이 해당한다.', '원자가 전자 수가 1개이므로 양이온이 되기 쉽다.', '공기 중 산소와 쉽게 반응하므로 석유나 액체 파라핀에 보관한다.', '밀도가 매우 크고 단단하여 칼로 자르기 어렵다.', '물과 격렬히 반응하여 수소 기체를 발생시킨다.'],
+            answer: 3,
+            hint: '나트륨은 커터칼로도 쉽게 잘릴 정도로 무른 금속입니다.',
+            explanation: '④ 알칼리 금속은 밀도가 작고 매우 무르기 때문에 칼로 쉽게 자를 수 있습니다.'
+          }
+        ]
+      },
+      {
+        id: 'sci-2',
+        subject: '통합과학',
+        semester: '1학기',
+        category: '시스템과 상호작용',
+        title: '역학적 시스템: 자유 낙하, 수평 투사, 운동량·충격량',
+        keywords: ['자유낙하', '수평투사', '운동량', '충격량', '충격력', '중력가속도'],
+        summary: '통합과학 물리 영역의 핵심입니다. 중력장 내 운동의 독립성과 충돌 시 안전장치의 물리적 원리(충격량 = 운동량 변화량)를 공식과 그래프로 익힙니다.',
+        concepts: [
+          { title: '1. 자유 낙하 & 수평 투사 운동', body: '• 자유 낙하: 질량에 관계없이 매초 속력이 9.8m/s씩 증가\n• 수평 투사: 수평 방향은 등속 직선 운동, 연직 방향은 자유 낙하 운동 → 같은 높이에서 동시에 떨어뜨리면 지면에 동시 도달!' },
+          { title: '2. 운동량(p)과 충격량(I)', body: '• 운동량 p = m × v (질량 × 속도)\n• 충격량 I = F × Δt (힘 × 시간) = Δp (운동량 변화량)' },
+          { title: '3. 충격력(F)을 줄이는 안전 원리', body: '운동량 변화량(충격량 I)이 일정할 때 에어백·매트 등으로 충돌 시간(Δt)을 길게 하면 받는 평균 힘(F = I/Δt)이 작아집니다.' }
+        ],
+        traps: [
+          "힘-시간(F-t) 그래프 아랫부분의 넓이는 '운동량'이 아니라 '충격량(운동량 변화량)'입니다.",
+          "수평으로 더 세게 던진 공이라도 높이가 같다면 떨어지는 시간은 변하지 않습니다."
+        ],
+        questions: [
+          {
+            id: 'sci-2-q1',
+            question: '같은 높이에서 물체 A는 자유 낙하시키고, 동시에 물체 B는 수평 방향으로 10m/s의 속력으로 던졌다. 공기 저항을 무시할 때 옳은 것은?',
+            options: ['질량이 큰 물체가 먼저 떨어진다.', 'B가 포물선을 그리므로 A보다 늦게 지면에 닿는다.', 'A와 B는 지면에 동시에 도달하며, 매 순간 연직 방향 속력이 같다.', 'B의 수평 방향 속력은 아래로 갈수록 빨라진다.', '두 물체에 작용하는 중력의 크기는 항상 같다.'],
+            answer: 2,
+            hint: '수평 운동과 연직 운동은 서로 독립적입니다.',
+            explanation: '③ 연직 방향 운동 조건(초기 속도 0, 중력 가속도 g)이 같으므로 두 물체는 지면에 동시에 도달합니다.'
+          },
+          {
+            id: 'sci-2-q2',
+            question: '달걀을 푹신한 방석 위에 떨어뜨릴 때 깨지지 않는 이유를 바르게 설명한 것은?',
+            options: ['전체 충격량이 작아지기 때문이다.', '운동량 변화량이 작아지기 때문이다.', '충돌 시간이 길어져 달걀이 받는 평균 힘(충격력)이 작아지기 때문이다.', '중력 가속도가 작아지기 때문이다.', '방석이 작용하는 힘의 방향이 중력과 같기 때문이다.'],
+            answer: 2,
+            hint: 'I = F × Δt 식에서 I는 같고 Δt가 길어집니다.',
+            explanation: '③ 충격량(운동량 변화량)은 같지만 충돌 시간(Δt)을 늘려 평균 힘(F)을 줄이기 때문입니다.'
+          },
+          {
+            id: 'sci-2-q3',
+            question: '마찰 없는 수평면에서 2m/s로 운동하던 질량 3kg 물체에 운동 방향으로 일정한 힘을 4초간 작용했더니 속력이 10m/s가 되었다. 물체가 받은 충격량의 크기는?',
+            options: ['12 N·s', '18 N·s', '24 N·s', '30 N·s', '36 N·s'],
+            answer: 2,
+            hint: '충격량 I = Δp = m(v - v₀)를 계산하세요.',
+            explanation: 'I = 3kg × (10m/s - 2m/s) = 3 × 8 = 24 N·s이므로 ③이 정답입니다.'
+          }
+        ]
+      },
+      {
+        id: 'sci-3',
+        subject: '통합과학',
+        semester: '1학기',
+        category: '생명 시스템',
+        title: '세포 소기관, 삼투 현상, 효소와 유전 정보 흐름',
+        keywords: ['미토콘드리아', '엽록체', '리보솜', '삼투', '효소', '활성화에너지', '전사', '번역'],
+        summary: '통합과학 생명과학 영역의 핵심 단원입니다. 세포 소기관의 기능, 세포막의 선택적 투과성(삼투), 효소의 활성화 에너지 감소 원리, 그리고 DNA에서 단백질이 합성되는 중심 원리(전사·번역)를 익힙니다.',
+        concepts: [
+          { title: '1. 핵심 세포 소기관', body: '• 핵: DNA 보유, 생명 활동 조절 / • 미토콘드리아: 세포 호흡(ATP 생성)\n• 리보솜: 단백질 합성 / • 엽록체(식물만): 광합성' },
+          { title: '2. 삼투 현상 (물의 이동)', body: '세포막을 경계로 용질 농도가 낮은 곳(저농도) → 높은 곳(고농도)으로 물이 이동하는 현상' },
+          { title: '3. 생체 촉매: 효소의 작용', body: '• 주성분은 단백질이며, 반응의 "활성화 에너지"를 낮추어 반응 속도를 높임\n• 기질 특이성 보유, 반응 전후 소모되지 않고 재사용됨' },
+          { title: '4. 유전 정보의 흐름 (중심 원리)', body: 'DNA →(전사, 핵 속)→ RNA →(번역, 리보솜)→ 단백질' }
+        ],
+        traps: [
+          "식물 세포에도 '미토콘드리아'가 존재합니다! (엽록체와 세포벽만 식물 세포 고유 구조)",
+          "효소는 활성화 에너지를 낮출 뿐, 반응열(반응물과 생성물의 에너지 차)은 변화시키지 않습니다."
+        ],
+        questions: [
+          {
+            id: 'sci-3-q1',
+            question: '동물 세포와 식물 세포에 공통으로 존재하며, 세포 호흡을 통해 에너지(ATP)를 생성하는 세포 소기관은?',
+            options: ['엽록체', '세포벽', '미토콘드리아', '중심립', '액포'],
+            answer: 2,
+            hint: '세포의 에너지 발전소 역할을 하는 소기관입니다.',
+            explanation: '③ 미토콘드리아는 동물·식물 세포 모두에 있으며 세포 호흡으로 ATP를 생성합니다.'
+          },
+          {
+            id: 'sci-3-q2',
+            question: '적혈구를 세포 안보다 농도가 매우 높은 소금물(고장액)에 넣었을 때 일어나는 현상은?',
+            options: ['물이 적혈구 안으로 들어와 터진다.', '물이 적혈구 밖으로 빠져나가 쭈그러든다.', '소금이 적혈구 안으로 빠르게 확산된다.', '세포벽이 있어 모양이 유지된다.', '삼투 현상이 일어나지 않는다.'],
+            answer: 1,
+            hint: '물은 저농도에서 고농도 쪽으로 삼투 이동합니다.',
+            explanation: '② 적혈구 내부(저농도)에서 외부 소금물(고농도)로 물이 빠져나가 쭈그러듭니다.'
+          },
+          {
+            id: 'sci-3-q3',
+            question: '생체 촉매인 "효소"에 대한 설명으로 옳지 않은 것은?',
+            options: ['주성분이 단백질이어서 고온에서 변성된다.', '활성화 에너지를 낮추어 반응 속도를 빠르게 한다.', '특정 기질하고만 결합하는 기질 특이성을 가진다.', '화학 반응이 진행됨에 따라 효소는 소모되어 양이 줄어든다.', '반응 후 생성물과 분리되어 재사용된다.'],
+            answer: 3,
+            hint: '효소는 촉매이므로 반응 전후에 소모되지 않습니다.',
+            explanation: '④ 효소는 반응 전후에 소모되지 않고 그대로 유지되어 재사용됩니다.'
+          }
+        ]
+      },
+      {
+        id: 'sci-4',
+        subject: '통합과학',
+        semester: '1학기',
+        category: '지구 시스템',
+        title: '지구 시스템의 구성 요소와 판 구조론·지각 변동',
+        keywords: ['지구시스템', '권역상호작용', '판구조론', '발산형경계', '수렴형경계', '변환단층'],
+        summary: '통합과학 지구과학 영역의 핵심입니다. 지권·수권·기권·생물권·외권의 상호 작용과, 멘틀 대류에 의해 판이 이동하며 지진·화산이 발생하는 판의 경계(발산·수렴·보존형)를 구분합니다.',
+        concepts: [
+          { title: '1. 지구 시스템 5대 권역의 상호 작용', body: '• 기권 ↔ 수권: 태풍 발생, 해수면 증발\n• 지권 ↔ 기권: 화산 분출에 의한 화산재·기온 하강\n• 수권 ↔ 지권: 파도에 의한 해식 절벽 형성' },
+          { title: '2. 발산형 경계 (맨틀 대류 상승부)', body: '두 판이 서로 멀어지며 새로운 지각 생성 (천발 지진, 화산 활동 활발)\n• 예: 동아프리카 열곡대(대륙판), 대서양 중앙 해령(해양판)' },
+          { title: '3. 수렴형 경계 (맨틀 대류 하강부)', body: '• 섭입형(해양판+대륙판): 밀도가 큰 해양판이 섭입 → 해구, 호상열도, 습곡산맥 (일본 해구, 안데스 산맥)\n• 충돌형(대륙판+대륙판): 화산 활동 거의 없음! → 히말라야 산맥' },
+          { title: '4. 보존형 경계 (판의 어긋남)', body: '판이 생성되거나 소멸하지 않고 수평으로 어긋남 → 천발 지진 활발, 화산 활동 없음 (예: 산안드레아스 단층)' }
+        ],
+        traps: [
+          "대륙판과 대륙판이 충돌하는 수렴형 경계(히말라야 산맥)에서는 지진은 활발하지만 '화산 활동'은 거의 일어나지 않습니다!",
+          "해양판이 대륙판 아래로 섭입할 때는 천발 지진부터 심발 지진까지 모두 발생합니다."
+        ],
+        questions: [
+          {
+            id: 'sci-4-q1',
+            question: '판의 경계 중 두 판이 서로 멀어지며 새로운 해양 지각이 생성되는 곳과 대표적인 지형으로 옳은 것은?',
+            options: ['수렴형 경계 — 히말라야 산맥', '발산형 경계 — 대서양 중앙 해령', '보존형 경계 — 산안드레아스 단층', '수렴형 경계 — 일본 해구', '보존형 경계 — 동아프리카 열곡대'],
+            answer: 1,
+            hint: '맨틀 대류가 상승하여 마그마가 올라와 새로운 판을 만드는 경계입니다.',
+            explanation: '② 발산형 경계에서는 두 판이 멀어지면서 마그마가 상승해 대서양 중앙 해령 같은 새로운 지각이 생성됩니다.'
+          },
+          {
+            id: 'sci-4-q2',
+            question: '히말라야 산맥과 산안드레아스 단층의 공통점으로 가장 적절한 것은?',
+            options: ['맨틀 대류의 상승부에 위치한다.', '새로운 해양 지각이 활발히 생성된다.', '화산 활동이 거의 일어나지 않는다.', '심발 지진이 매우 자주 발생한다.', '두 해양판이 서로 충돌하여 형성되었다.'],
+            answer: 2,
+            hint: '대륙판 충돌형 경계와 보존형 경계 모두 마그마 분출이 어렵습니다.',
+            explanation: '③ 대륙판끼리 충돌하는 히말라야 산맥과 판이 수평으로 어긋나는 보존형 경계(산안드레아스 단층)는 모두 지진은 발생하지만 화산 활동은 거의 없습니다.'
+          },
+          {
+            id: 'sci-4-q3',
+            question: '지구 시스템 권역 간의 상호 작용 중 "지권과 기권의 상호 작용"에 해당하는 현상은?',
+            options: ['바닷물이 증발하여 구름이 형성된다.', '화산 폭발로 분출된 다량의 화산재가 햇빛을 가려 지구의 평균 기온이 낮아진다.', '식물의 광합성으로 대기 중 산소 농도가 증가한다.', '강물이 흐르면서 지표면을 침식시켜 V자곡을 만든다.', '달의 인력에 의해 바닷물의 밀물과 썰물이 나타난다.'],
+            answer: 1,
+            hint: '화산 활동(지권)이 대기 온도(기권)에 영향을 준 사례를 찾으세요.',
+            explanation: '② 화산 분출(지권)이 대기 중 화산재를 통해 기온 변화(기권)를 일으킨 사례입니다.'
+          }
+        ]
+      },
+      {
+        id: 'sci-5',
+        subject: '통합과학',
+        semester: '2학기',
+        category: '변화와 다양성',
+        title: '화학 변화: 산화·환원 반응과 산·염기 중화 반응',
+        keywords: ['산화환원', '산소이동', '전자이동', '산염기', '중화반응', '중화열', 'BTB용액'],
+        summary: '고1 2학기 통합과학 내신의 최고 난도 화학 파트입니다. 산소와 전자의 이동에 따른 산화·환원의 동시성과, 산과 염기가 만나 물과 열을 내는 중화 반응의 이온 수 변화를 완벽히 익혀야 합니다.',
+        concepts: [
+          { title: '1. 산화와 환원의 정의 (동시성)', body: '• 산화: 산소를 얻음 / 전자를 잃음 (예: 2Cu + O₂ → 2CuO에서 Cu는 산화)\n• 환원: 산소를 잃음 / 전자를 얻음 (예: CuO + C → Cu + CO에서 CuO는 환원)\n• 산화와 환원은 항상 동시에 일어남!' },
+          { title: '2. 산(Acid)과 염기(Base)의 공통성', body: '• 산: 물에 녹아 수소 이온(H⁺) 생성 (신맛, 금속과 반응해 H₂ 기체 발생, 푸른 리트머스 → 붉게)\n• 염기: 물에 녹아 수산화 이온(OH⁻) 생성 (쓴맛, 단백질 녹임, 붉은 리트머스 → 푸르게)' },
+          { title: '3. 중화 반응과 알짜 이온 반응식', body: '산의 H⁺와 염기의 OH⁻가 1:1로 반응하여 물(H₂O)과 중화열 발생\n• 알짜 이온 반응식: H⁺ + OH⁻ → H₂O (나머지는 구경꾼 이온)' },
+          { title: '4. 중화점 찾기 3가지 단서', body: '① 혼합 용액의 온도가 가장 높은 지점 (중화열 최대)\n② 지시약 색 변화 지점 (BTB: 노란색 → 초록색 → 파란색)\n③ 전체 이온 수가 최소가 되는 지점 (1가 산 + 1가 염기 기준)' }
+        ],
+        traps: [
+          "산이 전자를 얻어 환원될 때 다른 물질은 반드시 전자를 잃어 산화됩니다. 한쪽만 일어나는 반응은 존재하지 않습니다.",
+          "일정량의 묽은 염산(HCl)에 수산화 나트륨(NaOH)을 조금씩 넣을 때, 중화점까지는 전체 이온 수가 일정하게 유지되다가 중화점 이후부터 증가합니다!"
+        ],
+        questions: [
+          {
+            id: 'sci-5-q1',
+            question: '다음 화학 반응식에서 산화되는 물질과 환원되는 물질이 바르게 짝지어진 것은?\n2CuO + C → 2Cu + CO₂',
+            options: ['산화: CuO, 환원: C', '산화: C, 환원: CuO', '산화: Cu, 환원: CO₂', '산화: CO₂, 환원: Cu', '산화: C, 환원: CO₂'],
+            answer: 1,
+            hint: '산소를 얻는 물질이 산화되고, 산소를 잃는 물질이 환원됩니다.',
+            explanation: '② 탄소(C)는 산소를 얻어 CO₂로 "산화"되고, 산화 구리(II)(CuO)는 산소를 잃어 Cu로 "환원"됩니다.'
+          },
+          {
+            id: 'sci-5-q2',
+            question: '일정량의 묽은 염산(HCl)에 수산화 나트륨(NaOH) 수용액을 조금씩 가할 때, 완전히 중화되는 지점(중화점)의 특징으로 옳은 것은?',
+            options: ['혼합 용액의 온도가 가장 낮다.', '용액 속에 H⁺ 이온이 가장 많이 남아 있다.', 'BTB 용액을 떨어뜨리면 초록색을 띤다.', '용액 속 구경꾼 이온인 Cl⁻의 개수가 0이 된다.', '페놀프탈레인 용액을 넣으면 붉은색으로 변한다.'],
+            answer: 2,
+            hint: '중화점에서는 용액이 중성(pH 7)이 되며 중화열이 최대로 발생합니다.',
+            explanation: '③ 중화점에서는 H⁺와 OH⁻가 모두 물이 되어 용액이 중성이 되므로 BTB 용액이 초록색을 띱니다.'
+          },
+          {
+            id: 'sci-5-q3',
+            question: '우리 주변에서 중화 반응을 이용한 사례로 가장 거리가 먼 것은?',
+            options: ['위산이 과다 분비될 때 염기성 제산제를 복용한다.', '생선 비린내를 없애기 위해 산성인 레몬즙을 뿌린다.', '산성화된 토양에 염기성 석회가루를 뿌려 중화시킨다.', '깎아 놓은 사과의 표면이 공기 중에서 갈색으로 변한다.', '벌에 쏘였을 때 암모니아수를 발라 산성 독을 중화한다.'],
+            answer: 3,
+            hint: '산과 염기가 만나는 반응이 아니라 공기 중 산소와 결합하는 반응을 찾으세요.',
+            explanation: '④ 사과의 갈변 현상은 산소와 결합하는 "산화 반응"이며, 나머지는 모두 산과 염기의 중화 반응 사례입니다.'
+          }
+        ]
+      },
+      {
+        id: 'sci-6',
+        subject: '통합과학',
+        semester: '2학기',
+        category: '환경과 에너지',
+        title: '생태계 평형, 지구 온난화와 신재생 에너지',
+        keywords: ['생태계평형', '먹이그물', '지구온난화', '온실기체', '엘니뇨', '태양광발전', '핵융합'],
+        summary: '통합과학의 마지막 대단원입니다. 먹이 그물의 복잡성과 생태계 평형 유지 원리, 지구 온난화·엘니뇨의 기상 변화, 그리고 태양 에너지의 생성과 신재생 에너지를 다룹니다.',
+        concepts: [
+          { title: '1. 생태계 평형과 먹이 그물', body: '• 먹이 그물이 복잡할수록 한 생물종이 사라져도 대체 먹이가 있어 생태계 평형이 잘 유지됩니다.\n• 일시적 개체 수 변동은 먹이 관계(피식과 포식)를 통해 원래 평형으로 회복됩니다.' },
+          { title: '2. 지구 온난화와 엘니뇨 현상', body: '• 지구 온난화: 화석 연료 사용 증가로 대기 중 온실 기체(CO₂, CH₄) 농도 상승 → 평균 기온 상승\n• 엘니뇨: 무역풍 약화 → 동태평양 페루 연안 표층 수온 상승(용승 약화) → 어획량 감소, 동태평양 홍수·서태평양 가뭄' },
+          { title: '3. 태양 에너지의 생성: 수소 핵융합 반응', body: '태양 중심부(약 1,500만 K)에서 수소 원자핵 4개가 융합하여 헬륨 원자핵 1개가 될 때 줄어든 질량(질량 결손)이 막대한 에너지(E = Δmc²)로 전환됩니다.' },
+          { title: '4. 발전 방식별 에너지 전환', body: '• 태양광 발전: 빛 에너지 → 전기 에너지 (발전기 터빈 없이 반도체 광전 효과 이용)\n• 화력·원자력·풍력·수력: 운동(역학적) 에너지 → 전자기 유도 현상으로 전기 에너지 생산' }
+        ],
+        traps: [
+          "태양광 발전은 터빈을 돌리는 '전자기 유도'가 아니라 태양 전지의 '광전 효과'를 이용해 빛 에너지를 바로 전기 에너지로 바꿉니다!",
+          "엘니뇨 시기에는 무역풍이 '약화'되어 동태평양의 찬물 용승이 줄어들므로 동태평양 표층 수온이 평년보다 높아집니다."
+        ],
+        questions: [
+          {
+            id: 'sci-6-q1',
+            question: '태평양 적도 부근에서 평년보다 무역풍이 약화되어 발생하는 "엘니뇨" 시기의 현상으로 옳은 것은?',
+            options: [
+              '동태평양 페루 연안의 용승 현상이 더욱 강해진다.',
+              '동태평양 적도 해역의 표층 수온이 평년보다 높아진다.',
+              '페루 연안의 영양 염류가 풍부해져 어획량이 급증한다.',
+              '서태평양(인도네시아 부근)에 극심한 홍수가 발생한다.',
+              '동태평양 연안의 하강 기류가 강화되어 가뭄이 든다.'
+            ],
+            answer: 1,
+            hint: '무역풍이 약해지면 따뜻한 해수가 동쪽으로 밀려가 동태평양 수온이 올라갑니다.',
+            explanation: '② 엘니뇨 시기에는 무역풍 약화로 동태평양 표층 수온이 평년보다 높아지고 용승이 약화되어 어획량이 줄어듭니다.'
+          },
+          {
+            id: 'sci-6-q2',
+            question: '다음 발전 방식 중 전자기 유도 현상을 이용하지 않고 빛 에너지를 직접 전기 에너지로 전환하는 것은?',
+            options: ['화력 발전', '원자력 발전', '풍력 발전', '태양광 발전', '조력 발전'],
+            answer: 3,
+            hint: '터빈과 발전기가 회전하지 않는 발전 방식을 고르세요.',
+            explanation: '④ 태양광 발전은 반도체를 이용한 태양 전지의 광전 효과를 통해 빛 에너지를 직접 전기 에너지로 전환합니다.'
+          },
+          {
+            id: 'sci-6-q3',
+            question: '안정된 생태계에서 일시적으로 1차 소비자의 개체 수가 급증했을 때 평형이 회복되는 과정으로 옳은 것은?',
+            options: [
+              '생산자 증가 → 2차 소비자 감소 → 평형 회복',
+              '생산자 감소 및 2차 소비자 증가 → 1차 소비자 감소 → 평형 회복',
+              '2차 소비자 감소 → 생산자 감소 → 1차 소비자 더욱 증가',
+              '모든 영양 단계의 개체 수가 영구적으로 증가한다.',
+              '생산자가 완전히 멸종하여 생태계가 붕괴한다.'
+            ],
+            answer: 1,
+            hint: '1차 소비자가 늘어나면 먹이인 생산자는 줄고, 천적인 2차 소비자는 늘어납니다.',
+            explanation: '② 1차 소비자가 늘어나면 생산자는 많이 먹혀 감소하고 2차 소비자는 먹이가 풍부해져 증가하므로, 결국 1차 소비자가 다시 줄어들어 평형을 회복합니다.'
+          }
+        ]
+      },
+
+      // ==================== 5. 통합사회 (4단원) ====================
+      {
+        id: 'soc-1',
+        subject: '통합사회',
+        semester: '1학기',
+        category: '인간·사회·환경',
+        title: '통합적 관점과 자연환경·기후 변화에 따른 인간 생활',
+        keywords: ['통합적관점', '시간적관점', '공간적관점', '열대기후', '건조기후', '온대기후', '자연재해'],
+        summary: '통합사회 1단원의 핵심입니다. 사회 현상을 시간적·공간적·사회적·윤리적 관점으로 통합해 바라보는 방법과 세계 주요 기후 지역(열대·건조·온대·한대)의 주민 생활 특징을 익힙니다.',
+        concepts: [
+          { title: '1. 4가지 통합적 관점 구분', body: '• 시간적 관점: 시대적 배경과 역사적 맥락 탐구\n• 공간적 관점: 위치, 장소, 분포 패턴, 지역 간 네트워크 탐구\n• 사회적 관점: 사회 제도, 법, 정책, 사회 구조의 영향 분석\n• 윤리적 관점: 도덕적 가치 판단, 바람직한 규범 탐색' },
+          { title: '2. 열대 기후와 건조 기후의 주민 생활', body: '• 열대 우림 기후: 일년 내내 덥고 강수량 많음 → 통풍이 잘되는 고상 가옥, 이동식 화전 농업\n• 건조 기후(사막·스텝): 강수량보다 증발량이 많음 → 흙벽돌집(창문이 작고 벽이 두꺼움), 오아시스 농업 및 유목' },
+          { title: '3. 온대 기후와 한대 기후의 특징', body: '• 온대 기후: 사계절 뚜렷, 인간 거주에 가장 유리 (지중해성 기후는 여름 고온건조 → 수목 농업)\n• 한대 기후(툰드라): 영구 동토층 융해로 인한 가옥 붕괴를 막기 위해 고상 가옥 건설' },
+          { title: '4. 안전하고 쾌적한 환경권', body: '자연재해 예방을 위한 국가의 방재 대책 마련 의무와 헌법상 환경권 보장' }
+        ],
+        traps: [
+          "'고상 가옥(바닥을 지면에서 띄운 집)'은 열대 우림 지역(지열·습기·해충 차단)과 한대 툰드라 지역(땅이 녹아 집이 무너지는 것 방지) 두 곳 모두에 나타납니다!",
+          "지중해성 기후는 여름에 고온 건조하므로 포도·올리브 같은 '수목 농업'이 발달하고, 겨울에는 온난 습윤하여 밀 농사를 짓습니다."
+        ],
+        questions: [
+          {
+            id: 'soc-1-q1',
+            question: '다음 글에서 강조하고 있는 사회 현상을 바라보는 관점은?\n"고령화 현상의 원인을 파악하기 위해서는 1960년대 이후 출산율 변화 추이와 산업화 과정을 역사적 맥락 속에서 살펴보아야 한다."',
+            options: ['공간적 관점', '시간적 관점', '윤리적 관점', '심미적 관점', '자연과학적 관점'],
+            answer: 1,
+            hint: '과거부터 현재까지의 시대적 배경과 역사적 흐름을 강조하고 있습니다.',
+            explanation: '② 시대적 배경과 역사적 맥락을 중심으로 탐구하는 것은 "시간적 관점"입니다.'
+          },
+          {
+            id: 'soc-1-q2',
+            question: '건조 기후(사막 기후) 지역의 전통 가옥 구조와 그 이유로 가장 적절한 것은?',
+            options: [
+              '열과 습기를 피하기 위해 바닥을 지면에서 높이 띄운 고상 가옥을 짓는다.',
+              '일교차가 크고 모래바람이 불어 벽이 두껍고 창문이 작은 흙벽돌집을 짓는다.',
+              '눈이 많이 내려 지붕의 경사를 매우 급하게 만든다.',
+              '나무가 풍부하여 통나무를 엮어 만든 귀틀집을 짓는다.',
+              '영구 동토층이 녹는 것을 막기 위해 땅속 깊이 기둥을 박는다.'
+            ],
+            answer: 1,
+            hint: '사막 지역은 낮에는 몹시 덥고 밤에는 춥며 강수량이 적어 흙을 주로 이용합니다.',
+            explanation: '② 건조 기후 지역은 큰 일교차와 뜨거운 햇볕, 모래바람을 막기 위해 벽이 두껍고 창문이 작은 흙벽돌집을 짓습니다.'
+          },
+          {
+            id: 'soc-1-q3',
+            question: '열대 우림 기후 지역과 한대 툰드라 기후 지역 모두에서 "고상 가옥"이 발달한 공통적인 목적은?',
+            options: [
+              '모래바람을 차단하기 위해',
+              '지면으로부터 올라오는 열기·습기 또는 지반 융해 피해를 막기 위해',
+              '강풍에 집이 날아가는 것을 막기 위해',
+              '겨울철 난방 효율을 극대화하기 위해',
+              '맹수의 침입만을 막기 위해'
+            ],
+            answer: 1,
+            hint: '지면(땅바닥)과 집 바닥을 띄워야 하는 각 지역의 자연환경 조건을 생각해 보세요.',
+            explanation: '② 열대 우림에서는 지면의 열기와 습기·해충을 피하기 위해, 한대 툰드라에서는 난방열로 영구 동토층이 녹아 집이 무너지는 것을 막기 위해 바닥을 띄웁니다.'
+          }
+        ]
+      },
+      {
+        id: 'soc-2',
+        subject: '통합사회',
+        semester: '1학기',
+        category: '인권과 헌법',
+        title: '인권의 발달과 헌법상 기본권·시민 참여',
+        keywords: ['인권', '천부인권', '자유권', '평등권', '참정권', '사회권', '청구권', '시민불복종'],
+        summary: '인권의 보편성·천부성·불가침성 특성과 헌법이 보장하는 5대 기본권(자유권, 평등권, 참정권, 사회권, 청구권), 그리고 부당한 법에 맞서는 시민 불복종의 정당화 조건을 익힙니다.',
+        concepts: [
+          { title: '1. 인권의 4대 핵심 특성', body: '• 천부성: 태어나면서부터 하늘이 부여한 권리\n• 보편성: 인종·성별·신분과 무관하게 모든 인간이 누림\n• 불가침성: 남에게 양도하거나 침해당할 수 없음\n• 항구성: 일시적이 아니라 영구히 보장됨' },
+          { title: '2. 헌법상 5대 기본권 구분', body: '• 자유권: 국가 권력의 간섭을 받지 않을 권리 (가장 오래된 소극적 권리)\n• 평등권: 부당하게 차별받지 않을 권리 (다른 기본권 보장의 전제)\n• 참정권: 국가 의사 결정에 참여할 권리 (선거권, 공무담임권)\n• 사회권: 인간다운 생활을 국가에 요구할 권리 (교육·근로·환경권 등 적극적 권리)\n• 청구권: 기본권 침해 시 구제를 요구하는 수단적 권리 (재판청구권)' },
+          { title: '3. 기본권 제한의 한계 (헌법 제37조 제2항)', body: '국가 안전보장·질서유지·공공복리를 위해 필요한 경우에 한해 "법률"로써 제한할 수 있으나, 자유와 권리의 "본질적인 내용"은 침해할 수 없습니다.' },
+          { title: '4. 시민 불복종의 정당화 조건 (롤스)', body: '① 공익적 목적(정의 실현) ② 비폭력적 방법 ③ 최후의 수단 ④ 처벌 감수 의지' }
+        ],
+        traps: [
+          "자유권은 국가의 불간섭을 요구하는 '소극적·방어적 권리'이고, 사회권은 국가의 적극적 개입과 급부를 요구하는 '적극적 권리'입니다.",
+          "기본권 제한은 대통령령이나 명령이 아니라 반드시 국회가 제정한 '법률'로만 가능합니다."
+        ],
+        questions: [
+          {
+            id: 'soc-2-q1',
+            question: '다음 중 헌법이 보장하는 기본권 중 "사회권"에 해당하는 내용으로 가장 적절한 것은?',
+            options: ['개인의 양심과 종교를 자유롭게 선택할 권리', '성별이나 종교에 의해 차별받지 않을 권리', '대통령 선거에서 투표권을 행사할 권리', '국가가 정한 최저임금과 쾌적한 환경을 보장받을 권리', '기본권이 침해되었을 때 헌법소원을 청구할 권리'],
+            answer: 3,
+            hint: '국가에 인간다운 생활의 보장을 적극적으로 요구하는 권리입니다.',
+            explanation: '④ 근로의 권리(최저임금 보장), 환경권, 교육을 받을 권리 등은 인간다운 생활을 국가에 요구하는 "사회권"입니다.'
+          },
+          {
+            id: 'soc-2-q2',
+            question: '롤스(J. Rawls)가 제시한 "시민 불복종"의 정당화 조건으로 옳지 않은 것은?',
+            options: ['개인적 이익이 아니라 사회 정의와 공익을 목적으로 해야 한다.', '평화적이고 비폭력적인 방법을 사용해야 한다.', '합법적인 모든 수단을 시도해 본 뒤 최후의 수단으로 행해야 한다.', '법 위반에 따른 법적 처벌을 기꺼이 감수해야 한다.', '모든 법 조항에 대해 불만이 생길 때마다 즉시 실행해야 한다.'],
+            answer: 4,
+            hint: '시민 불복종은 합법적 절차가 실패했을 때 신중하게 사용하는 최후의 수단입니다.',
+            explanation: '⑤ 시민 불복종은 심각한 부정의를 바로잡기 위해 합법적 수단이 통하지 않을 때 사용하는 최후의 수단입니다.'
+          },
+          {
+            id: 'soc-2-q3',
+            question: '우리나라 헌법 제37조 제2항에 따른 기본권 제한의 원칙으로 옳은 것은?',
+            options: ['행정부의 명령만으로 기본권을 자유롭게 제한할 수 있다.', '공공복리를 위해서라면 기본권의 본질적 내용도 침해할 수 있다.', '국가 안전보장·질서유지·공공복리를 위해 필요한 경우에 한해 법률로 제한한다.', '기본권은 어떠한 경우에도 절대 제한할 수 없다.', '사회권은 법률로도 제한이 불가능하다.'],
+            answer: 2,
+            hint: '목적의 정당성, 법률 유보의 원칙, 본질적 내용 침해 금지 원칙을 기억하세요.',
+            explanation: '③ 국민의 모든 자유와 권리는 국가안전보장·질서유지 또는 공공복리를 위하여 필요한 경우에 한하여 법률로써 제한할 수 있으며, 본질적인 내용은 침해할 수 없습니다.'
+          }
+        ]
+      },
+      {
+        id: 'soc-3',
+        subject: '통합사회',
+        semester: '2학기',
+        category: '시장 경제와 금융',
+        title: '합리적 선택과 기회비용, 시장 실패와 정부 역할',
+        keywords: ['희소성', '기회비용', '매몰비용', '합리적선택', '시장실패', '외부효과', '공공재'],
+        summary: '통합사회 경제 파트의 핵심 단원입니다. 자원의 희소성 때문에 발생하는 선택의 문제에서 기회비용(명시적 비용 + 암묵적 비용)을 계산하고, 매몰비용을 배제하는 합리적 선택 원리를 익힙니다.',
+        concepts: [
+          { title: '1. 기회비용과 매몰비용', body: '• 기회비용 = 명시적 비용(직접 지출한 돈) + 암묵적 비용(포기한 대안 중 가장 큰 가치)\n• 매몰비용: 이미 지불하여 회수할 수 없는 비용 → 합리적 선택 시 반드시 무시해야 함!' },
+          { title: '2. 합리적 선택의 기준', body: '선택으로 얻는 편익(만족감)이 기회비용보다 커야 하며, 대안이 여러 개일 때는 "순편익(편익 - 기회비용)"이 가장 큰 대안을 선택합니다.' },
+          { title: '3. 시장 실패의 주요 원인', body: '① 불완전 경쟁(독과점) ② 공공재 부족(무임승차 문제) ③ 외부 효과(외부 경제와 외부 불경제) ④ 정보의 비대칭성' },
+          { title: '4. 외부 효과의 구분', body: '• 외부 경제(긍정적 외부 효과): 양봉업자와 과수원 → 사회적 적정량보다 과소 생산 → 보조금 지급\n• 외부 불경제(부정적 외부 효과): 공장 매연, 층간 소음 → 사회적 적정량보다 과다 생산 → 세금·벌금 부과' }
+        ],
+        traps: [
+          "암묵적 비용은 포기한 여러 대안의 가치를 '모두 더하는' 것이 아니라, 포기한 대안 중 '가장 가치가 큰 단 하나'만 포함합니다!",
+          "매몰비용은 아깝더라도 미래의 의사 결정에 절대 반영하면 안 됩니다."
+        ],
+        questions: [
+          {
+            id: 'soc-3-q1',
+            question: '민수는 주말 2시간 동안 아르바이트를 하면 20,000원을 벌 수 있고, 과외를 하면 30,000원을 벌 수 있다. 민수가 이 시간에 15,000원짜리 영화를 보기로 선택했을 때, 영화 관람의 기회비용은?',
+            options: ['15,000원', '20,000원', '35,000원', '45,000원', '65,000원'],
+            answer: 3,
+            hint: '명시적 비용(15,000원) + 포기한 대안 중 가장 큰 가치(30,000원)를 더하세요.',
+            explanation: '기회비용 = 영화 티켓값(15,000원) + 포기한 아르바이트·과외 중 더 큰 가치(30,000원) = 45,000원 (④)입니다.'
+          },
+          {
+            id: 'soc-3-q2',
+            question: '국방, 치안, 가로등처럼 대가를 지불하지 않은 사람도 소비에서 배제할 수 없어 민간 기업이 충분히 생산하지 않는 재화와 그로 인한 현상은?',
+            options: ['사유재 — 과잉 생산', '공공재 — 무임승차 문제로 인한 과소 생산', '자유재 — 독과점 형성', '열등재 — 외부 불경제 발생', '보완재 — 정보 비대칭성 심화'],
+            answer: 1,
+            hint: '비배제성과 비경합성을 가진 재화를 공공재라고 합니다.',
+            explanation: '② 공공재는 대가를 내지 않고 이용하려는 무임승차 문제 때문에 시장에서 사회 적정 수준보다 과소 생산되는 시장 실패가 발생합니다.'
+          },
+          {
+            id: 'soc-3-q3',
+            question: '다음 중 "부정적 외부 효과(외부 불경제)"를 해결하기 위한 정부의 개입 방안으로 가장 적절한 것은?',
+            options: ['환경 오염 물질을 배출하는 공장에 환경부담금(세금)을 부과한다.', '독감 예방 접종을 받는 시민들에게 무료 접종 보조금을 지급한다.', '친환경 기술을 개발하는 기업에 세제 혜택을 준다.', '공립 도서관과 공원을 무료로 개방한다.', '독과점 기업의 상품 가격 인상을 장려한다.'],
+            answer: 0,
+            hint: '제3자에게 의도치 않은 피해를 주는 활동의 생산량을 줄이려면 비용(세금·규제)을 부과해야 합니다.',
+            explanation: '① 공장의 매연·오염물질 배출은 외부 불경제이므로 세금·부담금을 부과하여 사회적 적정 수준으로 생산량을 줄입니다.'
+          }
+        ]
+      },
+      {
+        id: 'soc-4',
+        subject: '통합사회',
+        semester: '2학기',
+        category: '세계화와 미래',
+        title: '문화 변동과 문화 상대주의, 세계화·지속 가능한 미래',
+        keywords: ['문화변동', '문화동화', '문화융합', '문화병존', '문화상대주의', '자문화중심주의', '지속가능발전'],
+        summary: '통합사회 2학기 후반부 핵심 단원입니다. 서로 다른 문화가 만났을 때 나타나는 문화 접변의 결과(동화·병존·융합)와 문화를 바라보는 태도, 그리고 지속 가능한 발전(SDGs)을 익힙니다.',
+        concepts: [
+          { title: '1. 문화 접변의 결과 3가지', body: '• 문화 동화: 자기 문화의 정체성을 잃고 외래문화에 흡수됨 (A + B → B)\n• 문화 병존: 기존 문화와 외래문화가 나란히 함께 존재 (A + B → A + B)\n• 문화 융합: 두 문화가 결합해 제3의 새로운 문화 창조 (A + B → C, 예: 불고기 버거)' },
+          { title: '2. 문화를 이해하는 3가지 태도', body: '• 자문화 중심주의: 자기 문화만 우월하다고 여김 (국수주의·문화 제국주의 우려)\n• 문화 사대주의: 다른 사회의 문화를 맹목적으로 동경해 자기 문화를 비하\n• 문화 상대주의: 각 사회의 고유한 환경과 역사적 맥락 속에서 문화를 이해 (단, 보편 윤리를 해치는 극단적 문화 상대주의는 경계!)' },
+          { title: '3. 자유 무역(FTA)과 공정 무역', body: '• 자유 무역: 관세 철폐로 소비자 선택권 확대, 경쟁력 약한 국내 산업 위축 우려\n• 공정 무역: 개발도상국 생산자에게 정당한 대가를 지불하는 윤리적 소비 운동' },
+          { title: '4. 지속 가능한 발전 (SDGs)', body: '미래 세대가 사용할 자원과 환경을 해치지 않는 범위 내에서 현 세대의 필요를 충족시키는 발전 (경제 성장 + 사회 통합 + 환경 보전의 조화)' }
+        ],
+        traps: [
+          "문화 상대주의는 모든 문화를 무조건 인정하는 것이 아닙니다. 명예살인, 인신공양처럼 인간의 존엄성과 보편적 인권을 침해하는 행위는 '극단적 문화 상대주의'로 비판해야 합니다.",
+          "문화 병존은 두 문화가 각자의 성질을 유지한 채 나란히 있는 것(예: 차이나타운, 양방과 한방 병원)이고, 문화 융합은 결합해 새로운 형태(C)가 된 것입니다."
+        ],
+        questions: [
+          {
+            id: 'soc-4-q1',
+            question: '서양의 햄버거 문화와 한국의 전통 불고기 양념이 결합하여 "불고기 버거"라는 새로운 음식이 탄생한 현상에 해당하는 문화 접변의 결과는?',
+            options: ['문화 동화', '문화 병존', '문화 융합', '문화 지체', '문화 사대주의'],
+            answer: 2,
+            hint: '기존 문화 A와 외래문화 B가 결합하여 제3의 새로운 문화 C가 만들어졌습니다.',
+            explanation: '③ 서로 다른 두 문화 요소가 결합하여 기존에 없던 새로운 문화 요소를 만들어 낸 것은 "문화 융합"입니다.'
+          },
+          {
+            id: 'soc-4-q2',
+            question: '문화를 바라보는 태도 중 "문화 상대주의"에 대한 설명으로 가장 적절한 것은?',
+            options: [
+              '자기 문화의 기준이 절대적이라고 보고 타 문화를 미개하다고 평가한다.',
+              '선진국의 문화를 무조건 우월하다고 믿고 자기 문화를 낮추어 본다.',
+              '각 사회의 문화를 그 사회가 처한 자연환경과 역사적 맥락 속에서 이해하려 한다.',
+              '인간의 생명과 존엄성을 해치는 관습이라도 전통이라면 무조건 존중해야 한다.',
+              '문화 간 교류를 차단하여 전통 문화의 순수성만을 지켜야 한다.'
+            ],
+            answer: 2,
+            hint: '문화에는 우열이 없으며 그 사회의 특수한 맥락 속에서 이해해야 한다는 태도입니다.',
+            explanation: '③ 문화 상대주의는 각 사회의 문화를 해당 사회의 환경과 역사적 맥락 속에서 이해하는 태도입니다.'
+          },
+          {
+            id: 'soc-4-q3',
+            question: '개발도상국 생산자에게 정당한 노동의 대가를 지불하고 아동 노동을 금지하며 환경 친화적 생산을 지원하는 무역 형태는?',
+            options: ['보호 무역', '공정 무역', '중계 무역', '가공 무역', '독점 무역'],
+            answer: 1,
+            hint: '자유 무역의 불평등을 보완하기 위한 윤리적 소비·무역 운동입니다.',
+            explanation: '② 개발도상국 생산자의 경제적 자립과 정당한 대가 지급을 추구하는 윤리적 무역은 "공정 무역"입니다.'
+          }
+        ]
+      },
+
+      // ==================== 6. 한국사 (4단원) ====================
+      {
+        id: 'his-1',
+        subject: '한국사',
+        semester: '1학기',
+        category: '전근대 한국사',
+        title: '전근대 한국사의 이해: 고대·고려·조선의 통치 체제와 사회',
+        keywords: ['고대국가', '고려', '전시과', '조선', '경국대전', '탕평책', '실학', '세도정치'],
+        summary: '2022 개정 한국사 1단원에서는 전근대 시기(고대~조선 후기)의 정치 운영 원리와 신분·경제·사상 변동을 주제별로 압축하여 다룹니다.',
+        concepts: [
+          { title: '1. 삼국·남북국의 통치 체제 정비', body: '• 율령 반포와 불교 수용으로 왕권 강화 및 중앙 집권화\n• 통일 신라: 신문왕(관료전 지급, 녹읍 폐지, 국학 설립) / 발해: 해동성국, 3성 6부제' },
+          { title: '2. 고려의 정치와 사회 변화', body: '• 광종: 노비안검법(호족 세력 약화), 과거제 실시\n• 성종: 최승로의 시무 28조 수용, 유교 정치 이념 확립\n• 문벌 귀족 사회 동요(이자겸의 난, 묘청의 서경 천도 운동) → 무신 정변' },
+          { title: '3. 조선 전기 유교 통치 체제 완성', body: '• 세종: 집현전 설치, 훈민정음 창제, 4군 6진 개척\n• 성종: <경국대전> 완성 반포 (법치주의 유교 국가 체제 확립)' },
+          { title: '4. 조선 후기 탕평 정치와 실학·세도 정치', body: '• 영조·정조: 붕당의 폐해를 막기 위한 탕평책 (정조: 수원 화성, 규장각, 장용영)\n• 실학 발달(중농학파 유형원·이익·정약용 / 중상학파 유수원·홍대용·박지원·박제가)\n• 19세기 세도 정치: 비변사 장악, 삼정의 문란 → 홍경래의 난, 임술 농민 봉기' }
+        ],
+        traps: [
+          "신라 신문왕은 귀족의 경제적 기반인 '녹읍'을 폐지하고 '관료전'을 지급했습니다. (경덕왕 때 녹읍 부활)",
+          "실학의 중농학파(토지 제도 개혁)와 중상학파(북학파: 상공업·청 문물 수용)의 대표 학자를 섞어 출제하는 문제를 주의하세요."
+        ],
+        questions: [
+          {
+            id: 'his-1-q1',
+            question: '고려 광종이 왕권을 강화하기 위해 실시한 정책으로 바르게 짝지어진 것은?',
+            options: ['시무 28조 수용 — 12목 설치', '노비안검법 실시 — 과거제 도입', '전시과 최초 제정 — 국자감 정비', '별무반 편성 — 동북 9성 축조', '정방 설치 — 교정도감 운영'],
+            answer: 1,
+            hint: '호족의 군사·경제적 기반을 약화시키고 유능한 신진 관료를 등용한 정책입니다.',
+            explanation: '② 고려 광종은 노비안검법을 통해 호족의 불법 노비를 양인으로 해방하고, 쌍기의 건의로 과거제를 도입하여 왕권을 강화했습니다.'
+          },
+          {
+            id: 'his-1-q2',
+            question: '조선 후기 실학자 중 청나라의 선진 문물을 적극 수용하고 상공업과 기술 혁신을 강조한 "중상학파(북학파)"에 속하는 인물은?',
+            options: ['유형원', '이익', '정약용', '박지원', '이황'],
+            answer: 3,
+            hint: '<열하일기>, <양반전>, <허생전>을 저술하며 수레와 선박의 이용을 주장한 학자입니다.',
+            explanation: '④ 박지원은 박제가·홍대용 등과 함께 상공업 진흥과 청 문물 수용을 주장한 대표적인 중상학파(북학파) 실학자입니다. (유형원·이익·정약용은 중농학파)'
+          },
+          {
+            id: 'his-1-q3',
+            question: '19세기 세도 정치 시기의 사회 모습으로 가장 거리가 먼 것은?',
+            options: ['소수의 외척 가문이 비변사를 장악하여 권력을 독점하였다.', '매관매직이 성행하고 전정·군정·환곡의 삼정의 문란이 극심해졌다.', '평안도 지역 차별과 수탈에 반발하여 홍경래의 난이 일어났다.', '진주 농민 봉기를 계기로 전국적인 임술 농민 봉기가 확산되었다.', '탕평비가 건립되고 규장각이 왕권 강화의 핵심 기구로 기능하였다.'],
+            answer: 4,
+            hint: '탕평비와 규장각은 세도 정치 이전인 18세기 영조·정조 시기의 업적입니다.',
+            explanation: '⑤ 탕평비 건립(영조)과 규장각 육성(정조)은 18세기 탕평 정치 시기의 일이며, 정조 사후 19세기에 세도 정치가 전개되었습니다.'
+          }
+        ]
+      },
+      {
+        id: 'his-2',
+        subject: '한국사',
+        semester: '1학기',
+        category: '근대 국민 국가 수립 운동',
+        title: '개항과 근대화 운동: 갑신정변·동학 농민 운동·대한제국',
+        keywords: ['개항', '강화도조약', '갑신정변', '동학농민운동', '갑오개혁', '독립협회', '대한제국'],
+        summary: '고1 한국사 1학기 기말고사 핵심 범위입니다. 흥선 대원군의 통상 수교 거부 정책부터 강화도 조약 체결, 그리고 위로부터의 개혁(갑신정변·갑오개혁)과 아래로부터의 개혁(동학 농민 운동)의 전개 과정을 순서대로 정리합니다.',
+        concepts: [
+          { title: '1. 흥선 대원군과 강화도 조약(1876)', body: '• 흥선 대원군: 경복궁 중건, 서원 정리, 병인양요·신미양요 격퇴 후 척화비 건립\n• 강화도 조약: 최초의 근대적 조약이자 불평등 조약 (해안 측량권, 영사 재판권/치외법권 인정)' },
+          { title: '2. 갑신정변 (1884, 급진 개화파)', body: '김옥균 등 급진 개화파가 청의 간섭 배제와 근대 국가 수립을 목표로 정변(14개조 정강: 문벌 폐지, 지조법 개혁) → 청의 개입으로 3일 천하' },
+          { title: '3. 동학 농민 운동 (1894)', body: '• 고부 농민 봉기 → 1차 봉기(황토현·황룡촌 승리, 전주 화약 체결 후 집강소 설치·폐정 개혁안 12개조 실행)\n• 일본의 경복궁 점령에 맞서 2차 봉기(반외세 항일 구국 투쟁) → 우금치 전투 패배' },
+          { title: '4. 독립협회(1896)와 대한제국(1897)', body: '• 독립협회: 독립문 건립, 만민 공동회·관민 공동회(헌의 6조 채택, 의회 설립 추진)\n• 대한제국: 고종 황제 즉위, 광무개혁(구본신참 원칙, 양전 사업 및 지계 발급)' }
+        ],
+        traps: [
+          "갑신정변(1884)과 동학 농민 운동(1894)의 개혁 요구를 구분하세요. '토지의 평균 분작'은 동학 농민 운동의 폐정 개혁안이고, '지조법 개혁'은 갑신정변 14개조 정강입니다.",
+          "동학 농민 운동 1차 봉기는 '반봉건(탐관오리 숙청)' 성격이 강했고, 일본의 경복궁 점령 이후 일어난 2차 봉기는 '반외세(항일 투쟁)' 성격이 강했습니다."
+        ],
+        questions: [
+          {
+            id: 'his-2-q1',
+            question: '1876년 체결된 "강화도 조약"에 대한 설명으로 옳은 것은?',
+            options: ['조선이 미국과 맺은 최초의 근대적 조약이다.', '거중 조정 조항과 관세 부과 규정이 포함되어 있었다.', '일본의 해안 측량권과 영사 재판권(치외법권)을 인정한 불평등 조약이었다.', '청나라의 알선으로 체결되어 최혜국 대우를 규정하였다.', '고종의 적극적인 개화 정책 추진을 배경으로 체결되었다.'],
+            answer: 2,
+            hint: '운요호 사건을 빌미로 일본과 맺은 최초의 근대적·불평등 조약입니다.',
+            explanation: '③ 강화도 조약은 일본의 해안 측량권과 영사 재판권을 인정한 불평등 조약이었습니다. (거중 조정·관세·최혜국 대우는 1882년 조미 수호 통상 조약)'
+          },
+          {
+            id: 'his-2-q2',
+            question: '동학 농민 운동의 전개 과정을 시간 순서대로 바르게 나열한 것은?\n(가) 우금치 전투 패배   (나) 전주 화약 및 집강소 설치   (다) 고부 농민 봉기   (라) 일본군의 경복궁 점령',
+            options: ['(다) - (나) - (라) - (가)', '(다) - (라) - (나) - (가)', '(나) - (다) - (라) - (가)', '(라) - (다) - (나) - (가)', '(다) - (나) - (가) - (라)'],
+            answer: 0,
+            hint: '고부 봉기 → 1차 봉기 및 전주 화약(집강소) → 일본 경복궁 점령 → 2차 봉기(우금치) 순서입니다.',
+            explanation: '① 고부 농민 봉기(다) → 전주성 점령 후 전주 화약과 집강소 설치(나) → 일본군의 경복궁 침범(라) → 2차 항일 봉기 및 우금치 전투(가) 순서입니다.'
+          },
+          {
+            id: 'his-2-q3',
+            question: '1897년 수립된 "대한제국"과 광무개혁에 대한 설명으로 옳지 않은 것은?',
+            options: ['"구본신참(옛것을 근본으로 삼고 새것을 참작함)"을 개혁 원칙으로 삼았다.', '대한국 국제 반포를 통해 황제권을 대폭 강화하였다.', '양전 사업을 실시하고 근대적 토지 소유 증명서인 지계를 발급하였다.', '상공업 진흥을 위해 근대적 회사와 공장을 설립하였다.', '서재필을 중심으로 만민 공동회를 열어 의회 설립을 추진하였다.'],
+            answer: 4,
+            hint: '만민 공동회와 의회 설립 추진은 대한제국 정부가 아니라 "독립협회"의 활동입니다.',
+            explanation: '⑤ 만민 공동회 개최와 의회 설립 운동은 독립협회의 활동이며, 오히려 고종은 황제권을 제약하려는 독립협회를 강제 해산시켰습니다.'
+          }
+        ]
+      },
+      {
+        id: 'his-3',
+        subject: '한국사',
+        semester: '2학기',
+        category: '일제 강점기와 독립운동',
+        title: '일제 식민지 통치 변화와 3·1 운동·대한민국 임시 정부',
+        keywords: ['무단통치', '문화통치', '민족말살통치', '3·1운동', '대한민국임시정부', '의열단', '광복군'],
+        summary: '고1 2학기 한국사 내신의 핵심 비중을 차지하는 일제 강점기 단원입니다. 일제 통치 방식의 시기별 변화(1910s→1920s→1930s)와 3·1 운동을 계기로 탄생한 대한민국 임시 정부 및 무장 독립 투쟁을 체계화합니다.',
+        concepts: [
+          { title: '1. 일제 식민 통치 방식의 3단계 변화', body: '• 1910년대 무단 통치: 헌병 경찰제, 조선 태형령, 토지 조사 사업\n• 1920년대 문화 통치(민족 분열): 보통 경찰제(실제 경찰 수 증가), 치안유지법 제정, 산미 증식 계획\n• 1930~40년대 민족 말살 통치: 황국 신민 서사 암송, 신사 참배, 창씨개명, 국가 총동원법(징병·징용·일본군 위안부)' },
+          { title: '2. 3·1 운동 (1919)의 역사적 의의', body: '고종 인산일 계기, 민족 대표 33인과 학생·시민의 전국적·전 계층적 만세 시위 → 일제 통치 방식을 문화 통치로 바꾸게 만들었으며, 대한민국 임시 정부 수립의 직접적 계기가 됨' },
+          { title: '3. 대한민국 임시 정부 (1919, 상하이)', body: '• 삼권 분립에 기초한 민주 공화제 채택 (최초의 민주 공화정 정부)\n• 연통제와 교통국 운영, 독립신문 간행, 외교 활동(파리 강화 회의, 구미 위원부)' },
+          { title: '4. 무장 투쟁과 의열 투쟁', body: '• 1920년 봉오동 전투(홍범도) & 청산리 대첩(김좌진)\n• 의열단(김원봉, 신채호 <조선 혁명 선언>) & 한인 애국단(김구, 이봉창·윤봉길 의거)\n• 1940년대 한국 광복군 창설(충칭): 대일 선전 포고, 국내 진공 작전 준비' }
+        ],
+        traps: [
+          "1920년대 '문화 통치' 시기에는 헌병 경찰제가 폐지되었지만, 실제 경찰관 수와 경찰서는 1910년대보다 오히려 3배 이상 증가했습니다.",
+          "김구의 '한인 애국단(이봉창·윤봉길)'과 김원봉의 '의열단(김상옥·나석주)'을 혼동하지 않도록 구분해 암기하세요."
+        ],
+        questions: [
+          {
+            id: 'his-3-q1',
+            question: '1920년대 일제가 실시한 이른바 "문화 통치" 시기의 실제 모습으로 옳은 것은?',
+            options: ['조선 태형령을 새로 제정하여 한국인에게만 적용하였다.', '토지 조사 사업을 실시하여 동양 척식 주식회사의 토지를 늘렸다.', '보통 경찰제를 도입했으나 경찰 인원과 예산은 오히려 대폭 증가시켰다.', '창씨개명과 황국 신민 서사 암송을 강요하였다.', '국가 총동원법을 제정하여 물자와 인력을 강제 수탈하였다.'],
+            answer: 2,
+            hint: '1910년대(무단통치: 태형령·토지조사사업)와 1930년대(민족말살: 창씨개명·총동원법)를 제외하세요.',
+            explanation: '③ 1920년대 문화 통치 시기에는 기만적인 유화책을 펴면서도 실제로는 경찰 수와 예산을 늘리고 치안유지법을 제정해 독립운동을 탄압했습니다.'
+          },
+          {
+            id: 'his-3-q2',
+            question: '1919년 수립된 "대한민국 임시 정부"에 대한 설명으로 옳지 않은 것은?',
+            options: ['3·1 운동의 정신을 계승하여 상하이에서 통합 수립되었다.', '입헌 군주제를 채택하여 대한제국의 황제권을 복원하려 하였다.', '국내와의 비밀 연락망인 연통제와 교통국을 조직하였다.', '이승만을 대통령, 이동휘를 국무총리로 선출하였다.', '파리 강화 회의에 김규식을 파견하여 독립 청원서를 제출하였다.'],
+            answer: 1,
+            hint: '대한민국 임시 헌장은 제1조에서 "대한민국은 민주 공화제로 함"을 천명했습니다.',
+            explanation: '② 대한민국 임시 정부는 우리 역사상 최초로 삼권 분립에 기초한 "민주 공화제"를 채택했습니다.'
+          },
+          {
+            id: 'his-3-q3',
+            question: '1932년 상하이 훙커우 공원에서 일본군 수뇌부를 처단하여 침체되었던 대한민국 임시 정부에 활력을 불어넣고 중국 국민당 정부의 지원을 이끌어 낸 의거는?',
+            options: ['이봉창의 도쿄 의거', '윤봉길의 상하이 의거', '안중근의 하얼빈 의거', '나석주의 동양 척식 주식회사 의거', '김상옥의 종로 경찰서 의거'],
+            answer: 1,
+            hint: '김구가 조직한 한인 애국단 단원이 도시락과 물통 폭탄을 투척한 사건입니다.',
+            explanation: '② 윤봉길의 1932년 4월 상하이 훙커우 공원 의거는 중국 장제스(국민당) 정부가 대한민국 임시 정부를 전폭 지원하는 결정적 계기가 되었습니다.'
+          }
+        ]
+      },
+      {
+        id: 'his-4',
+        subject: '한국사',
+        semester: '2학기',
+        category: '현대사와 대한민국 발전',
+        title: '대한민국 정부 수립과 민주화 운동·경제 성장',
+        keywords: ['광복', '모스크바3국외상회의', '5·10총선거', '4·19혁명', '5·18민주화운동', '6월민주항쟁', '외환위기'],
+        summary: '광복 이후 분단의 아픔과 대한민국 정부 수립 과정, 그리고 독재에 맞서 민주주의를 지켜낸 3대 민주화 운동(4·19 혁명, 5·18 민주화 운동, 6월 민주 항쟁)과 경제 발전사를 정리합니다.',
+        concepts: [
+          { title: '1. 광복 후 통일 정부 수립 노력과 5·10 총선거', body: '• 모스크바 3국 외상 회의(1945.12): 임시 민주 정부 수립 및 최고 5년 신탁 통치 논의 → 좌우 대립 격화\n• 좌우 합작 운동(여운형·김규식) 및 남북 협상(김구·김규식)\n• 1948.5.10. 총선거(최초의 보통·평등·직접·비밀 선거) → 제헌 헌법 제정 → 1948.8.15. 대한민국 정부 수립' },
+          { title: '2. 4·19 혁명 (1960)', body: '이승만 정부의 사사오입 개헌과 3·15 부정 선거에 항거한 학생·시민 혁명 → 이승만 대통령 하야, 내각 책임제·양원제 개헌' },
+          { title: '3. 5·18 민주화 운동 (1980)', body: '신군부(전두환 등)의 비상계엄 전국 확대와 무력 진압에 맞서 광주 시민들이 시민군을 조직하여 민주주의 수호 (유네스코 세계 기록 유산 등재)' },
+          { title: '4. 6월 민주 항쟁 (1987)', body: '박종철 고문 치사 사건과 4·13 호헌 조치에 분노한 시민들의 전국적 시위 → 6·29 민주화 선언 이끌어 냄 → 5년 단임 대통령 직선제 개헌 성취!' }
+        ],
+        traps: [
+          "대통령 직선제 개헌(5년 단임제)은 5·18 민주화 운동 직후가 아니라 1987년 '6월 민주 항쟁'의 결과로 이루어졌습니다.",
+          "농지 개혁법(유상 매수·유상 분배 원칙)은 이승만 정부 시기(1949년 제정, 1950년 시행)에 추진되어 지주·소작제를 폐지하고 자영농을 육성했습니다."
+        ],
+        questions: [
+          {
+            id: 'his-4-q1',
+            question: '1948년 5월 10일 실시된 "5·10 총선거"에 대한 설명으로 옳은 것은?',
+            options: ['남한과 북한 전역에서 동시에 실시되었다.', '신분과 재산에 따라 투표권을 차등 부여하였다.', '우리 역사상 최초로 실시된 민주적 보통·평등·직접·비밀 선거였다.', '이 선거로 선출된 국회는 대통령 직선제 헌법을 제정하였다.', '김구와 김규식이 적극 주도하여 선거에 참여하였다.'],
+            answer: 2,
+            hint: '유엔 소총회 결의에 따라 선거가 가능한 지역(남한)에서 실시된 최초의 민주 총선거입니다.',
+            explanation: '③ 5·10 총선거는 만 21세 이상 모든 국민에게 투표권을 부여한 우리나라 최초의 민주적 총선거였습니다. (제헌 국회는 대통령 간선제 채택)'
+          },
+          {
+            id: 'his-4-q2',
+            question: '다음 민주화 운동을 일어난 순서대로 바르게 나열한 것은?\n(가) 6월 민주 항쟁   (나) 4·19 혁명   (다) 5·18 민주화 운동',
+            options: ['(가) - (나) - (다)', '(나) - (가) - (다)', '(나) - (다) - (가)', '(다) - (나) - (가)', '(다) - (가) - (나)'],
+            answer: 2,
+            hint: '1960년 → 1980년 → 1987년 순서입니다.',
+            explanation: '③ 4·19 혁명(1960) → 5·18 민주화 운동(1980) → 6월 민주 항쟁(1987) 순서입니다.'
+          },
+          {
+            id: 'his-4-q3',
+            question: '1987년 "6월 민주 항쟁"의 직접적인 배경과 결과로 바르게 짝지어진 것은?',
+            options: [
+              '3·15 부정 선거 — 이승만 대통령 하야',
+              '사사오입 개헌 — 내각 책임제 개헌',
+              '박종철 고문 치사 사건 및 4·13 호헌 조치 — 5년 단임 대통령 직선제 개헌',
+              '신군부의 비상계엄 확대 — 10월 유신 선포',
+              '외환 위기(IMF) 발생 — 금 모으기 운동 전개'
+            ],
+            answer: 2,
+            hint: '"호헌 철폐, 독재 타도"를 외치며 대통령을 내 손으로 뽑기 위해 싸운 항쟁입니다.',
+            explanation: '③ 1987년 6월 민주 항쟁은 박종철 고문 치사 사건과 전두환 정부의 4·13 호헌 조치에 맞서 일어나 6·29 민주화 선언과 5년 단임 대통령 직선제 개헌을 이끌어 냈습니다.'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. 전역 상태 및 localStorage 관리
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'high1_all_subject_master_lab_v2';
+
+    const defaultUserState = {
+      theme: 'light',
+      masteredUnitIds: [],
+      totalSolved: 0,
+      totalCorrect: 0,
+      wrongNotes: [],
+      customUnits: [] // 사용자가 직접 등록하거나 AI로 생성한 단원 배열
+    };
+
+    let userState = loadUserState();
+    let currentSubjectFilter = 'all';
+    let currentSemesterFilter = 'all';
+    let currentWrongFilter = 'all';
+    let activeUnitId = BUILTIN_CURRICULUM[0].id;
+    let activeStudyStep = 1;
+
+    // 현재 단원 문제 풀이 세션 상태
+    let currentQuizAnswers = {};
+    let quizSecondsElapsed = 0;
+    let quizTimerInterval = null;
+    let isQuizSubmitted = false;
+
+    function getAllUnits() {
+      return [...userState.customUnits, ...BUILTIN_CURRICULUM];
+    }
+
+    function loadUserState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return JSON.parse(JSON.stringify(defaultUserState));
+        return { ...JSON.parse(JSON.stringify(defaultUserState)), ...JSON.parse(saved) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultUserState));
+      }
+    }
+
+    function saveUserState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+        updateTopDashboardStats();
+      } catch (e) {
+        showToast('브라우저 저장 공간이 부족합니다.', 'error');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. UI 공통 유틸리티 (토스트, 커스텀 모달, 테마, 상단 통계 바)
+     * ============================================================================
+     */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgMap = {
+        info: 'bg-slate-800 dark:bg-slate-700 text-white',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      toast.className = `${bgMap[type] || bgMap.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    let confirmActionCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      confirmActionCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmActionCallback = null;
+    }
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      if (confirmActionCallback) confirmActionCallback();
+      closeConfirmModal();
+    });
+
+    function applyTheme() {
+      if (userState.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      userState.theme = userState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveUserState();
+    }
+
+    function updateTopDashboardStats() {
+      const allUnits = getAllUnits();
+      const mastered = userState.masteredUnitIds.filter(id => allUnits.some(u => u.id === id)).length;
+      const totalUnits = allUnits.length;
+      const solved = userState.totalSolved;
+      const accuracy = solved === 0 ? 0 : Math.round((userState.totalCorrect / solved) * 100);
+
+      document.getElementById('statMasteredCount').textContent = `${mastered} / ${totalUnits}`;
+      document.getElementById('statSolvedCount').textContent = `${solved}문항`;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('wrongBadgeCount').textContent = userState.wrongNotes.length;
+    }
+
+    function confirmResetProgress() {
+      openConfirmModal(
+        '학습 기록 초기화',
+        '개념 암기 완료 체크, 누적 풀이 통계, 오답노트 기록이 초기화됩니다. (직접 등록한 단원은 유지됩니다) 계속하시겠습니까?',
+        () => {
+          const keepTheme = userState.theme;
+          const keepCustom = userState.customUnits;
+          userState = { ...JSON.parse(JSON.stringify(defaultUserState)), theme: keepTheme, customUnits: keepCustom };
+          saveUserState();
+          renderUnitList();
+          selectUnit(activeUnitId);
+          renderWrongNotes();
+          showToast('학습 기록이 초기화되었습니다.');
+        }
+      );
+    }
+
+    /**
+     * ============================================================================
+     * 4. 메인 뷰 전환 (단원 학습 / 스마트 오답노트 / 빈칸 생성기)
+     * ============================================================================
+     */
+    function switchMainView(viewName) {
+      ['study', 'wrong', 'blankMaker'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          el.classList.remove('hidden');
+          btn.className = 'main-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary-600 text-white shadow-sm shrink-0';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'main-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 shrink-0';
+        }
+      });
+
+      if (viewName === 'wrong') {
+        stopQuizTimer();
+        renderWrongNotes();
+      } else if (viewName === 'study' && activeStudyStep === 2 && !isQuizSubmitted) {
+        startQuizTimer();
+      } else {
+        stopQuizTimer();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. 과목/학기 필터 & 실시간 통합 검색
+     * ============================================================================
+     */
+    function setSubjectFilter(subject) {
+      currentSubjectFilter = subject;
+      document.querySelectorAll('.subject-filter-btn').forEach(btn => {
+        btn.className = 'subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+      const activeBtn = document.getElementById(`filter-${subject}`);
+      if (activeBtn) {
+        activeBtn.className = 'subject-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+      }
+      renderUnitList();
+    }
+
+    function setSemesterFilter(semester) {
+      currentSemesterFilter = semester;
+      document.querySelectorAll('.sem-filter-btn').forEach(btn => {
+        btn.className = 'sem-filter-btn py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400';
+      });
+      const activeBtn = document.getElementById(`sem-${semester}`);
+      if (activeBtn) {
+        activeBtn.className = 'sem-filter-btn py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+      }
+      renderUnitList();
+    }
+
+    function clearUnitSearch() {
+      document.getElementById('unitSearchInput').value = '';
+      renderUnitList();
+    }
+
+    function renderUnitList() {
+      const container = document.getElementById('unitListContainer');
+      const rawKeyword = document.getElementById('unitSearchInput').value.trim();
+      const keyword = rawKeyword.toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      if (keyword) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const allUnits = getAllUnits();
+      const filtered = allUnits.filter(unit => {
+        const matchSubject = currentSubjectFilter === 'all' || unit.subject === currentSubjectFilter;
+        const matchSemester = currentSemesterFilter === 'all' || unit.semester === currentSemesterFilter;
+        if (!matchSubject || !matchSemester) return false;
+        if (!keyword) return true;
+
+        const searchableText = [
+          unit.subject,
+          unit.semester,
+          unit.category,
+          unit.title,
+          unit.summary,
+          ...(unit.keywords || []),
+          ...unit.concepts.map(c => c.title + ' ' + c.body)
+        ].join(' ').toLowerCase();
+
+        return searchableText.includes(keyword);
+      });
+
+      document.getElementById('filteredUnitCountLabel').textContent = `검색됨 ${filtered.length}개 / 총 ${allUnits.length}개`;
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 px-4 text-center space-y-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              "<strong>${escapeHtml(rawKeyword)}</strong>"와 일치하는 내장 단원이 없습니다.<br/>AI로 이 주제의 개념 노트와 문제를 즉시 생성할까요?
+            </p>
+            <button onclick="openAiGenerateModal('${escapeHtml(rawKeyword).replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-sm">
+              ✨ "${escapeHtml(rawKeyword)}" AI로 즉시 생성하기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(unit => {
+        const isSelected = unit.id === activeUnitId;
+        const isMastered = userState.masteredUnitIds.includes(unit.id);
+        const style = SUBJECT_STYLES[unit.subject] || SUBJECT_STYLES['공통국어'];
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectUnit(unit.id);
+        btn.className = `w-full text-left p-3.5 rounded-xl border transition-all flex flex-col gap-1.5 ${
+          isSelected
+            ? 'bg-primary-50/70 dark:bg-primary-500/10 border-primary-500 ring-1 ring-primary-500/30'
+            : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${style.badge}">${unit.subject}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">${unit.semester}</span>
+              ${unit.isCustom ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 shrink-0">MY</span>' : ''}
+            </div>
+            ${isMastered
+              ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">✓ 완료</span>'
+              : `<span class="text-[11px] text-slate-400 shrink-0">${unit.questions.length}문항</span>`
+            }
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 line-clamp-1">
+            ${escapeHtml(unit.title)}
+          </div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 6. 단원 선택 및 3단계 학습 시스템
+     * ============================================================================
+     */
+    function selectUnit(unitId) {
+      const allUnits = getAllUnits();
+      let unit = allUnits.find(u => u.id === unitId);
+      if (!unit && allUnits.length > 0) {
+        unit = allUnits[0];
+        unitId = unit.id;
+      }
+      if (!unit) return;
+
+      activeUnitId = unitId;
+
+      const badgeEl = document.getElementById('activeUnitBadge');
+      badgeEl.textContent = unit.subject;
+      badgeEl.className = `px-2.5 py-0.5 rounded-md text-xs font-bold ${(SUBJECT_STYLES[unit.subject] || SUBJECT_STYLES['공통국어']).badge}`;
+
+      document.getElementById('activeUnitSemesterBadge').textContent = unit.semester || '1학기';
+      document.getElementById('activeUnitSub').textContent = unit.category;
+      document.getElementById('activeUnitTitle').textContent = unit.title;
+
+      const delBtn = document.getElementById('deleteCustomUnitBtn');
+      if (unit.isCustom) delBtn.classList.remove('hidden');
+      else delBtn.classList.add('hidden');
+
+      updateMasterToggleUI();
+      renderConceptStep(unit);
+      resetCurrentQuiz();
+      switchStudyStep(1);
+      renderUnitList();
+    }
+
+    function confirmDeleteCustomUnit() {
+      openConfirmModal(
+        '내 단원 삭제',
+        '직접 추가하거나 생성한 이 단원을 삭제하시겠습니까?',
+        () => {
+          userState.customUnits = userState.customUnits.filter(u => u.id !== activeUnitId);
+          userState.masteredUnitIds = userState.masteredUnitIds.filter(id => id !== activeUnitId);
+          saveUserState();
+          const nextUnit = getAllUnits()[0];
+          if (nextUnit) selectUnit(nextUnit.id);
+          showToast('단원이 삭제되었습니다.');
+        }
+      );
+    }
+
+    function updateMasterToggleUI() {
+      const isMastered = userState.masteredUnitIds.includes(activeUnitId);
+      const btn = document.getElementById('masterToggleBtn');
+      const label = document.getElementById('masterToggleLabel');
+
+      if (isMastered) {
+        btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-600 shadow-sm shrink-0';
+        label.textContent = '개념 암기 완료됨 ✓';
+      } else {
+        btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:text-emerald-600 shrink-0';
+        label.textContent = '개념 암기 완료 체크';
+      }
+    }
+
+    function toggleUnitMastered() {
+      const idx = userState.masteredUnitIds.indexOf(activeUnitId);
+      if (idx === -1) {
+        userState.masteredUnitIds.push(activeUnitId);
+        showToast('단원 개념 암기 완료로 체크되었습니다! 🎉', 'success');
+      } else {
+        userState.masteredUnitIds.splice(idx, 1);
+        showToast('암기 완료 체크가 해제되었습니다.');
+      }
+      saveUserState();
+      updateMasterToggleUI();
+      renderUnitList();
+    }
+
+    function switchStudyStep(step) {
+      activeStudyStep = step;
+      [1, 2, 3].forEach(s => {
+        const tab = document.getElementById(`step-tab-${s}`);
+        const content = document.getElementById(`step-content-${s}`);
+        if (s === step) {
+          tab.className = 'study-step-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm flex items-center justify-center gap-1.5';
+          content.classList.remove('hidden');
+        } else {
+          tab.className = 'study-step-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5';
+          content.classList.add('hidden');
+        }
+      });
+
+      if (step === 2 && !isQuizSubmitted) {
+        startQuizTimer();
+      } else {
+        stopQuizTimer();
+      }
+    }
+
+    function renderConceptStep(unit) {
+      document.getElementById('conceptSummary').textContent = unit.summary;
+
+      const cardsContainer = document.getElementById('conceptCardsContainer');
+      cardsContainer.innerHTML = '';
+      unit.concepts.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-white dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-700/80 shadow-sm';
+        card.innerHTML = `
+          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white mb-2">${escapeHtml(c.title)}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(c.body)}</p>
+        `;
+        cardsContainer.appendChild(card);
+      });
+
+      const trapsList = document.getElementById('conceptTrapsList');
+      trapsList.innerHTML = '';
+      (unit.traps || []).forEach(trap => {
+        const li = document.createElement('li');
+        li.textContent = trap;
+        trapsList.appendChild(li);
+      });
+    }
+
+    function startQuizTimer() {
+      if (quizTimerInterval) return;
+      quizTimerInterval = setInterval(() => {
+        quizSecondsElapsed++;
+        document.getElementById('quizTimerDisplay').textContent = formatSeconds(quizSecondsElapsed);
+      }, 1000);
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    function formatSeconds(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function resetCurrentQuiz() {
+      stopQuizTimer();
+      currentQuizAnswers = {};
+      quizSecondsElapsed = 0;
+      isQuizSubmitted = false;
+      document.getElementById('quizTimerDisplay').textContent = '00:00';
+
+      document.getElementById('resultEmptyState').classList.remove('hidden');
+      document.getElementById('resultSummaryCard').classList.add('hidden');
+      document.getElementById('resultExplanationsContainer').innerHTML = '';
+
+      const unit = getAllUnits().find(u => u.id === activeUnitId);
+      if (unit) renderQuizQuestions(unit);
+    }
+
+    function renderQuizQuestions(unit) {
+      const container = document.getElementById('quizQuestionsContainer');
+      container.innerHTML = '';
+
+      document.getElementById('quizTotalCount').textContent = `${unit.questions.length}문항`;
+      updateAnsweredCount();
+
+      const circledNumbers = ['①', '②', '③', '④', '⑤'];
+
+      unit.questions.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 space-y-3.5';
+
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          const isChecked = currentQuizAnswers[q.id] === optIdx;
+          return `
+            <button
+              type="button"
+              onclick="selectQuizOption('${q.id}', ${optIdx})"
+              class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-2.5 transition-all ${
+                isChecked
+                  ? 'bg-primary-50 dark:bg-primary-500/20 border-primary-500 text-primary-900 dark:text-white font-bold shadow-sm'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary-300'
+              }"
+            >
+              <span class="font-bold text-primary-600 dark:text-primary-400 shrink-0">${circledNumbers[optIdx]}</span>
+              <span class="leading-relaxed">${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line">
+              <span class="text-primary-600 dark:text-primary-400 mr-1">Q${qIdx + 1}.</span>${escapeHtml(q.question)}
+            </div>
+            ${q.hint ? `
+              <button
+                type="button"
+                onclick="toggleHintBox('hint-${q.id}')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/20 shrink-0"
+              >
+                💡 힌트
+              </button>
+            ` : ''}
+          </div>
+          ${q.hint ? `
+            <div id="hint-${q.id}" class="hidden p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/50">
+              <strong>풀이 힌트:</strong> ${escapeHtml(q.hint)}
+            </div>
+          ` : ''}
+          <div class="space-y-2 pt-1">
+            ${optionsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleHintBox(id) {
+      const box = document.getElementById(id);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function selectQuizOption(questionId, optionIdx) {
+      if (isQuizSubmitted) {
+        showToast('이미 제출된 시험입니다. 다시 풀기를 눌러주세요.', 'warning');
+        return;
+      }
+      currentQuizAnswers[questionId] = optionIdx;
+      const unit = getAllUnits().find(u => u.id === activeUnitId);
+      if (unit) renderQuizQuestions(unit);
+    }
+
+    function updateAnsweredCount() {
+      document.getElementById('quizAnsweredCount').textContent = Object.keys(currentQuizAnswers).length;
+    }
+
+    function submitQuiz() {
+      const unit = getAllUnits().find(u => u.id === activeUnitId);
+      if (!unit) return;
+
+      const answeredCount = Object.keys(currentQuizAnswers).length;
+      if (answeredCount < unit.questions.length) {
+        showToast(`아직 풀지 않은 문항이 ${unit.questions.length - answeredCount}개 있습니다!`, 'warning');
+        return;
+      }
+
+      stopQuizTimer();
+      isQuizSubmitted = true;
+
+      let correctCount = 0;
+
+      unit.questions.forEach(q => {
+        const userChoice = currentQuizAnswers[q.id];
+        const isCorrect = userChoice === q.answer;
+        if (isCorrect) {
+          correctCount++;
+        } else {
+          const existingIdx = userState.wrongNotes.findIndex(w => w.questionId === q.id);
+          if (existingIdx !== -1) {
+            userState.wrongNotes[existingIdx].userChoice = userChoice;
+            userState.wrongNotes[existingIdx].wrongCount += 1;
+          } else {
+            userState.wrongNotes.unshift({
+              questionId: q.id,
+              unitId: unit.id,
+              subject: unit.subject,
+              unitTitle: unit.title,
+              question: q.question,
+              options: q.options,
+              answer: q.answer,
+              userChoice: userChoice,
+              explanation: q.explanation,
+              wrongCount: 1
+            });
+          }
+        }
+      });
+
+      userState.totalSolved += unit.questions.length;
+      userState.totalCorrect += correctCount;
+      saveUserState();
+
+      renderResultStep(unit, correctCount);
+      switchStudyStep(3);
+    }
+
+    function renderResultStep(unit, correctCount) {
+      document.getElementById('resultEmptyState').classList.add('hidden');
+      document.getElementById('resultSummaryCard').classList.remove('hidden');
+
+      const total = unit.questions.length;
+      const score = Math.round((correctCount / total) * 100);
+      document.getElementById('resultScoreText').textContent = `${score}점`;
+      document.getElementById('resultDetailText').textContent =
+        `(${total}문항 중 ${correctCount}문항 정답 · 소요시간 ${formatSeconds(quizSecondsElapsed)})`;
+
+      if (correctCount === total) {
+        document.getElementById('resultFeedbackMsg').textContent = '완벽합니다! 이 단원의 실전 문제를 모두 마스터했습니다 🎉';
+      } else {
+        document.getElementById('resultFeedbackMsg').textContent =
+          `틀린 ${total - correctCount}문항이 스마트 오답노트에 자동 저장되었습니다. 아래 해설을 꼭 확인하세요!`;
+      }
+
+      const expContainer = document.getElementById('resultExplanationsContainer');
+      expContainer.innerHTML = '';
+      const circledNumbers = ['①', '②', '③', '④', '⑤'];
+
+      unit.questions.forEach((q, idx) => {
+        const userChoice = currentQuizAnswers[q.id];
+        const isCorrect = userChoice === q.answer;
+
+        const card = document.createElement('div');
+        card.className = `p-4 sm:p-5 rounded-2xl border ${
+          isCorrect
+            ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+            : 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/60'
+        } space-y-3`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+              isCorrect
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+            }">
+              ${isCorrect ? '⭕ 정답 (O)' : '❌ 오답 (X)'} · Q${idx + 1}
+            </span>
+            <div class="text-xs font-semibold">
+              <span class="text-slate-500 dark:text-slate-400">내 선택: </span>
+              <strong class="${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${circledNumbers[userChoice]}</strong>
+              <span class="mx-1.5 text-slate-300">|</span>
+              <span class="text-slate-500 dark:text-slate-400">정답: </span>
+              <strong class="text-emerald-600 dark:text-emerald-400">${circledNumbers[q.answer]}</strong>
+            </div>
+          </div>
+
+          <p class="text-sm font-bold text-slate-900 dark:text-white whitespace-pre-line leading-relaxed">${escapeHtml(q.question)}</p>
+
+          <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <strong class="text-primary-600 dark:text-primary-400 block mb-1">💡 상세 해설</strong>
+            ${escapeHtml(q.explanation)}
+          </div>
+        `;
+        expContainer.appendChild(card);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 7. 스마트 오답노트 & 재도전 복습 센터
+     * ============================================================================
+     */
+    function setWrongFilter(subject) {
+      currentWrongFilter = subject;
+      document.querySelectorAll('.wrong-filter-btn').forEach(btn => {
+        btn.className = 'wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+      const activeBtn = document.getElementById(`wfilter-${subject}`);
+      if (activeBtn) {
+        activeBtn.className = 'wrong-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+      }
+      renderWrongNotes();
+    }
+
+    function renderWrongNotes() {
+      const container = document.getElementById('wrongNotesContainer');
+      const filtered = userState.wrongNotes.filter(w =>
+        currentWrongFilter === 'all' || w.subject === currentWrongFilter
+      );
+
+      document.getElementById('wrongTotalHeaderBadge').textContent = `${filtered.length}문항`;
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 text-center space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-500 mx-auto flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">오답노트가 깨끗합니다!</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">틀린 문제가 없거나 모두 복습하여 졸업했습니다. 새로운 단원 문제를 풀어보세요!</p>
+            <button onclick="switchMainView('study')" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white text-xs sm:text-sm font-bold">
+              단원 문제 풀러 가기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const circledNumbers = ['①', '②', '③', '④', '⑤'];
+
+      filtered.forEach(item => {
+        const style = SUBJECT_STYLES[item.subject] || SUBJECT_STYLES['공통국어'];
+        const card = document.createElement('div');
+        card.className = 'p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/80 space-y-4';
+
+        const retryOptionsHtml = item.options.map((opt, idx) => `
+          <button
+            type="button"
+            onclick="retryWrongQuestion('${item.questionId}', ${idx})"
+            class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-primary-500 text-xs sm:text-sm flex items-start gap-2 transition-all"
+          >
+            <span class="font-bold text-primary-600 dark:text-primary-400">${circledNumbers[idx]}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${style.badge}">${item.subject}</span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(item.unitTitle)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400">누적 오답 ${item.wrongCount}회</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleWrongExplanation('wexp-${item.questionId}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                해설 보기
+              </button>
+              <button onclick="graduateWrongNote('${item.questionId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+                마스터 완료 (졸업)
+              </button>
+            </div>
+          </div>
+
+          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white whitespace-pre-line leading-relaxed">
+            ${escapeHtml(item.question)}
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-primary-600 dark:text-primary-400 mb-1">🔄 오답 다시 풀기 (정답 선지를 클릭해 보세요)</p>
+            ${retryOptionsHtml}
+          </div>
+
+          <div id="wexp-${item.questionId}" class="hidden p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-3 font-semibold">
+              <span class="text-rose-500">이전 오답 선택: ${circledNumbers[item.userChoice]}</span>
+              <span class="text-emerald-600 dark:text-emerald-400">정답: ${circledNumbers[item.answer]}</span>
+            </div>
+            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(item.explanation)}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleWrongExplanation(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function retryWrongQuestion(questionId, chosenIdx) {
+      const target = userState.wrongNotes.find(w => w.questionId === questionId);
+      if (!target) return;
+
+      if (chosenIdx === target.answer) {
+        showToast('정답입니다! "마스터 완료" 버튼을 눌러 오답노트에서 졸업시키세요 🎉', 'success');
+        const expEl = document.getElementById(`wexp-${questionId}`);
+        if (expEl) expEl.classList.remove('hidden');
+      } else {
+        target.wrongCount += 1;
+        target.userChoice = chosenIdx;
+        saveUserState();
+        renderWrongNotes();
+        showToast('아쉽지만 다시 틀렸습니다. 해설을 확인하고 복습해 보세요!', 'error');
+      }
+    }
+
+    function graduateWrongNote(questionId) {
+      userState.wrongNotes = userState.wrongNotes.filter(w => w.questionId !== questionId);
+      saveUserState();
+      renderWrongNotes();
+      showToast('해당 문제를 완벽히 마스터하여 오답노트에서 졸업했습니다! 🎓', 'success');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 내 노트/지문 -> 자동 빈칸 문제 생성기
+     * ============================================================================
+     */
+    let currentBlankAnswers = [];
+    let isBlankHintShown = false;
+
+    document.querySelectorAll('input[name="blankMode"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const ratioBox = document.getElementById('blankRatioWrapper');
+        if (e.target.value === 'bracket') {
+          ratioBox.classList.add('opacity-40', 'pointer-events-none');
+        } else {
+          ratioBox.classList.remove('opacity-40', 'pointer-events-none');
+        }
+      });
+    });
+
+    function loadSampleBlankText() {
+      const sample = `국어의 [비음화]는 파열음 ㄱ, ㄷ, ㅂ이 비음 ㄴ, ㅁ 앞에서 각각 [ㅇ, ㄴ, ㅁ]으로 바뀌는 교체 현상이다. 한편 1876년 체결된 [강화도 조약]은 일본의 해안 측량권과 [영사 재판권]을 인정한 최초의 근대적·불평등 조약이다.`;
+      document.getElementById('blankSourceInput').value = sample;
+      showToast('예시 요약본이 입력되었습니다. 빈칸 문제 생성 버튼을 눌러보세요!');
+    }
+
+    function generateBlankQuiz() {
+      const rawText = document.getElementById('blankSourceInput').value.trim();
+      if (!rawText) {
+        showToast('먼저 빈칸 문제로 만들 노트나 지문을 입력해 주세요.', 'warning');
+        return;
+      }
+
+      const mode = document.querySelector('input[name="blankMode"]:checked').value;
+      const ratio = parseFloat(document.querySelector('input[name="blankRatio"]:checked').value);
+
+      currentBlankAnswers = [];
+      isBlankHintShown = false;
+      document.getElementById('toggleBlankAnsBtn').textContent = '정답 힌트 보기';
+      document.getElementById('blankGradeResult').classList.add('hidden');
+
+      let renderedHtml = '';
+      let blankCounter = 0;
+
+      if (mode === 'bracket') {
+        const bracketRegex = /\[([^\[\]]+)\]/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = bracketRegex.exec(rawText)) !== null) {
+          renderedHtml += escapeHtml(rawText.slice(lastIndex, match.index));
+          const ans = match[1].trim();
+          currentBlankAnswers.push({ index: blankCounter, answer: ans });
+          renderedHtml += createBlankInputHtml(blankCounter, ans);
+          blankCounter++;
+          lastIndex = bracketRegex.lastIndex;
+        }
+        renderedHtml += escapeHtml(rawText.slice(lastIndex));
+
+        if (blankCounter === 0) {
+          showToast('[대괄호]로 묶인 단어가 없습니다. 예: [비음화] 형태로 묶거나 자동 모드를 선택하세요.', 'warning');
+          return;
+        }
+      } else {
+        const cleanText = rawText.replace(/\[([^\[\]]+)\]/g, '$1');
+        const tokens = cleanText.split(/(\s+)/);
+        const candidateIndices = [];
+        tokens.forEach((tok, idx) => {
+          const coreWord = tok.replace(/[.,?!:;"'()]/g, '');
+          if (coreWord.length >= 2 && /[가-힣a-zA-Z0-9]/.test(coreWord)) {
+            candidateIndices.push(idx);
+          }
+        });
+
+        if (candidateIndices.length === 0) {
+          showToast('빈칸으로 만들 수 있는 단어가 충분하지 않습니다.', 'warning');
+          return;
+        }
+
+        const targetCount = Math.max(1, Math.round(candidateIndices.length * ratio));
+        const shuffled = [...candidateIndices].sort(() => Math.random() - 0.5);
+        const selectedSet = new Set(shuffled.slice(0, targetCount));
+
+        tokens.forEach((tok, idx) => {
+          if (selectedSet.has(idx)) {
+            const matchPunc = tok.match(/^([가-힣a-zA-Z0-9_-]+)([.,?!:;"')]*)$/);
+            if (matchPunc) {
+              const word = matchPunc[1];
+              const punc = matchPunc[2] || '';
+              currentBlankAnswers.push({ index: blankCounter, answer: word });
+              renderedHtml += createBlankInputHtml(blankCounter, word) + escapeHtml(punc);
+              blankCounter++;
+            } else {
+              renderedHtml += escapeHtml(tok);
+            }
+          } else {
+            renderedHtml += escapeHtml(tok);
+          }
+        });
+      }
+
+      const outputEl = document.getElementById('blankQuizOutput');
+      outputEl.innerHTML = `<div class="whitespace-pre-wrap leading-[2.3] text-sm sm:text-base">${renderedHtml}</div>`;
+      document.getElementById('blankActionBtns').classList.remove('hidden');
+      document.getElementById('blankQuizMeta').textContent = `총 ${blankCounter}개의 빈칸 문제가 생성되었습니다. 정답을 입력해 보세요!`;
+    }
+
+    function createBlankInputHtml(index, answer) {
+      const widthPx = Math.min(200, Math.max(82, answer.length * 16 + 24));
+      return `<input
+        type="text"
+        id="blank-input-${index}"
+        data-index="${index}"
+        autocomplete="off"
+        placeholder="(${index + 1})"
+        style="width: ${widthPx}px"
+        class="blank-input bg-primary-50/70 dark:bg-slate-800 border-primary-400 dark:border-primary-500 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-700"
+      />`;
+    }
+
+    function toggleBlankAnswers() {
+      isBlankHintShown = !isBlankHintShown;
+      const btn = document.getElementById('toggleBlankAnsBtn');
+      btn.textContent = isBlankHintShown ? '정답 힌트 숨기기' : '정답 힌트 보기';
+
+      currentBlankAnswers.forEach(item => {
+        const input = document.getElementById(`blank-input-${item.index}`);
+        if (!input) return;
+        input.setAttribute('placeholder', isBlankHintShown ? item.answer : `(${item.index + 1})`);
+      });
+    }
+
+    function gradeBlankQuiz() {
+      if (currentBlankAnswers.length === 0) return;
+      let correct = 0;
+
+      currentBlankAnswers.forEach(item => {
+        const input = document.getElementById(`blank-input-${item.index}`);
+        if (!input) return;
+
+        const userVal = input.value.trim().replace(/\s+/g, '').toLowerCase();
+        const ansVal = item.answer.trim().replace(/\s+/g, '').toLowerCase();
+
+        if (userVal === ansVal) {
+          correct++;
+          input.className = 'blank-input bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300 text-sm';
+        } else {
+          input.className = 'blank-input bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-700 dark:text-rose-300 text-sm';
+          input.setAttribute('title', `정답: ${item.answer}`);
+          input.setAttribute('placeholder', `정답: ${item.answer}`);
+        }
+      });
+
+      const total = currentBlankAnswers.length;
+      const percent = Math.round((correct / total) * 100);
+      const resultBox = document.getElementById('blankGradeResult');
+      resultBox.classList.remove('hidden');
+      document.getElementById('blankScoreSummary').textContent =
+        `채점 결과: ${total}개 중 ${correct}개 정답 (${percent}점) — 틀린 빈칸에 마우스를 올리면 정답이 보입니다.`;
+
+      if (correct === total) {
+        showToast('모든 빈칸을 완벽하게 맞혔습니다! 🎉', 'success');
+      } else {
+        showToast(`${total - correct}개의 오답이 있습니다. 빨간색 빈칸을 확인해 보세요!`, 'warning');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. 커스텀 단원 직접 추가 모달 & Gemini AI 실시간 단원 생성기
+     * ============================================================================
+     */
+    function openCustomUnitModal() {
+      const modal = document.getElementById('customUnitModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomUnitModal() {
+      const modal = document.getElementById('customUnitModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('customUnitForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('cuSubject').value;
+      const semester = document.getElementById('cuSemester').value;
+      const category = document.getElementById('cuCategory').value.trim();
+      const title = document.getElementById('cuTitle').value.trim();
+      const summary = document.getElementById('cuSummary').value.trim();
+      const trap = document.getElementById('cuTrap').value.trim();
+
+      const question = document.getElementById('cuQuestion').value.trim();
+      const options = [
+        document.getElementById('cuOpt0').value.trim(),
+        document.getElementById('cuOpt1').value.trim(),
+        document.getElementById('cuOpt2').value.trim(),
+        document.getElementById('cuOpt3').value.trim()
+      ];
+      const answer = parseInt(document.getElementById('cuAnswer').value, 10);
+      const explanation = document.getElementById('cuExplanation').value.trim();
+
+      const newId = 'custom_' + Date.now();
+      const newUnit = {
+        id: newId,
+        isCustom: true,
+        subject,
+        semester,
+        category,
+        title,
+        keywords: [subject, category, title],
+        summary,
+        concepts: [
+          { title: '핵심 요약 노트', body: summary }
+        ],
+        traps: trap ? [trap] : ['직접 등록한 핵심 시험 범위입니다.'],
+        questions: [
+          {
+            id: `${newId}-q1`,
+            question,
+            options,
+            answer,
+            hint: '직접 등록한 핵심 요약 노트를 다시 읽어보세요.',
+            explanation
+          }
+        ]
+      };
+
+      userState.customUnits.unshift(newUnit);
+      saveUserState();
+      closeCustomUnitModal();
+      document.getElementById('customUnitForm').reset();
+
+      setSubjectFilter('all');
+      setSemesterFilter('all');
+      selectUnit(newId);
+      showToast('새 단원이 성공적으로 등록되었습니다! 🎉', 'success');
+    });
+
+    function openAiGenerateModal(prefillTopic = '') {
+      const modal = document.getElementById('aiGenerateModal');
+      if (prefillTopic) {
+        document.getElementById('aiTopicInput').value = prefillTopic;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAiGenerateModal() {
+      const modal = document.getElementById('aiGenerateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 4) {
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if (res.status === 429 || res.status >= 500) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      throw new Error('요청 재시도 횟수를 초과했습니다.');
+    }
+
+    async function generateAiUnit() {
+      const subject = document.getElementById('aiSubjectSelect').value;
+      const semester = document.getElementById('aiSemesterSelect').value;
+      const topic = document.getElementById('aiTopicInput').value.trim();
+
+      if (!topic) {
+        showToast('생성할 단원명 또는 학습 주제를 입력해 주세요.', 'warning');
+        return;
+      }
+
+      const loadingBox = document.getElementById('aiLoadingBox');
+      const submitBtn = document.getElementById('aiSubmitBtn');
+      loadingBox.classList.remove('hidden');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'pointer-events-none');
+
+      const prompt = `2022 개정 대한민국 고등학교 1학년 "${subject}" (${semester}) 교육과정 수준에 맞춰 다음 주제의 심화 학습 단원 자료와 실전 5지선다형 3문항을 JSON으로 생성하세요.
+주제: ${topic}
+반드시 한국어로 정확하고 명확하게 작성하고, 각 문항의 answer는 0부터 4 사이의 정답 인덱스(정수)로 지정하세요.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              category: { type: "STRING", description: "소단원 분류명" },
+              title: { type: "STRING", description: "단원 제목" },
+              summary: { type: "STRING", description: "단원 전체 개요 요약 (2~3문장)" },
+              concepts: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    title: { type: "STRING" },
+                    body: { type: "STRING" }
+                  },
+                  required: ["title", "body"]
+                }
+              },
+              traps: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    question: { type: "STRING" },
+                    options: {
+                      type: "ARRAY",
+                      items: { type: "STRING" }
+                    },
+                    answer: { type: "INTEGER" },
+                    hint: { type: "STRING" },
+                    explanation: { type: "STRING" }
+                  },
+                  required: ["question", "options", "answer", "hint", "explanation"]
+                }
+              }
+            },
+            required: ["category", "title", "summary", "concepts", "traps", "questions"]
+          }
+        }
+      };
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const response = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        const rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJsonText) throw new Error('응답 데이터 형식 오류');
+
+        const parsed = JSON.parse(rawJsonText);
+        const newId = 'ai_' + Date.now();
+
+        const formattedUnit = {
+          id: newId,
+          isCustom: true,
+          subject,
+          semester,
+          category: parsed.category || 'AI 생성 단원',
+          title: parsed.title || topic,
+          keywords: [subject, topic, parsed.category || ''],
+          summary: parsed.summary,
+          concepts: (parsed.concepts || []).slice(0, 4),
+          traps: (parsed.traps || []).slice(0, 3),
+          questions: (parsed.questions || []).slice(0, 3).map((q, idx) => ({
+            id: `${newId}-q${idx + 1}`,
+            question: q.question,
+            options: q.options.slice(0, 5),
+            answer: Math.min(Math.max(0, Number(q.answer) || 0), q.options.length - 1),
+            hint: q.hint || '',
+            explanation: q.explanation
+          }))
+        };
+
+        userState.customUnits.unshift(formattedUnit);
+        saveUserState();
+
+        document.getElementById('aiTopicInput').value = '';
+        closeAiGenerateModal();
+        setSubjectFilter('all');
+        setSemesterFilter('all');
+        clearUnitSearch();
+        selectUnit(newId);
+        showToast('AI가 새 단원과 실전 3문항을 생성했습니다! ✨', 'success');
+      } catch (err) {
+        showToast('AI 단원 생성 중 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
+      } finally {
+        loadingBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 10. 보안 이스케이프 및 초기화
+     * ============================================================================
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateTopDashboardStats();
+      renderUnitList();
+      selectUnit(BUILTIN_CURRICULUM[0].id);
+    });
+  </script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T05:03:11.222Z",
+  "updatedAt": "2026-12-14T05:09:17.464Z",
   "games": [
     {
       "id": "2203",
@@ -212,6 +212,36 @@
       "updatedAt": "2026-11-26T11:17:34.189Z"
     },
     {
+      "id": "3209",
+      "studentNo": "3209",
+      "name": "이유노",
+      "title": "FitLock OS - 맨몸운동 & 앱 잠금 시스템",
+      "desc": "운동 완료 전까지 앱 차단",
+      "category": "health",
+      "file": "3209.html",
+      "driveId": "1hDJ4i5L4rObox6XrBwFcaGjuiaPhA2pn",
+      "sourceName": "fitlock_os (3) - 3209이유노.html",
+      "hash": "d64cd1ca9d7921aa",
+      "size": 67394,
+      "addedAt": "2026-12-14T05:09:17.464Z",
+      "updatedAt": "2026-12-14T05:09:17.464Z"
+    },
+    {
+      "id": "3212",
+      "studentNo": "3212",
+      "name": "전성준",
+      "title": "고1 전과목 마스터 랩 — 2022 개정 6대 공통과목 올인원 학습",
+      "desc": "+ 나만의 단원 & 문제 직접 등록",
+      "category": "study",
+      "file": "3212.html",
+      "driveId": "154UVwrESGso12T1i6jQd1ANLRoSYNf-U",
+      "sourceName": "1 (1) - 3212전성준.html",
+      "hash": "1e45ef83247b44f3",
+      "size": 230206,
+      "addedAt": "2026-12-14T05:09:17.464Z",
+      "updatedAt": "2026-12-14T05:09:17.464Z"
+    },
+    {
       "id": "3213",
       "studentNo": "3213",
       "name": "정명진",
@@ -285,6 +315,21 @@
       "size": 204644,
       "addedAt": "2026-12-08T00:57:38.886Z",
       "updatedAt": "2026-12-08T00:57:38.886Z"
+    },
+    {
+      "id": "3307-2",
+      "studentNo": "3307",
+      "name": "박승현",
+      "title": "축구 심판 자격 대비 모의고사 (총 120문항)",
+      "desc": "핵심 판정 기준 및 경기 재개 모의고사",
+      "category": "study",
+      "file": "3307-2.html",
+      "driveId": "19cG8fv5KMXLCtPnKppwHOoA86FV4QnKt",
+      "sourceName": "120 - 3307박승현.html",
+      "hash": "14c67ddced68ccdf",
+      "size": 213720,
+      "addedAt": "2026-12-14T05:09:17.464Z",
+      "updatedAt": "2026-12-14T05:09:17.464Z"
     },
     {
       "id": "3308",
@@ -399,5 +444,13 @@
     }
   ],
   "hidden": [],
-  "rejected": []
+  "rejected": [
+    {
+      "who": "3215 최우진",
+      "reason": "AI 대화 화면 저장본 (웹앱 파일 아님)",
+      "fix": "AI와 대화한 화면을 저장한 파일이에요. AI가 만들어 준 웹앱 코드를 HTML 파일로 내려받아(또는 복사해서 .html로 저장해) 다시 올려 주세요.",
+      "driveId": "1o_xoMJ0RXiJdf7qrmr09uW_e3qobbcEC",
+      "sourceName": "올인원 생활 편의 앱 - Google Gemini - 3215최우진.html"
+    }
+  ]
 }
